@@ -14,6 +14,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%92%D0%A3%D0%9A%20%E2%80%94%20%D0%92%20%D0%A3%D0%9A%D0%A0%D0%90%D0%87%D0%9D%D0%86%22%2C%22short_name%22%3A%22%D0%92%D0%A3%D0%9A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22orientation%22%3A%22portrait%22%7D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>ВУК — В УКРАЇНІ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -487,6 +490,173 @@ html, body { font-size: 16px; }
 .toast { font-size: 13.5px; padding: 10px 16px; }
 .dm-toast-title { font-size: 13px; }
 .dm-toast-text { font-size: 14.5px; }
+
+
+/* ========== PREMIUM DARK UI (THREADS / INSTAGRAM STYLE) ========== */
+:root {
+  --bg: #0a0a0c;
+  --card: #111114;
+  --surface: #18181c;
+  --elevated: #202026;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --blue: #2563eb;
+  --tg: #2AABEE;
+  --yellow: #facc15;
+  --danger: #f43f5e;
+  --success: #10b981;
+}
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #050507;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.topbar {
+  background: rgba(10, 10, 12, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #facc15 100%);
+  box-shadow: 0 2px 12px rgba(37, 99, 235, 0.35);
+  border-radius: 11px;
+}
+
+.bottom-nav {
+  background: rgba(10, 10, 12, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid var(--border);
+}
+
+.nav-plus {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transition: transform 0.15s ease;
+}
+.nav-plus:active { transform: scale(0.92); }
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: all 0.18s ease;
+}
+.chip.active {
+  background: #f4f4f5;
+  color: #09090b;
+  border-color: #f4f4f5;
+  font-weight: 700;
+}
+
+.post-card {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s ease;
+}
+
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.act-btn:active { transform: scale(0.88); }
+.act-btn.liked { color: #f43f5e; }
+.act-btn.saved { color: var(--yellow); }
+.act-btn svg { display: block; }
+
+.post-more-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.post-more-btn:hover, .post-more-btn:active {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sheet {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.input, .textarea, .select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.input:focus, .textarea:focus, .select:focus {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.pill-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.pill-btn:active { transform: scale(0.95); }
+.pill-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.settings-row {
+  border-bottom: 1px solid var(--border);
+}
+.settings-icon-svg {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.city-tag {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.post-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.post-menu-item:active { transform: scale(0.98); background: var(--elevated); }
+.post-menu-item.danger { color: var(--danger); }
 
 </style>
 </head>
@@ -1135,6 +1305,17 @@ html, body { font-size: 16px; }
         <button onclick="closeOverlay('legalModal')">✕</button>
       </div>
       <div class="sheet-body" id="legalModalBody" style="font-size:13.5px;line-height:1.5;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <!-- ========== МЕНЮ ПОСТА (•••) ========== -->
+  <div id="postMenuModal" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this)closeOverlay('postMenuModal')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span>Дії з дописом</span>
+        <button onclick="closeOverlay('postMenuModal')" style="color:var(--muted);">✕</button>
+      </div>
+      <div class="sheet-body" id="postMenuBody" style="gap:8px;"></div>
     </div>
   </div>
 
@@ -2558,37 +2739,72 @@ function filteredPosts(type) {
   const archivedSet = new Set(lsGet("vuk_archived_ids", []));
   return state.posts.filter(p => p.type === type && !archivedSet.has(p.id) && (state.region === "Вся Україна" || (p.region || p.city) === state.region));
 }
+const VUK_ICONS = {
+  heart: (filled) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+  comment: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
+  share: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  bookmark: (saved) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`,
+  eye: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  more: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
+  edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  archive: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
+  trash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+  flag: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>`
+};
+
+function openPostMenu(postId) {
+  const p = state.posts.find(x => x.id === postId);
+  if (!p) return;
+  const body = document.getElementById("postMenuBody");
+  if (!body) return;
+  const manage = canManagePost(p);
+  body.innerHTML = `
+    <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:2px 4px 6px;">
+      ${VUK_ICONS.eye} <span>${p.views || 0} переглядів • ${escapeHtml(postLocationLabel(p))}</span>
+    </div>
+    ${manage ? `
+      <button class="post-menu-item" onclick="closeOverlay('postMenuModal');openEditPost('${p.id}')">${VUK_ICONS.edit}<span>Редагувати допис</span></button>
+      <button class="post-menu-item" onclick="closeOverlay('postMenuModal');toggleArchivePost('${p.id}')">${VUK_ICONS.archive}<span>В архів / З архіву</span></button>
+      <button class="post-menu-item danger" onclick="closeOverlay('postMenuModal');deletePost('${p.id}')">${VUK_ICONS.trash}<span>Видалити допис</span></button>
+    ` : `
+      <button class="post-menu-item danger" onclick="closeOverlay('postMenuModal');reportPost('${p.id}')">${VUK_ICONS.flag}<span>Поскаржитися на допис</span></button>
+    `}
+  `;
+  document.getElementById("postMenuModal").classList.remove("hidden");
+}
+
 function renderPostCard(p) {
   const isVidUrl = p.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image) || p.image.includes("/videos/"));
   return `
     <article class="post-card">
       <div class="post-head">
         <div class="post-author profile-clickable" onclick="openUserProfile('${escapeHtml(p.handle)}')">
-          <div class="avatar" style="background:${p.color || '#0057B7'}">${avatarInnerHtml(p.author, p.handle)}</div>
-          <div><div class="author-name">${escapeHtml(p.author)}</div><div class="author-handle">@${escapeHtml(p.handle)}</div></div>
+          <div class="avatar" style="background:${p.color || '#2563eb'}">${avatarInnerHtml(p.author, p.handle)}</div>
+          <div>
+            <div class="author-name">${escapeHtml(p.author)}</div>
+            <div class="author-handle">@${escapeHtml(p.handle)} · ${escapeHtml(p.time)}</div>
+          </div>
         </div>
-        <div class="post-meta"><span class="city-tag">${escapeHtml(postLocationLabel(p))}</span><span>${escapeHtml(p.time)}</span></div>
+        <div class="post-meta" style="gap:4px;">
+          <span class="city-tag">${escapeHtml(postLocationLabel(p))}</span>
+          <button class="post-more-btn" onclick="openPostMenu('${p.id}')" title="Меню">${VUK_ICONS.more}</button>
+        </div>
       </div>
       <div class="post-body">${formatText(p.text)}${p.image ? (isVidUrl ? `<video class="post-img" src="${p.image}" controls playsinline muted style="background:#000;"></video>` : `<img class="post-img" src="${p.image}" alt="">`) : ""}${p.poll ? renderPoll(p) : ""}</div>
       <div class="post-actions">
-        <div class="act-group">
-          <button class="act-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${p.liked ? "❤️" : "🤍"} <span>${p.likes}</span></button>
-          <button class="act-btn" onclick="openComments('${p.id}')">💬 <span>${(p.comments || []).length}</span></button>
-          <span class="act-btn" style="cursor:default;" title="Перегляди">👁️ <span>${p.views || 0}</span></span>
-          <button class="act-btn" onclick="openShare('${p.id}')">↗️ <span>Поділ.</span></button>
+        <div class="act-group" style="gap:18px;">
+          <button class="act-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${VUK_ICONS.heart(p.liked)}<span>${p.likes}</span></button>
+          <button class="act-btn" onclick="openComments('${p.id}')">${VUK_ICONS.comment}<span>${(p.comments || []).length}</span></button>
+          <button class="act-btn" onclick="openShare('${p.id}')">${VUK_ICONS.share}</button>
         </div>
-        <div class="act-group" style="gap:10px;">
-          ${canManagePost(p) ? `
-            <button class="act-btn" onclick="toggleArchivePost('${p.id}')" title="В архів / З архіву">📦</button>
-            <button class="act-btn" onclick="openEditPost('${p.id}')" title="Редагувати">✏️</button>
-            <button class="act-btn" onclick="deletePost('${p.id}')" title="Видалити" style="color:var(--danger);">🗑️</button>
-          ` : ""}
-          ${!canManagePost(p) ? `<button class="act-btn" onclick="reportPost('${p.id}')" title="Поскаржитися">🚩</button>` : ""}
-          <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${p.saved ? "🔖" : "📑"}</button>
+        <div class="act-group" style="gap:12px;">
+          <span class="act-btn" style="cursor:default;font-size:12.5px;color:var(--dim);" title="Перегляди">${VUK_ICONS.eye}<span>${p.views || 0}</span></span>
+          <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${VUK_ICONS.bookmark(p.saved)}</button>
         </div>
       </div>
     </article>`;
 }
+
 function renderPoll(p) {
   const total = p.poll.options.reduce((s, o) => s + o.votes, 0) || 1;
   const voted = p.poll.votedIndex !== null;
