@@ -508,6 +508,12 @@ button { background: none; border: none; cursor: pointer; }
     </div>
   </div>
 
+
+  <div id="avatarViewerModal" class="overlay hidden" style="z-index:130;justify-content:center;align-items:center;background:rgba(0,0,0,0.92);" onclick="closeOverlay('avatarViewerModal')">
+    <button onclick="closeOverlay('avatarViewerModal')" style="position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;">✕</button>
+    <img id="avatarViewerImg" src="" alt="" style="max-width:90vw;max-height:80vh;border-radius:16px;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,0.8);" onclick="event.stopPropagation()">
+  </div>
+
   <div id="searchUsersModal" class="overlay hidden">
     <div class="sheet">
       <div class="sheet-head"><span>Пошук людей у ВУК</span><button onclick="closeOverlay('searchUsersModal')">✕</button></div>
@@ -1456,12 +1462,35 @@ function openFollowsModal(handle, mode) {
             <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
             <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(u.city || "Україна")}</div>
           </div>
-          ${!isMe ? `<button class="pill-btn primary" onclick="event.stopPropagation();closeOverlay('followsModal');openChat('${escapeHtml(u.handle)}')">Написати</button>` : ""}
+          ${!isMe ? `<div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="pill-btn ${isFollowing(u.handle) ? 'danger' : 'primary'}" onclick="event.stopPropagation();toggleFollowInModal('${escapeHtml(u.handle)}','${escapeHtml(handle)}','${mode}')">${isFollowing(u.handle) ? 'Відписатися' : '+ Підпис.'}</button>
+            <button class="pill-btn primary" onclick="event.stopPropagation();closeOverlay('followsModal');openChat('${escapeHtml(u.handle)}')">Написати</button>
+          </div>` : ""}
         </div>`;
     }).join("");
   }
   document.getElementById("followsModal").classList.remove("hidden");
 }
+
+async function toggleFollowInModal(targetHandle, modalOwnerHandle, modalMode) {
+  await toggleFollow(targetHandle);
+  const modal = document.getElementById("followsModal");
+  if (modal && !modal.classList.contains("hidden")) {
+    openFollowsModal(modalOwnerHandle, modalMode);
+  }
+}
+
+function viewAvatar(handle, name) {
+  const url = getUserAvatarUrl(handle);
+  if (!url) {
+    toast("У користувача ще немає фото профілю");
+    return;
+  }
+  const img = document.getElementById("avatarViewerImg");
+  if (img) img.src = url;
+  document.getElementById("avatarViewerModal").classList.remove("hidden");
+}
+
 
 function getAllPeople() {
   const map = new Map();
@@ -3024,13 +3053,10 @@ function renderProfile() {
   document.getElementById("viewProfile").innerHTML = `
     <div class="profile-head">
       <div class="profile-top">
-        <label class="avatar-edit-wrap" title="Змінити фото профілю">
+        <div class="avatar-edit-wrap" title="Переглянути фото профілю" onclick="viewAvatar('${escapeHtml(state.user.handle)}','${escapeHtml(state.user.name)}')">
           <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle)}</div>
-          <span class="avatar-edit-badge">📷</span>
-          <input type="file" accept="image/*" hidden onchange="uploadAvatarFile(this.files[0])">
-        </label>
+        </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-          ${state.user.avatar ? `<button class="pill-btn danger" onclick="removeAvatar()" title="Видалити фото профілю">🗑️ Фото</button>` : ""}
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
           <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
         </div>
@@ -3186,9 +3212,8 @@ function initPullToRefresh() {
 
   function canPull() {
     if (refreshing) return false;
-    if (state.tab === "feed") return mainEl.scrollTop <= 0;
     if (state.tab === "video") return videoEl.scrollTop <= 0;
-    return false;
+    return mainEl.scrollTop <= 0;
   }
 
   mainEl.addEventListener("touchstart", (e) => {
@@ -3219,12 +3244,12 @@ function initPullToRefresh() {
     if (diff >= threshold) {
       refreshing = true; indicator.classList.add("loading");
       indicator.style.height = "52px"; indicator.style.opacity = "1";
-      ptrText.textContent = "Оновлення стрічки...";
+      ptrText.textContent = "Оновлення всього...";
       await loadFromSupabase();
       setTimeout(() => {
         indicator.classList.remove("loading");
         indicator.style.height = "0px"; indicator.style.opacity = "0";
-        refreshing = false; toast("Стрічку оновлено ✓");
+        refreshing = false; toast("Усе оновлено ✓");
       }, 450);
     } else {
       indicator.style.height = "0px"; indicator.style.opacity = "0";
@@ -3298,7 +3323,7 @@ function openUserProfile(handle) {
   document.getElementById("userProfileContent").innerHTML = `
     <div class="profile-head">
       <div class="profile-top">
-        <div class="profile-av" style="position:relative;">
+        <div class="profile-av profile-clickable" style="position:relative;" title="Переглянути фото профілю" onclick="viewAvatar('${escapeHtml(u.handle)}','${escapeHtml(u.name || u.handle)}')">
           ${avatarInnerHtml(u.name, u.handle)}
           ${isOn ? '<span class="online-dot"></span>' : ""}
         </div>
