@@ -65,10 +65,11 @@ button { background: none; border: none; cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand-badge {
   width: 32px; height: 32px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--blue), #003a80);
+  background: linear-gradient(180deg, #0057B7 50%, #FFD700 50%);
   display: flex; align-items: center; justify-content: center;
   font-weight: 900; font-size: 16px; color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.35);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.45);
 }
 .brand-title { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; line-height: 1; }
 .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.6px; margin-top: 2px; }
@@ -308,7 +309,7 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
 
-      <!-- Крок 3: Своє місто + Обласний центр -->
+      <!-- Крок 3: Своє місто з автопідказкою + Обласний центр -->
       <div id="authStepProfile" class="hidden">
         <p class="auth-desc" style="margin-bottom:10px;">Налаштуй профіль — вкажи своє місто та область:</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -321,7 +322,8 @@ button { background: none; border: none; cursor: pointer; }
           <span class="field-label">Твоя область (для стрічки):</span>
           <select id="regRegion" class="select"></select>
           <span class="field-label">Твоє місто / селище (у профілі):</span>
-          <input id="regCityName" class="input" type="text" maxlength="32" placeholder="Наприклад: Балаклія, Ірпінь, Кривий Ріг...">
+          <input id="regCityName" class="input" type="text" list="uaCitiesList" maxlength="32" placeholder="Почни вводити місто...">
+          <datalist id="uaCitiesList"></datalist>
           <div id="regError" class="auth-error hidden"></div>
           <button id="finishRegBtn" class="btn-full">Увійти у ВУК</button>
         </div>
@@ -521,7 +523,8 @@ button { background: none; border: none; cursor: pointer; }
         <span class="field-label">Обласний центр:</span>
         <select id="editRegion" class="select"></select>
         <span class="field-label">Твоє місто / селище:</span>
-        <input id="editCityName" class="input" placeholder="Наприклад: Балаклія">
+        <input id="editCityName" class="input" list="uaEditCitiesList" placeholder="Почни вводити місто...">
+        <datalist id="uaEditCitiesList"></datalist>
         <textarea id="editBio" class="textarea" placeholder="Про себе..."></textarea>
         <button id="saveProfileBtn" class="btn-full">Зберегти</button>
       </div>
@@ -538,6 +541,44 @@ const REGIONAL_CENTERS = [
   "Тернопіль", "Ужгород", "Херсон", "Хмельницький", "Черкаси",
   "Чернівці", "Чернігів", "Донецьк", "Сімферополь", "Севастополь"
 ];
+
+// База міст по областях для автопідказки при реєстрації та в профілі
+const UA_CITIES_BY_REGION = {
+  "Харків": ["Харків", "Балаклія", "Ізюм", "Лозова", "Чугуїв", "Куп'янськ", "Первомайський", "Мерефа", "Люботин", "Зміїв", "Богодухів", "Красноград", "Дергачі", "Валки", "Вовчанськ", "Барвінкове", "Південне"],
+  "Київ": ["Київ", "Біла Церква", "Бровари", "Бориспіль", "Ірпінь", "Буча", "Фастів", "Васильків", "Вишневе", "Боярка", "Обухів", "Переяслав", "Вишгород", "Славутич", "Яготин", "Сквира", "Українка", "Березань", "Тетіїв"],
+  "Львів": ["Львів", "Дрогобич", "Червоноград", "Стрий", "Самбір", "Борислав", "Трускавець", "Новояворівськ", "Золочів", "Броди", "Сокаль", "Стебник", "Винники", "Городок", "Миколаїв", "Жовква", "Яворів", "Пустомити"],
+  "Одеса": ["Одеса", "Ізмаїл", "Чорноморськ", "Білгород-Дністровський", "Подільськ", "Южне", "Кілія", "Рені", "Балта", "Роздільна", "Болград", "Арциз", "Татарбунари", "Теплодар", "Березівка", "Біляївка"],
+  "Дніпро": ["Дніпро", "Кривий Ріг", "Кам'янське", "Нікополь", "Павлоград", "Новомосковськ", "Марганець", "Жовті Води", "Покров", "Синельникове", "Першотравенськ", "Тернівка", "Вільногірськ", "Підгородне", "П'ятихатки", "Верхньодніпровськ"],
+  "Вінниця": ["Вінниця", "Жмеринка", "Могилів-Подільський", "Хмільник", "Гайсин", "Козятин", "Ладижин", "Калинівка", "Бар", "Тульчин", "Бершадь", "Гнівань", "Немирів", "Іллінці", "Ямпіль"],
+  "Житомир": ["Житомир", "Бердичів", "Коростень", "Звягель", "Малин", "Коростишів", "Овруч", "Радомишль", "Баранівка", "Олевськ", "Андрушівка", "Чуднів"],
+  "Запоріжжя": ["Запоріжжя", "Мелітополь", "Бердянськ", "Енергодар", "Токмак", "Пологи", "Дніпрорудне", "Оріхів", "Гуляйполе", "Василівка", "Вільнянськ", "Кам'янка-Дніпровська"],
+  "Івано-Франківськ": ["Івано-Франківськ", "Калуш", "Коломия", "Надвірна", "Долина", "Бурштин", "Болехів", "Снятин", "Тисмениця", "Городенка", "Тлумач", "Косів", "Яремче", "Рогатин"],
+  "Кропивницький": ["Кропивницький", "Олександрія", "Світловодськ", "Знам'янка", "Долинська", "Новоукраїнка", "Гайворон", "Новомиргород", "Мала Виска", "Бобринець", "Помічна"],
+  "Луцьк": ["Луцьк", "Ковель", "Нововолинськ", "Володимир", "Ківерці", "Рожище", "Камінь-Каширський", "Любомль", "Горохів", "Устилуг"],
+  "Миколаїв": ["Миколаїв", "Первомайськ", "Южноукраїнськ", "Вознесенськ", "Новий Буг", "Очаків", "Снігурівка", "Баштанка", "Нова Одеса"],
+  "Полтава": ["Полтава", "Кременчук", "Горішні Плавні", "Лубни", "Миргород", "Гадяч", "Пирятин", "Карлівка", "Хорол", "Лохвиця", "Гребінка", "Кобеляки", "Зіньків"],
+  "Рівне": ["Рівне", "Вараш", "Дубно", "Костопіль", "Сарни", "Здолбунів", "Острог", "Березне", "Радивилів", "Дубровиця", "Корець"],
+  "Суми": ["Суми", "Конотоп", "Шостка", "Охтирка", "Ромни", "Глухів", "Лебедин", "Кролевець", "Тростянець", "Білопілля", "Путивль", "Буринь"],
+  "Тернопіль": ["Тернопіль", "Чортків", "Кременець", "Бережани", "Збараж", "Теребовля", "Бучач", "Борщів", "Заліщики", "Ланівці", "Зборів", "Монастириська"],
+  "Ужгород": ["Ужгород", "Мукачево", "Хуст", "Виноградів", "Берегове", "Свалява", "Рахів", "Тячів", "Міжгір'я", "Іршава", "Чоп", "Перечин"],
+  "Херсон": ["Херсон", "Нова Каховка", "Каховка", "Олешки", "Генічеськ", "Скадовськ", "Гола Пристань", "Берислав", "Таврійськ"],
+  "Хмельницький": ["Хмельницький", "Кам'янець-Подільський", "Шепетівка", "Нетішин", "Славута", "Старокостянтинів", "Полонне", "Красилів", "Волочиськ", "Ізяслав", "Городок", "Дунаївці"],
+  "Черкаси": ["Черкаси", "Умань", "Сміла", "Золотоноша", "Канів", "Корсунь-Шевченківський", "Звенигородка", "Шпола", "Ватутіне", "Тальне", "Жашків", "Городище"],
+  "Чернівці": ["Чернівці", "Сторожинець", "Новодністровськ", "Хотин", "Сокиряни", "Заставна", "Новоселиця", "Кіцмань", "Вашківці"],
+  "Чернігів": ["Чернігів", "Ніжин", "Прилуки", "Бахмач", "Носівка", "Новгород-Сіверський", "Корюківка", "Городня", "Мена", "Ічня", "Бобровиця", "Борзна"],
+  "Донецьк": ["Донецьк", "Маріуполь", "Краматорськ", "Слов'янськ", "Макіївка", "Горлівка", "Бахмут", "Покровськ", "Дружківка", "Костянтинівка", "Добропілля", "Мирноград", "Лиман"],
+  "Луганськ": ["Луганськ", "Сєвєродонецьк", "Лисичанськ", "Алчевськ", "Рубіжне", "Кремінна", "Старобільськ", "Сватове", "Попасна"],
+  "Сімферополь": ["Сімферополь", "Ялта", "Керч", "Євпаторія", "Феодосія", "Джанкой", "Алушта", "Бахчисарай", "Саки", "Судак", "Армянськ"],
+  "Севастополь": ["Севастополь", "Балаклава", "Інкерман"]
+};
+
+function updateCityDatalist(region, datalistId) {
+  const dl = document.getElementById(datalistId);
+  if (!dl) return;
+  const list = UA_CITIES_BY_REGION[region] || [];
+  dl.innerHTML = list.map(c => `<option value="${c}">`).join("");
+}
+
 const UA_OP_CODES = new Set(["39","50","63","66","67","68","73","75","77","89","91","92","93","94","95","96","97","98","99"]);
 
 const FRIENDS = [
@@ -676,6 +717,7 @@ function checkAuthGate() {
   if (!state.user) {
     gate.classList.remove("hidden");
     fillRegionSelect("regRegion", "Харків", false);
+    updateCityDatalist("Харків", "uaCitiesList");
   } else {
     gate.classList.add("hidden");
   }
@@ -1012,7 +1054,9 @@ function openEditProfile() {
   document.getElementById("editHandle").value = state.user.handle;
   document.getElementById("editCityName").value = state.user.city || "";
   document.getElementById("editBio").value = state.user.bio || "";
-  fillRegionSelect("editRegion", state.user.region || "Харків", false);
+  const reg = state.user.region || "Харків";
+  fillRegionSelect("editRegion", reg, false);
+  updateCityDatalist(reg, "uaEditCitiesList");
   document.getElementById("editProfileModal").classList.remove("hidden");
 }
 document.getElementById("saveProfileBtn").addEventListener("click", () => {
@@ -1057,6 +1101,12 @@ function renderAll() {
   if (state.tab === "messages") renderMessages();
   if (state.tab === "profile") renderProfile();
 }
+
+document.getElementById("regRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaCitiesList"));
+document.getElementById("editRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaEditCitiesList"));
+updateCityDatalist("Харків", "uaCitiesList");
+updateCityDatalist("Харків", "uaEditCitiesList");
+
 checkAuthGate(); renderAll();
 </script>
 </body>
