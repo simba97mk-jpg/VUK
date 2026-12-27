@@ -500,6 +500,14 @@ button { background: none; border: none; cursor: pointer; }
   </nav>
 
   <!-- Модалки -->
+
+  <div id="followsModal" class="overlay hidden" style="z-index:45;">
+    <div class="sheet">
+      <div class="sheet-head"><span id="followsModalTitle">Підписники</span><button onclick="closeOverlay('followsModal')">✕</button></div>
+      <div class="sheet-body" id="followsModalList" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+  </div>
+
   <div id="searchUsersModal" class="overlay hidden">
     <div class="sheet">
       <div class="sheet-head"><span>Пошук людей у ВУК</span><button onclick="closeOverlay('searchUsersModal')">✕</button></div>
@@ -1142,7 +1150,7 @@ function getDmSeenMap() {
   return lsGet("vuk_dm_seen", {});
 }
 
-function markChatAsRead(peerHandle) {
+async function markChatAsRead(peerHandle) {
   if (!peerHandle) return;
   const key = peerHandle.toLowerCase();
   const map = getDmSeenMap();
@@ -1153,6 +1161,15 @@ function markChatAsRead(peerHandle) {
     saveAll();
   }
   updateBadges();
+  if (sb && state.user?.handle) {
+    try {
+      await sb.from("vuk_messages")
+        .update({ is_read: true })
+        .ilike("sender_handle", peerHandle)
+        .ilike("receiver_handle", state.user.handle)
+        .eq("is_read", false);
+    } catch (e) {}
+  }
 }
 
 // ========== СТАНИ ЧАТІВ: ОБРАНІ, АРХІВ, ВИДАЛЕННЯ ==========
@@ -1343,6 +1360,109 @@ function formatAgo(iso) {
   return Math.floor(h / 24) + " дн";
 }
 
+
+// ========== ПІДПИСНИКИ ТА ПІДПИСКИ (vuk_follows) ==========
+function isFollowing(targetHandle) {
+  if (!state.user?.handle || !targetHandle) return false;
+  const me = state.user.handle.toLowerCase();
+  const target = targetHandle.toLowerCase();
+  return (state.follows || []).some(
+    f => (f.follower_handle || "").toLowerCase() === me && (f.following_handle || "").toLowerCase() === target
+  );
+}
+
+function getFollowersList(handle) {
+  if (!handle) return [];
+  const low = handle.toLowerCase();
+  return (state.follows || [])
+    .filter(f => (f.following_handle || "").toLowerCase() === low)
+    .map(f => f.follower_handle);
+}
+
+function getFollowingList(handle) {
+  if (!handle) return [];
+  const low = handle.toLowerCase();
+  return (state.follows || [])
+    .filter(f => (f.follower_handle || "").toLowerCase() === low)
+    .map(f => f.following_handle);
+}
+
+async function loadFollowsFromSupabase() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("vuk_follows").select("follower_handle,following_handle").limit(1000);
+    if (!error && Array.isArray(data)) {
+      state.follows = data;
+      lsSet("vuk_follows", state.follows);
+    }
+  } catch (e) {}
+}
+
+async function toggleFollow(targetHandle) {
+  if (!state.user?.handle || !targetHandle) return;
+  const me = state.user.handle;
+  const meLow = me.toLowerCase();
+  const targetLow = targetHandle.toLowerCase();
+  if (meLow === targetLow) return;
+
+  const already = isFollowing(targetHandle);
+  if (already) {
+    state.follows = (state.follows || []).filter(
+      f => !((f.follower_handle || "").toLowerCase() === meLow && (f.following_handle || "").toLowerCase() === targetLow)
+    );
+    saveAll();
+    if (sb) {
+      try {
+        await sb.from("vuk_follows").delete().ilike("follower_handle", me).ilike("following_handle", targetHandle);
+      } catch (e) {}
+    }
+    toast(`Ви відписалися від @${targetHandle}`);
+  } else {
+    state.follows.push({ follower_handle: me, following_handle: targetHandle });
+    saveAll();
+    if (sb) {
+      try {
+        await sb.from("vuk_follows").insert({ follower_handle: me, following_handle: targetHandle });
+      } catch (e) {}
+    }
+    toast(`Ви підписалися на @${targetHandle} ✓`);
+  }
+
+  const pane = document.getElementById("userProfilePane");
+  if (pane && !pane.classList.contains("hidden")) {
+    openUserProfile(targetHandle);
+  }
+  renderAll();
+}
+
+function openFollowsModal(handle, mode) {
+  const handles = mode === "followers" ? getFollowersList(handle) : getFollowingList(handle);
+  const titleEl = document.getElementById("followsModalTitle");
+  const listEl = document.getElementById("followsModalList");
+  if (titleEl) titleEl.textContent = (mode === "followers" ? "Підписники @" : "Підписки @") + handle + ` (${handles.length})`;
+  if (!listEl) return;
+
+  if (!handles.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Поки що порожньо.</div>`;
+  } else {
+    listEl.innerHTML = handles.map(h => {
+      const low = h.toLowerCase();
+      const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === low) || { handle: h, name: "@" + h, city: "Україна" };
+      const isMe = state.user && (state.user.handle || "").toLowerCase() === low;
+      return `
+        <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;cursor:pointer;" onclick="closeOverlay('followsModal');openUserProfile('${escapeHtml(u.handle)}')">
+          <div class="avatar" style="background:#0057B7;width:38px;height:38px;">${avatarInnerHtml(u.name, u.handle)}</div>
+          <div class="list-main">
+            <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
+            <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(u.city || "Україна")}</div>
+          </div>
+          ${!isMe ? `<button class="pill-btn primary" onclick="event.stopPropagation();closeOverlay('followsModal');openChat('${escapeHtml(u.handle)}')">Написати</button>` : ""}
+        </div>`;
+    }).join("");
+  }
+  document.getElementById("followsModal").classList.remove("hidden");
+}
+
 function getAllPeople() {
   const map = new Map();
   const meLow = (state.user?.handle || "").toLowerCase();
@@ -1387,6 +1507,7 @@ let state = {
   profileTab: "posts",
   posts: lsGet("vuk_posts", DEFAULT_POSTS),
   realUsers: [],
+  follows: lsGet("vuk_follows", []),
   likedIds: new Set(lsGet("vuk_liked_ids", [])),
   savedIds: new Set(lsGet("vuk_saved_ids", [])),
   notifications: lsGet("vuk_notifs", []),
@@ -1416,6 +1537,7 @@ function saveAll() {
   lsSet("vuk_chats", state.chats);
   lsSet("vuk_unread_chats", state.unreadChats);
   lsSet("vuk_rooms", state.rooms);
+  lsSet("vuk_follows", state.follows);
 }
 
 // ========== ПОШУК РЕАЛЬНИХ КОРИСТУВАЧІВ ==========
@@ -1534,10 +1656,9 @@ async function loadAllMyMessages() {
       }
 
       if (!isFromMe) {
-        const msgTime = new Date(m.created_at || 0).getTime();
-        const seenTime = seenMap[peerLow] || 0;
         const isOpen = state.activeChatId && state.activeChatId.toLowerCase() === peerLow;
-        if (!isOpen && msgTime > seenTime) {
+        const isReadInDb = m.is_read === true;
+        if (!isOpen && !isReadInDb) {
           newUnread[peerLow] = (newUnread[peerLow] || 0) + 1;
         }
       }
@@ -1708,6 +1829,7 @@ async function loadFromSupabase() {
       }
     }
     saveAll();
+    await loadFollowsFromSupabase();
     renderAll();
     await loadAllMyMessages();
   } catch (e) {}
@@ -2366,7 +2488,12 @@ function renderMessages() {
   const pinned = getPinnedChats();
   const archived = getArchivedChats();
 
-  const allPeople = getAllPeople();
+  const myFollowingSet = new Set(getFollowingList(state.user?.handle || "").map(h => h.toLowerCase()));
+  const myChatKeysSet = new Set(Object.keys(state.chats || {}).map(h => h.toLowerCase()));
+  const allPeople = getAllPeople().filter(f => {
+    const low = f.handle.toLowerCase();
+    return myFollowingSet.has(low) || myChatKeysSet.has(low);
+  });
   let people = allPeople.filter(f => {
     const low = f.handle.toLowerCase();
     const isArch = archived.has(low);
@@ -2424,7 +2551,7 @@ function renderMessages() {
           <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)">🗑️</button>
         </div>
       </div>`;
-  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цьому розділі поки що немає чатів.</div>`);
+  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Немає чатів. Знайди людину через пошук 🔍 та підпишись або напиши першим.</div>`);
 
   const roomsHtml = state.rooms.length ? state.rooms.map(r => `
     <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
@@ -2918,8 +3045,8 @@ function renderProfile() {
       </div>
       <div class="profile-stats">
         <span><b>${myPosts.length}</b> публікацій</span>
-        <span><b>${savedPosts.length}</b> збережених</span>
-        <span><b>${likedPosts.length}</b> вподобань</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(state.user.handle)}','followers')"><b>${getFollowersList(state.user.handle).length}</b> підписників</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(state.user.handle)}','following')"><b>${getFollowingList(state.user.handle).length}</b> підписок</span>
       </div>
     </div>
     <div class="tiktok-tabs">
@@ -3176,6 +3303,7 @@ function openUserProfile(handle) {
           ${isOn ? '<span class="online-dot"></span>' : ""}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="pill-btn ${isFollowing(u.handle) ? '' : 'primary'}" onclick="toggleFollow('${escapeHtml(u.handle)}')">${isFollowing(u.handle) ? '✓ Ви підписані' : '+ Підписатися'}</button>
           <button class="pill-btn primary" onclick="document.getElementById('userProfilePane').classList.add('hidden');openChat('${escapeHtml(u.handle)}')">💬 Написати</button>
         </div>
       </div>
@@ -3186,7 +3314,8 @@ function openUserProfile(handle) {
       </div>
       <div class="profile-stats">
         <span><b>${userPosts.length}</b> публікацій</span>
-        <span>${isOn ? '<b style="color:var(--success);">● Онлайн</b>' : 'Не в мережі'}</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(u.handle)}','followers')"><b>${getFollowersList(u.handle).length}</b> підписників</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(u.handle)}','following')"><b>${getFollowingList(u.handle).length}</b> підписок</span>
       </div>
     </div>
     ${userPosts.length ? userPosts.map(renderPostCard).join("") : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
