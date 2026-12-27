@@ -112,7 +112,7 @@ button { background: none; border: none; cursor: pointer; }
 }
 .author-name { font-weight: 700; font-size: 14px; }
 .author-handle { font-size: 12px; color: var(--muted); }
-.post-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); }
+.post-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dim); flex-shrink: 0; }
 .city-tag {
   padding: 2px 8px; border-radius: 99px; background: var(--surface);
   border: 1px solid var(--border); color: var(--muted); font-size: 11px;
@@ -211,7 +211,6 @@ button { background: none; border: none; cursor: pointer; }
 
 .toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: var(--elevated); border: 1px solid var(--yellow); color: #fff; padding: 9px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 100; max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.8); }
 
-/* ========== ЕКРАН АВТОРИЗАЦІЇ (TELEGRAM + GOOGLE/EMAIL) ========== */
 #authGate {
   position: absolute; inset: 0; z-index: 90;
   background: radial-gradient(circle at top right, rgba(0,87,183,0.28), transparent 45%),
@@ -240,6 +239,7 @@ button { background: none; border: none; cursor: pointer; }
 .auth-divider { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); margin: 2px 0; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .auth-note { font-size: 11px; color: var(--dim); text-align: center; line-height: 1.4; }
+.field-label { font-size: 11px; color: var(--muted); margin-bottom: -6px; font-weight: 600; }
 .verified-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--success); background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); padding: 2px 8px; border-radius: 99px; margin-top: 4px; }
 
 .share-friends-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
@@ -247,14 +247,13 @@ button { background: none; border: none; cursor: pointer; }
 .share-ext-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
 .share-ext { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); padding: 8px 4px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
 .comment-item { padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
-.comment-item.reply { margin-left: 24px; border-left: 2px solid var(--blue); }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="toast" class="toast hidden"></div>
 
-  <!-- ========== ЕКРАН АВТОРИЗАЦІЇ (0 ГРН: TELEGRAM / GOOGLE + EMAIL) ========== -->
+  <!-- ========== ЕКРАН АВТОРИЗАЦІЇ ========== -->
   <div id="authGate" class="hidden">
     <div class="auth-card">
       <div class="auth-logo">
@@ -265,31 +264,24 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
 
-      <!-- Перемикач способу входу -->
       <div id="authModeTabs" class="auth-tabs">
         <button class="auth-tab active" id="tabAuthTg">✈️ Telegram (+380)</button>
         <button class="auth-tab" id="tabAuthEmail">✉️ Google / Email</button>
       </div>
 
-      <!-- Варіант 1: Telegram-бот (+380) -->
       <div id="authStepTgPhone">
         <p class="auth-desc" style="margin-bottom:10px;">
-          Введи свій український номер <b>+380</b> — ми підтвердимо його <b>безкоштовно через Telegram-бота</b> (0 грн за SMS).
+          Введи свій український номер <b>+380</b> — підтвердження <b>безкоштовне через Telegram-бота</b>.
         </p>
         <div class="phone-wrap">
           <span class="phone-flag">UA +380</span>
           <input id="phoneInput" class="phone-input" type="tel" inputmode="numeric" maxlength="14" placeholder="67 123 45 67">
         </div>
         <div id="phoneError" class="auth-error hidden" style="margin-top:8px;"></div>
-        <button id="sendTgCodeBtn" class="btn-full tg" style="margin-top:12px;">
-          ✈️ Отримати код у Telegram
-        </button>
-        <p class="auth-note" style="margin-top:10px;">
-          Підтримуються всі мобільні оператори України (+380).
-        </p>
+        <button id="sendTgCodeBtn" class="btn-full tg" style="margin-top:12px;">✈️ Отримати код у Telegram</button>
+        <p class="auth-note" style="margin-top:10px;">Підтримуються всі мобільні оператори України (+380).</p>
       </div>
 
-      <!-- Крок 1b: Ввід 4-значного коду з Telegram -->
       <div id="authStepTgCode" class="hidden">
         <p class="auth-desc" style="margin-bottom:10px;">
           Введи 4-значний код із Telegram-бота для номера <b id="confirmPhoneLabel"></b>.
@@ -301,11 +293,8 @@ button { background: none; border: none; cursor: pointer; }
         <button id="backToPhoneBtn" class="pill-btn" style="width:100%;margin-top:8px;">Змінити номер</button>
       </div>
 
-      <!-- Варіант 2: Google / Email + прив'язка +380 -->
       <div id="authStepEmail" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">
-          Увійди через <b>Google</b> або <b>Email</b> та прив'яжи свій номер <b>+380</b> у профілі.
-        </p>
+        <p class="auth-desc" style="margin-bottom:10px;">Увійди через <b>Google</b> або <b>Email</b> та прив'яжи номер <b>+380</b> у профілі.</p>
         <button id="googleSignInBtn" class="btn-full google">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
           Продовжити з Google
@@ -319,17 +308,20 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
 
-      <!-- Крок 3: Заповнення профілю (+ прив'язка +380 для Google/Email) -->
+      <!-- Крок 3: Своє місто + Обласний центр -->
       <div id="authStepProfile" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">Останній крок — налаштуй свій профіль у ВУК:</p>
+        <p class="auth-desc" style="margin-bottom:10px;">Налаштуй профіль — вкажи своє місто та область:</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <input id="regName" class="input" type="text" maxlength="28" placeholder="Твоє ім'я (наприклад, Максим)">
           <input id="regHandle" class="input" type="text" maxlength="20" placeholder="Нікнейм латиницею (наприклад, max_ua)">
           <div id="regPhoneWrap" class="phone-wrap hidden">
             <span class="phone-flag">UA +380</span>
-            <input id="regPhoneInput" class="phone-input" type="tel" inputmode="numeric" maxlength="14" placeholder="67 123 45 67 (номер для профілю)">
+            <input id="regPhoneInput" class="phone-input" type="tel" inputmode="numeric" maxlength="14" placeholder="67 123 45 67 (номер)">
           </div>
-          <select id="regCity" class="select"></select>
+          <span class="field-label">Твоя область (для стрічки):</span>
+          <select id="regRegion" class="select"></select>
+          <span class="field-label">Твоє місто / селище (у профілі):</span>
+          <input id="regCityName" class="input" type="text" maxlength="32" placeholder="Наприклад: Балаклія, Ірпінь, Кривий Ріг...">
           <div id="regError" class="auth-error hidden"></div>
           <button id="finishRegBtn" class="btn-full">Увійти у ВУК</button>
         </div>
@@ -348,7 +340,7 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="openCityModalBtn" title="Обрати місто">
+        <button class="icon-btn" id="openCityModalBtn" title="Обрати обласний центр">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
         </button>
         <button class="icon-btn" id="openMessagesBtn" title="Повідомлення та голосові">
@@ -407,9 +399,9 @@ button { background: none; border: none; cursor: pointer; }
   <!-- Модалки -->
   <div id="cityModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Обери місто</span><button onclick="closeOverlay('cityModal')">✕</button></div>
+      <div class="sheet-head"><span>Обласні центри (фільтр стрічки)</span><button onclick="closeOverlay('cityModal')">✕</button></div>
       <div class="sheet-body">
-        <input id="citySearchInput" class="input" placeholder="Пошук міста України...">
+        <input id="citySearchInput" class="input" placeholder="Пошук обласного центру...">
         <div id="cityModalList" style="display:flex;flex-direction:column;gap:4px;"></div>
       </div>
     </div>
@@ -424,7 +416,8 @@ button { background: none; border: none; cursor: pointer; }
           <button class="seg-btn" id="typeVideoBtn">Відео-картка</button>
         </div>
         <textarea id="createText" class="textarea" placeholder="Що нового у твоєму місті? Додай #хештеги..."></textarea>
-        <select id="createCity" class="select"></select>
+        <span class="field-label">Обласний центр стрічки:</span>
+        <select id="createRegion" class="select"></select>
         <label class="pill-btn" style="text-align:center;cursor:pointer;">
           📷 Додати фото з галереї
           <input id="createPhotoInput" type="file" accept="image/*" hidden>
@@ -525,7 +518,10 @@ button { background: none; border: none; cursor: pointer; }
       <div class="sheet-body">
         <input id="editName" class="input" placeholder="Ім'я">
         <input id="editHandle" class="input" placeholder="Нікнейм">
-        <select id="editCity" class="select"></select>
+        <span class="field-label">Обласний центр:</span>
+        <select id="editRegion" class="select"></select>
+        <span class="field-label">Твоє місто / селище:</span>
+        <input id="editCityName" class="input" placeholder="Наприклад: Балаклія">
         <textarea id="editBio" class="textarea" placeholder="Про себе..."></textarea>
         <button id="saveProfileBtn" class="btn-full">Зберегти</button>
       </div>
@@ -534,7 +530,8 @@ button { background: none; border: none; cursor: pointer; }
 </div>
 
 <script>
-const CITIES = [
+// ТІЛЬКИ обласні центри (+ Вся Україна) для фільтрації у стрічці
+const REGIONAL_CENTERS = [
   "Вся Україна", "Київ", "Харків", "Львів", "Одеса", "Дніпро",
   "Вінниця", "Житомир", "Запоріжжя", "Івано-Франківськ", "Кропивницький",
   "Луганськ", "Луцьк", "Миколаїв", "Полтава", "Рівне", "Суми",
@@ -544,27 +541,27 @@ const CITIES = [
 const UA_OP_CODES = new Set(["39","50","63","66","67","68","73","75","77","89","91","92","93","94","95","96","97","98","99"]);
 
 const FRIENDS = [
-  { id: "f1", name: "Олена К.", handle: "olena_kh", city: "Харків", color: "#0057B7", online: true },
-  { id: "f2", name: "Максим IT", handle: "max_dev", city: "Київ", color: "#7c3aed", online: true },
-  { id: "f3", name: "Тарас", handle: "taras_lv", city: "Львів", color: "#059669", online: true },
-  { id: "f4", name: "Дар'я", handle: "darya_od", city: "Одеса", color: "#db2777", online: false },
-  { id: "f5", name: "Богдан", handle: "bohdan_dn", city: "Дніпро", color: "#d97706", online: true }
+  { id: "f1", name: "Олена К.", handle: "olena_kh", city: "Балаклія", region: "Харків", color: "#0057B7", online: true },
+  { id: "f2", name: "Максим IT", handle: "max_dev", city: "Київ", region: "Київ", color: "#7c3aed", online: true },
+  { id: "f3", name: "Тарас", handle: "taras_lv", city: "Львів", region: "Львів", color: "#059669", online: true },
+  { id: "f4", name: "Дар'я", handle: "darya_od", city: "Одеса", region: "Одеса", color: "#db2777", online: false },
+  { id: "f5", name: "Богдан", handle: "bohdan_dn", city: "Дніпро", region: "Дніпро", color: "#d97706", online: true }
 ];
 
 const DEFAULT_POSTS = [
   {
-    id: "p1", type: "post", author: "Олена К.", handle: "olena_kh", city: "Харків", color: "#0057B7",
-    time: "5 хв", text: "Сьогодні в Харкові неймовірна атмосфера! Місто живе, працює і надихає. Хто ще тут? 💛💙 #харків #україна",
+    id: "p1", type: "post", author: "Олена К.", handle: "olena_kh", city: "Балаклія", region: "Харків", color: "#0057B7",
+    time: "5 хв", text: "Сьогодні на Харківщині неймовірна атмосфера! Працюємо, тримаємось і надихаємо. Хто ще тут? 💛💙 #харків #україна",
     likes: 245, liked: false, saved: false,
-    comments: [{ id: "c1", author: "Тарас", handle: "taras_lv", text: "Тримайтесь, Харків — топ! 🔥", replyTo: null }]
+    comments: [{ id: "c1", author: "Тарас", handle: "taras_lv", text: "Тримайтесь, Харківщина — топ! 🔥", replyTo: null }]
   },
   {
-    id: "p2", type: "post", author: "ВУК Опитування", handle: "vuk_ua", city: "Вся Україна", color: "#1d4ed8",
+    id: "p2", type: "post", author: "ВУК Опитування", handle: "vuk_ua", city: "Вся Україна", region: "Вся Україна", color: "#1d4ed8",
     time: "20 хв", text: "Яку функцію у ВУК чекаєте найбільше? Голосуйте нижче 👇 #україна #айті",
     likes: 189, liked: false, saved: true, comments: [],
     poll: {
       options: [
-        { text: "Реальні голосові кімнати по містах", votes: 114 },
+        { text: "Реальні голосові кімнати по областях", votes: 114 },
         { text: "Стрімінг локальної музики", votes: 82 },
         { text: "Мапа подій поруч", votes: 67 },
         { text: "Групові канали районів", votes: 44 }
@@ -573,18 +570,18 @@ const DEFAULT_POSTS = [
     }
   },
   {
-    id: "p3", type: "post", author: "Максим IT", handle: "max_dev", city: "Київ", color: "#7c3aed",
+    id: "p3", type: "post", author: "Максим IT", handle: "max_dev", city: "Ірпінь", region: "Київ", color: "#7c3aed",
     time: "45 хв", text: "Тестуємо нову прошивку для польотних контролерів. Українські інженери реально створюють майбутнє! #fpv #київ #технології",
     likes: 312, liked: false, saved: false, comments: []
   },
   {
-    id: "v1", type: "video", author: "Тарас", handle: "taras_lv", city: "Львів", color: "#059669",
+    id: "v1", type: "video", author: "Тарас", handle: "taras_lv", city: "Львів", region: "Львів", color: "#059669",
     grad: "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
     text: "Вечірній Львів без фільтрів. Старі вулиці, кава та музика наживо ☕️ #львів #атмосфера",
     music: "ВУК Beat • Вечірній Львів", likes: 842, liked: false, saved: false, comments: []
   },
   {
-    id: "v2", type: "video", author: "Дар'я", handle: "darya_od", city: "Одеса", color: "#db2777",
+    id: "v2", type: "video", author: "Дар'я", handle: "darya_od", city: "Одеса", region: "Одеса", color: "#db2777",
     grad: "linear-gradient(160deg, #3b0764 0%, #0f172a 55%, #000000 100%)",
     text: "Світанок біля Чорного моря — найкращий релакс перед робочим днем 🌊 #одеса #море",
     music: "Одеса Лоуфай • Waves", likes: 1205, liked: false, saved: false, comments: []
@@ -602,7 +599,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 
 let state = {
   user: lsGet("vuk_user_auth", null),
-  city: "Вся Україна",
+  region: "Вся Україна",
   tab: "feed",
   msgMode: "chats",
   profileTab: "posts",
@@ -649,9 +646,11 @@ function escapeHtml(s) {
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
 function closeOverlay(id) { document.getElementById(id).classList.add("hidden"); }
-function fillCitySelect(id, selected) {
+function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
-  if (sel) sel.innerHTML = CITIES.map(c => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`).join("");
+  if (!sel) return;
+  const list = includeAll ? REGIONAL_CENTERS : REGIONAL_CENTERS.filter(c => c !== "Вся Україна");
+  sel.innerHTML = list.map(c => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`).join("");
 }
 function maskPhone(p) {
   const d = String(p || "").replace(/\D/g, "");
@@ -665,18 +664,22 @@ function formatUaDigits(raw) {
   if (d.length > 7) out += " " + d.slice(7, 9);
   return out;
 }
+function postLocationLabel(p) {
+  const reg = p.region || p.city || "Вся Україна";
+  if (p.city && p.city !== reg && p.city !== "Вся Україна") return `${p.city} • ${reg}`;
+  return reg;
+}
 
-/* ========== АВТОРИЗАЦІЯ: TELEGRAM + GOOGLE/EMAIL ========== */
+/* ========== АВТОРИЗАЦІЯ ========== */
 function checkAuthGate() {
   const gate = document.getElementById("authGate");
   if (!state.user) {
     gate.classList.remove("hidden");
-    fillCitySelect("regCity", "Харків");
+    fillRegionSelect("regRegion", "Харків", false);
   } else {
     gate.classList.add("hidden");
   }
 }
-
 document.getElementById("tabAuthTg").addEventListener("click", () => {
   document.getElementById("tabAuthTg").classList.add("active");
   document.getElementById("tabAuthEmail").classList.remove("active");
@@ -685,7 +688,6 @@ document.getElementById("tabAuthTg").addEventListener("click", () => {
   document.getElementById("authStepEmail").classList.add("hidden");
   document.getElementById("authStepProfile").classList.add("hidden");
 });
-
 document.getElementById("tabAuthEmail").addEventListener("click", () => {
   document.getElementById("tabAuthEmail").classList.add("active");
   document.getElementById("tabAuthTg").classList.remove("active");
@@ -694,28 +696,16 @@ document.getElementById("tabAuthEmail").addEventListener("click", () => {
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("authStepProfile").classList.add("hidden");
 });
-
 document.getElementById("phoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 document.getElementById("regPhoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 
 document.getElementById("sendTgCodeBtn").addEventListener("click", () => {
   const digits = document.getElementById("phoneInput").value.replace(/\D/g, "");
-  const err = document.getElementById("phoneError");
-  err.classList.add("hidden");
-  if (digits.length !== 9) {
-    err.textContent = "Введи 9 цифр номера після +380 (напр. 67 123 45 67).";
-    err.classList.remove("hidden");
-    return;
-  }
+  const err = document.getElementById("phoneError"); err.classList.add("hidden");
+  if (digits.length !== 9) { err.textContent = "Введи 9 цифр номера після +380 (напр. 67 123 45 67)."; err.classList.remove("hidden"); return; }
   const op = digits.slice(0, 2);
-  if (!UA_OP_CODES.has(op)) {
-    err.textContent = `Код «0${op}» не належить мобільним операторам України.`;
-    err.classList.remove("hidden");
-    return;
-  }
-  state.authMethod = "telegram";
-  state.pendingPhone = "+380" + digits;
-  state.pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+  if (!UA_OP_CODES.has(op)) { err.textContent = `Код «0${op}» не належить мобільним операторам України.`; err.classList.remove("hidden"); return; }
+  state.authMethod = "telegram"; state.pendingPhone = "+380" + digits; state.pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
   document.getElementById("confirmPhoneLabel").textContent = `+380 ${formatUaDigits(digits)}`;
   document.getElementById("demoCodeHint").textContent = `Демо-код із Telegram-бота: ${state.pendingOtp} (0 грн)`;
   document.getElementById("otpInput").value = "";
@@ -724,104 +714,75 @@ document.getElementById("sendTgCodeBtn").addEventListener("click", () => {
   document.getElementById("authStepTgCode").classList.remove("hidden");
   toast(`Код у Telegram (демо: ${state.pendingOtp})`);
 });
-
 document.getElementById("backToPhoneBtn").addEventListener("click", () => {
   document.getElementById("authModeTabs").classList.remove("hidden");
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("authStepTgPhone").classList.remove("hidden");
 });
-
 document.getElementById("verifyCodeBtn").addEventListener("click", () => {
-  const val = document.getElementById("otpInput").value.trim();
-  const err = document.getElementById("otpError");
-  err.classList.add("hidden");
-  if (val !== state.pendingOtp) {
-    err.textContent = "Невірний код підтвердження.";
-    err.classList.remove("hidden");
-    return;
-  }
+  const val = document.getElementById("otpInput").value.trim(), err = document.getElementById("otpError"); err.classList.add("hidden");
+  if (val !== state.pendingOtp) { err.textContent = "Невірний код підтвердження."; err.classList.remove("hidden"); return; }
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("regPhoneWrap").classList.add("hidden");
   document.getElementById("authStepProfile").classList.remove("hidden");
 });
-
 document.getElementById("googleSignInBtn").addEventListener("click", () => {
-  state.authMethod = "google";
-  state.pendingEmail = "user@gmail.com";
-  state.pendingPhone = "";
+  state.authMethod = "google"; state.pendingEmail = "user@gmail.com"; state.pendingPhone = "";
   document.getElementById("authModeTabs").classList.add("hidden");
   document.getElementById("authStepEmail").classList.add("hidden");
   document.getElementById("regPhoneWrap").classList.remove("hidden");
   document.getElementById("authStepProfile").classList.remove("hidden");
-  toast("Google-вхід (демо): додай номер +380 для профілю");
+  toast("Google-вхід (демо): вкажи своє місто та область");
 });
-
 document.getElementById("emailSignInBtn").addEventListener("click", () => {
-  const email = document.getElementById("emailInput").value.trim();
-  const pass = document.getElementById("emailPassInput").value;
-  const err = document.getElementById("emailError");
+  const email = document.getElementById("emailInput").value.trim(), pass = document.getElementById("emailPassInput").value, err = document.getElementById("emailError");
   err.classList.add("hidden");
-  if (!email.includes("@") || pass.length < 6) {
-    err.textContent = "Вкажи коректний Email і пароль (від 6 символів).";
-    err.classList.remove("hidden");
-    return;
-  }
-  state.authMethod = "email";
-  state.pendingEmail = email;
-  state.pendingPhone = "";
+  if (!email.includes("@") || pass.length < 6) { err.textContent = "Вкажи коректний Email і пароль (від 6 символів)."; err.classList.remove("hidden"); return; }
+  state.authMethod = "email"; state.pendingEmail = email; state.pendingPhone = "";
   document.getElementById("authModeTabs").classList.add("hidden");
   document.getElementById("authStepEmail").classList.add("hidden");
   document.getElementById("regPhoneWrap").classList.remove("hidden");
   document.getElementById("authStepProfile").classList.remove("hidden");
 });
-
 document.getElementById("finishRegBtn").addEventListener("click", () => {
   const name = document.getElementById("regName").value.trim();
   const handle = document.getElementById("regHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-  const city = document.getElementById("regCity").value;
-  const err = document.getElementById("regError");
-  err.classList.add("hidden");
-
+  const region = document.getElementById("regRegion").value;
+  const city = document.getElementById("regCityName").value.trim() || region;
+  const err = document.getElementById("regError"); err.classList.add("hidden");
   if (name.length < 2) { err.textContent = "Вкажи ім'я (мінімум 2 символи)."; err.classList.remove("hidden"); return; }
   if (handle.length < 3) { err.textContent = "Нікнейм — мінімум 3 латинські символи."; err.classList.remove("hidden"); return; }
-
   let phone = state.pendingPhone;
   if (!phone) {
     const raw = document.getElementById("regPhoneInput").value.replace(/\D/g, "");
     if (raw.length === 9 && UA_OP_CODES.has(raw.slice(0,2))) phone = "+380" + raw;
   }
-
-  state.user = {
-    name, handle, city,
-    phone: phone || "",
-    email: state.pendingEmail || "",
-    authMethod: state.authMethod,
-    verifiedPhone: state.authMethod === "telegram",
-    bio: "Користувач ВУК — В УКРАЇНІ"
-  };
+  state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ" };
   lsSet("vuk_user_auth", state.user);
   document.getElementById("authGate").classList.add("hidden");
   renderAll();
-  toast(`Вітаємо у ВУК, ${name}!`);
+  toast(`Вітаємо у ВУК, ${name} (${city})!`);
 });
 
-/* ========== РЕНДЕР ДОДАТКА ========== */
+/* ========== СТРІЧКА (ТІЛЬКИ ОБЛАСНІ ЦЕНТРИ) ========== */
 function renderCityStrip() {
-  document.getElementById("cityStrip").innerHTML = CITIES.slice(0, 10).map(c =>
-    `<button class="chip ${state.city === c ? "active" : ""}" onclick="selectCity('${c}')">${c}</button>`
-  ).join("") + `<button class="chip" onclick="openCityModal()">Усі 27...</button>`;
+  document.getElementById("cityStrip").innerHTML = REGIONAL_CENTERS.slice(0, 8).map(c =>
+    `<button class="chip ${state.region === c ? "active" : ""}" onclick="selectRegion('${c}')">${c}</button>`
+  ).join("") + `<button class="chip" onclick="openCityModal()">Усі області...</button>`;
 }
-function selectCity(c) { state.city = c; renderAll(); }
+function selectRegion(r) { state.region = r; renderAll(); }
 function openCityModal() { document.getElementById("cityModal").classList.remove("hidden"); renderCityModalList(""); }
 function renderCityModalList(q) {
-  document.getElementById("cityModalList").innerHTML = CITIES.filter(c => c.toLowerCase().includes(q.toLowerCase())).map(c =>
-    `<button class="list-item" style="border-radius:10px;" onclick="selectCity('${c}');closeOverlay('cityModal')"><div class="list-main"><div class="list-title">${c} ${state.city === c ? "✓" : ""}</div></div></button>`
+  document.getElementById("cityModalList").innerHTML = REGIONAL_CENTERS.filter(c => c.toLowerCase().includes(q.toLowerCase())).map(c =>
+    `<button class="list-item" style="border-radius:10px;" onclick="selectRegion('${c}');closeOverlay('cityModal')"><div class="list-main"><div class="list-title">${c} ${state.region === c ? "✓" : ""}</div></div></button>`
   ).join("");
 }
 document.getElementById("openCityModalBtn").addEventListener("click", openCityModal);
 document.getElementById("citySearchInput").addEventListener("input", (e) => renderCityModalList(e.target.value));
 
-function filteredPosts(type) { return state.posts.filter(p => p.type === type && (state.city === "Вся Україна" || p.city === state.city)); }
+function filteredPosts(type) {
+  return state.posts.filter(p => p.type === type && (state.region === "Вся Україна" || (p.region || p.city) === state.region));
+}
 function renderPostCard(p) {
   return `
     <article class="post-card">
@@ -830,7 +791,7 @@ function renderPostCard(p) {
           <div class="avatar" style="background:${p.color || '#0057B7'}">${escapeHtml(p.author[0])}</div>
           <div><div class="author-name">${escapeHtml(p.author)}</div><div class="author-handle">@${escapeHtml(p.handle)}</div></div>
         </div>
-        <div class="post-meta"><span class="city-tag">${escapeHtml(p.city)}</span><span>${escapeHtml(p.time)}</span></div>
+        <div class="post-meta"><span class="city-tag">${escapeHtml(postLocationLabel(p))}</span><span>${escapeHtml(p.time)}</span></div>
       </div>
       <div class="post-body">${formatText(p.text)}${p.image ? `<img class="post-img" src="${p.image}" alt="">` : ""}${p.poll ? renderPoll(p) : ""}</div>
       <div class="post-actions">
@@ -856,7 +817,7 @@ function renderPoll(p) {
 function renderFeed() {
   const list = filteredPosts("post");
   document.getElementById("viewFeed").innerHTML = list.length ? list.map(renderPostCard).join("") :
-    `<div style="padding:40px 20px;text-align:center;color:var(--muted);">У місті <b>${escapeHtml(state.city)}</b> ще немає постів.</div>`;
+    `<div style="padding:40px 20px;text-align:center;color:var(--muted);">В області <b>${escapeHtml(state.region)}</b> ще немає постів.</div>`;
 }
 function renderVideo() {
   const list = filteredPosts("video");
@@ -865,7 +826,7 @@ function renderVideo() {
       <div class="video-overlay">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <div class="avatar" style="background:${v.color || '#0057B7'}">${escapeHtml(v.author[0])}</div>
-          <div><div style="font-weight:700;font-size:14px;">${escapeHtml(v.author)}</div><div style="font-size:11px;color:rgba(255,255,255,0.75);">@${escapeHtml(v.handle)} • ${escapeHtml(v.city)}</div></div>
+          <div><div style="font-weight:700;font-size:14px;">${escapeHtml(v.author)}</div><div style="font-size:11px;color:rgba(255,255,255,0.75);">@${escapeHtml(v.handle)} • ${escapeHtml(postLocationLabel(v))}</div></div>
         </div>
         <div style="font-size:14px;line-height:1.45;">${formatText(v.text)}</div>
         <div class="music-pill">🎵 ${escapeHtml(v.music || "Оригінальний звук ВУК")}</div>
@@ -876,7 +837,7 @@ function renderVideo() {
         <button class="rail-btn" onclick="openShare('${v.id}')"><span style="font-size:24px;">↗️</span><span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')"><span style="font-size:22px;">${v.saved ? "🔖" : "📑"}</span></button>
       </div>
-    </section>`).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для міста <b>${escapeHtml(state.city)}</b>.</div>`;
+    </section>`).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
 }
 function toggleLike(id) { const p = state.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes += p.liked ? 1 : -1; saveAll(); renderAll(); }
 function toggleSave(id) { const p = state.posts.find(x => x.id === id); if (!p) return; p.saved = !p.saved; saveAll(); renderAll(); toast(p.saved ? "Збережено у закладки" : "Видалено із закладок"); }
@@ -889,8 +850,7 @@ function renderComments() {
     p.comments.map(c => `<div class="comment-item"><div style="font-size:12px;font-weight:700;">${escapeHtml(c.author)} <span style="color:var(--muted);font-weight:400;">@${escapeHtml(c.handle)}</span></div><div style="font-size:13px;margin-top:4px;">${escapeHtml(c.text)}</div></div>`).join("");
 }
 document.getElementById("sendCommentBtn").addEventListener("click", () => {
-  const inp = document.getElementById("commentInput"), txt = inp.value.trim();
-  const p = state.posts.find(x => x.id === state.activePostId);
+  const inp = document.getElementById("commentInput"), txt = inp.value.trim(), p = state.posts.find(x => x.id === state.activePostId);
   if (!txt || !p) return;
   p.comments.push({ id: "c" + Date.now(), author: state.user.name, handle: state.user.handle, text: txt, replyTo: null });
   inp.value = ""; saveAll(); renderComments(); renderAll();
@@ -904,8 +864,7 @@ function renderShareFriends(q) {
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
 function sendPostToFriend(fid) {
-  const p = state.posts.find(x => x.id === state.activeShareId), f = FRIENDS.find(x => x.id === fid);
-  if (!p || !f) return;
+  const p = state.posts.find(x => x.id === state.activeShareId), f = FRIENDS.find(x => x.id === fid); if (!p || !f) return;
   if (!state.chats[fid]) state.chats[fid] = [];
   state.chats[fid].push({ from: "me", text: "Надіслав публікацію з ВУК", sharedPost: { author: p.author, text: p.text.slice(0, 90) }, time: new Date().toTimeString().slice(0, 5) });
   saveAll(); closeOverlay("shareModal"); toast(`Надіслано другу: ${f.name}`);
@@ -915,7 +874,7 @@ document.getElementById("shareTgBtn").addEventListener("click", () => window.ope
 document.getElementById("shareViberBtn").addEventListener("click", () => window.open("viber://forward?text=" + encodeURIComponent(location.href), "_blank"));
 document.getElementById("shareNativeBtn").addEventListener("click", () => { if (navigator.share) navigator.share({ title: "ВУК", url: location.href }).catch(() => {}); else toast("Меню недоступне"); });
 
-document.getElementById("openCreateBtn").addEventListener("click", () => { fillCitySelect("createCity", state.user?.city || "Харків"); document.getElementById("createModal").classList.remove("hidden"); });
+document.getElementById("openCreateBtn").addEventListener("click", () => { fillRegionSelect("createRegion", state.user?.region || "Харків", true); document.getElementById("createModal").classList.remove("hidden"); });
 document.getElementById("typePostBtn").addEventListener("click", () => { state.createType = "post"; document.getElementById("typePostBtn").classList.add("active"); document.getElementById("typeVideoBtn").classList.remove("active"); document.getElementById("createMusic").classList.add("hidden"); });
 document.getElementById("typeVideoBtn").addEventListener("click", () => { state.createType = "video"; document.getElementById("typeVideoBtn").classList.add("active"); document.getElementById("typePostBtn").classList.remove("active"); document.getElementById("createMusic").classList.remove("hidden"); });
 document.getElementById("createPhotoInput").addEventListener("change", (e) => {
@@ -925,8 +884,10 @@ document.getElementById("createPhotoInput").addEventListener("change", (e) => {
 document.getElementById("publishPostBtn").addEventListener("click", () => {
   const text = document.getElementById("createText").value.trim(); if (!text) return toast("Напиши текст!");
   const o1 = document.getElementById("pollOpt1").value.trim(), o2 = document.getElementById("pollOpt2").value.trim();
+  const chosenRegion = document.getElementById("createRegion").value;
   state.posts.unshift({
-    id: "p" + Date.now(), type: state.createType, author: state.user.name, handle: state.user.handle, city: document.getElementById("createCity").value,
+    id: "p" + Date.now(), type: state.createType, author: state.user.name, handle: state.user.handle,
+    city: state.user.city || chosenRegion, region: chosenRegion,
     color: "#0057B7", grad: "linear-gradient(160deg, #0057B7 0%, #091529 60%, #000000 100%)",
     music: document.getElementById("createMusic").value.trim() || "Оригінальний звук ВУК",
     time: "щойно", text, image: state.createPhotoData || null, likes: 0, liked: false, saved: false, comments: [],
@@ -976,9 +937,9 @@ document.getElementById("sendChatBtn").addEventListener("click", () => {
   state.chats[state.activeChatId].push({ from: "me", text: txt, time: new Date().toTimeString().slice(0, 5) });
   inp.value = ""; saveAll(); renderChatMessages();
 });
-document.getElementById("startCallBtn").addEventListener("click", () => { const f = FRIENDS.find(x => x.id === state.activeChatId); if (f) joinCustomRoom({ id: "call_" + f.id, title: `Дзвінок: ${f.name}`, city: f.city, listeners: 2, speakers: [f.name] }); });
+document.getElementById("startCallBtn").addEventListener("click", () => { const f = FRIENDS.find(x => x.id === state.activeChatId); if (f) joinCustomRoom({ id: "call_" + f.id, title: `Дзвінок: ${f.name}`, city: f.region || f.city, listeners: 2, speakers: [f.name] }); });
 
-function openCreateRoom() { fillCitySelect("newRoomCity", state.user?.city || "Харків"); document.getElementById("createRoomModal").classList.remove("hidden"); }
+function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region || "Харків", true); document.getElementById("createRoomModal").classList.remove("hidden"); }
 document.getElementById("submitRoomBtn").addEventListener("click", () => {
   const title = document.getElementById("newRoomTitle").value.trim(); if (!title) return toast("Вкажи назву");
   const r = { id: "r" + Date.now(), title, city: document.getElementById("newRoomCity").value, listeners: 1, speakers: [state.user.name] };
@@ -1020,6 +981,7 @@ function renderProfile() {
   const myPosts = state.posts.filter(p => p.handle === state.user.handle);
   const savedPosts = state.posts.filter(p => p.saved);
   const list = state.profileTab === "posts" ? myPosts : savedPosts;
+  const loc = state.user.region && state.user.city !== state.user.region ? `${state.user.city} (${state.user.region})` : state.user.city;
   document.getElementById("viewProfile").innerHTML = `
     <div class="profile-head">
       <div class="profile-top">
@@ -1031,7 +993,7 @@ function renderProfile() {
       </div>
       <div style="margin-top:10px;">
         <div style="font-size:18px;font-weight:800;">${escapeHtml(state.user.name)}</div>
-        <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(state.user.city)}</div>
+        <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
         ${state.user.phone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
         ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
         ${state.user.verifiedPhone ? `<span class="verified-pill">✓ Підтверджено через Telegram</span>` : ""}
@@ -1048,14 +1010,16 @@ function renderProfile() {
 function openEditProfile() {
   document.getElementById("editName").value = state.user.name;
   document.getElementById("editHandle").value = state.user.handle;
+  document.getElementById("editCityName").value = state.user.city || "";
   document.getElementById("editBio").value = state.user.bio || "";
-  fillCitySelect("editCity", state.user.city);
+  fillRegionSelect("editRegion", state.user.region || "Харків", false);
   document.getElementById("editProfileModal").classList.remove("hidden");
 }
 document.getElementById("saveProfileBtn").addEventListener("click", () => {
   state.user.name = document.getElementById("editName").value.trim() || state.user.name;
   state.user.handle = document.getElementById("editHandle").value.trim() || state.user.handle;
-  state.user.city = document.getElementById("editCity").value;
+  state.user.region = document.getElementById("editRegion").value;
+  state.user.city = document.getElementById("editCityName").value.trim() || state.user.region;
   state.user.bio = document.getElementById("editBio").value.trim();
   lsSet("vuk_user_auth", state.user); closeOverlay("editProfileModal"); renderProfile(); toast("Профіль оновлено");
 });
