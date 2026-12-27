@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ВУК — В УКРАЇНІ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #000000;
@@ -73,6 +74,8 @@ button { background: none; border: none; cursor: pointer; }
 }
 .brand-title { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; line-height: 1; }
 .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.6px; margin-top: 2px; }
+.db-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dim); margin-left: 4px; vertical-align: middle; }
+.db-dot.ok { background: var(--success); }
 .top-actions { display: flex; align-items: center; gap: 6px; }
 .icon-btn {
   width: 36px; height: 36px; border-radius: 50%;
@@ -309,7 +312,6 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
 
-      <!-- Крок 3: Своє місто з автопідказкою + Обласний центр -->
       <div id="authStepProfile" class="hidden">
         <p class="auth-desc" style="margin-bottom:10px;">Налаштуй профіль — вкажи своє місто та область:</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -338,7 +340,7 @@ button { background: none; border: none; cursor: pointer; }
         <div class="brand-badge">В</div>
         <div>
           <div class="brand-title">ВУК</div>
-          <div class="brand-sub">В УКРАЇНІ</div>
+          <div class="brand-sub">В УКРАЇНІ <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span></div>
         </div>
       </div>
       <div class="top-actions">
@@ -533,7 +535,22 @@ button { background: none; border: none; cursor: pointer; }
 </div>
 
 <script>
-// ТІЛЬКИ обласні центри (+ Вся Україна) для фільтрації у стрічці
+// ========== ПІДКЛЮЧЕННЯ ДО SUPABASE ==========
+const SUPABASE_URL = "https://kiltyqfpoyhfdbahexfv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_41z5ZTdHfob30iMsoug6uw_YWQlRGzv";
+let sb = null;
+try {
+  if (window.supabase) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (e) { console.warn("Supabase init error:", e); }
+
+function setDbStatus(ok) {
+  const dot = document.getElementById("dbStatusDot");
+  if (dot) dot.classList.toggle("ok", !!ok);
+}
+
+// ========== БАЗА РЕГІОНІВ ТА МІСТ ==========
 const REGIONAL_CENTERS = [
   "Вся Україна", "Київ", "Харків", "Львів", "Одеса", "Дніпро",
   "Вінниця", "Житомир", "Запоріжжя", "Івано-Франківськ", "Кропивницький",
@@ -542,7 +559,6 @@ const REGIONAL_CENTERS = [
   "Чернівці", "Чернігів", "Донецьк", "Сімферополь", "Севастополь"
 ];
 
-// База міст по областях для автопідказки при реєстрації та в профілі
 const UA_CITIES_BY_REGION = {
   "Харків": ["Харків", "Балаклія", "Ізюм", "Лозова", "Чугуїв", "Куп'янськ", "Первомайський", "Мерефа", "Люботин", "Зміїв", "Богодухів", "Красноград", "Дергачі", "Валки", "Вовчанськ", "Барвінкове", "Південне"],
   "Київ": ["Київ", "Біла Церква", "Бровари", "Бориспіль", "Ірпінь", "Буча", "Фастів", "Васильків", "Вишневе", "Боярка", "Обухів", "Переяслав", "Вишгород", "Славутич", "Яготин", "Сквира", "Українка", "Березань", "Тетіїв"],
@@ -638,6 +654,16 @@ const DEFAULT_ROOMS = [
 function lsGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+function formatAgo(iso) {
+  if (!iso) return "щойно";
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (diff < 1) return "щойно";
+  if (diff < 60) return diff + " хв";
+  const h = Math.floor(diff / 60);
+  if (h < 24) return h + " год";
+  return Math.floor(h / 24) + " дн";
+}
+
 let state = {
   user: lsGet("vuk_user_auth", null),
   region: "Вся Україна",
@@ -645,6 +671,8 @@ let state = {
   msgMode: "chats",
   profileTab: "posts",
   posts: lsGet("vuk_posts", DEFAULT_POSTS),
+  likedIds: new Set(lsGet("vuk_liked_ids", [])),
+  savedIds: new Set(lsGet("vuk_saved_ids", [])),
   notifications: lsGet("vuk_notifs", [
     { id: "n1", text: "Олена К. лайкнула ваш пост", time: "5 хв", read: false },
     { id: "n2", text: "Вітаємо у ВУК — В УКРАЇНІ!", time: "щойно", read: false }
@@ -671,10 +699,89 @@ let micStream = null, roomInterval = null;
 
 function saveAll() {
   lsSet("vuk_posts", state.posts);
+  lsSet("vuk_liked_ids", [...state.likedIds]);
+  lsSet("vuk_saved_ids", [...state.savedIds]);
   lsSet("vuk_notifs", state.notifications);
   lsSet("vuk_chats", state.chats);
   lsSet("vuk_rooms", state.rooms);
 }
+
+// ========== СИНХРОНІЗАЦІЯ З SUPABASE ==========
+async function loadFromSupabase() {
+  if (!sb) return;
+  try {
+    const [postsRes, roomsRes] = await Promise.all([
+      sb.from("vuk_posts").select("*").order("created_at", { ascending: false }).limit(100),
+      sb.from("vuk_rooms").select("*").order("created_at", { ascending: false }).limit(50)
+    ]);
+    if (!postsRes.error && Array.isArray(postsRes.data)) {
+      setDbStatus(true);
+      if (postsRes.data.length > 0) {
+        state.posts = postsRes.data.map(r => ({
+          id: r.id, type: r.type, author: r.author, handle: r.handle,
+          city: r.city, region: r.region, color: r.color || "#0057B7",
+          grad: r.grad || "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
+          music: r.music || "Оригінальний звук ВУК",
+          time: formatAgo(r.created_at), text: r.text, image: r.image || null,
+          likes: r.likes || 0,
+          liked: state.likedIds.has(r.id),
+          saved: state.savedIds.has(r.id),
+          comments: Array.isArray(r.comments) ? r.comments : [],
+          poll: r.poll || null
+        }));
+      }
+    }
+    if (!roomsRes.error && Array.isArray(roomsRes.data) && roomsRes.data.length > 0) {
+      state.rooms = roomsRes.data.map(r => ({
+        id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
+        speakers: Array.isArray(r.speakers) ? r.speakers : []
+      }));
+    }
+    saveAll();
+    renderAll();
+  } catch (e) {
+    console.warn("Supabase load fallback:", e);
+  }
+}
+
+async function syncUserToSupabase(u) {
+  if (!sb || !u) return;
+  try {
+    await sb.from("vuk_users").upsert({
+      handle: u.handle, name: u.name, city: u.city, region: u.region,
+      phone: u.phone || "", email: u.email || "",
+      auth_method: u.authMethod || "telegram",
+      verified_phone: !!u.verifiedPhone, bio: u.bio || ""
+    });
+    setDbStatus(true);
+  } catch (e) {}
+}
+
+async function syncPostToSupabase(p) {
+  if (!sb || !p) return;
+  try {
+    await sb.from("vuk_posts").upsert({
+      id: p.id, type: p.type, author: p.author, handle: p.handle,
+      city: p.city, region: p.region, color: p.color || "#0057B7",
+      grad: p.grad || "", music: p.music || "", text: p.text,
+      image: p.image || null, likes: p.likes || 0,
+      comments: p.comments || [], poll: p.poll || null
+    });
+    setDbStatus(true);
+  } catch (e) {}
+}
+
+async function syncRoomToSupabase(r) {
+  if (!sb || !r) return;
+  try {
+    await sb.from("vuk_rooms").upsert({
+      id: r.id, title: r.title, city: r.city,
+      listeners: r.listeners || 1, speakers: r.speakers || []
+    });
+    setDbStatus(true);
+  } catch (e) {}
+}
+
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -801,6 +908,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   }
   state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ" };
   lsSet("vuk_user_auth", state.user);
+  syncUserToSupabase(state.user);
   document.getElementById("authGate").classList.add("hidden");
   renderAll();
   toast(`Вітаємо у ВУК, ${name} (${city})!`);
@@ -881,9 +989,24 @@ function renderVideo() {
       </div>
     </section>`).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
 }
-function toggleLike(id) { const p = state.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes += p.liked ? 1 : -1; saveAll(); renderAll(); }
-function toggleSave(id) { const p = state.posts.find(x => x.id === id); if (!p) return; p.saved = !p.saved; saveAll(); renderAll(); toast(p.saved ? "Збережено у закладки" : "Видалено із закладок"); }
-function votePoll(id, i) { const p = state.posts.find(x => x.id === id); if (!p || !p.poll || p.poll.votedIndex !== null) return; p.poll.votedIndex = i; p.poll.options[i].votes += 1; saveAll(); renderFeed(); }
+function toggleLike(id) {
+  const p = state.posts.find(x => x.id === id); if (!p) return;
+  p.liked = !p.liked;
+  if (p.liked) state.likedIds.add(id); else state.likedIds.delete(id);
+  p.likes = Math.max(0, p.likes + (p.liked ? 1 : -1));
+  saveAll(); syncPostToSupabase(p); renderAll();
+}
+function toggleSave(id) {
+  const p = state.posts.find(x => x.id === id); if (!p) return;
+  p.saved = !p.saved;
+  if (p.saved) state.savedIds.add(id); else state.savedIds.delete(id);
+  saveAll(); renderAll(); toast(p.saved ? "Збережено у закладки" : "Видалено із закладок");
+}
+function votePoll(id, i) {
+  const p = state.posts.find(x => x.id === id); if (!p || !p.poll || p.poll.votedIndex !== null) return;
+  p.poll.votedIndex = i; p.poll.options[i].votes += 1;
+  saveAll(); syncPostToSupabase(p); renderFeed();
+}
 
 function openComments(id) { state.activePostId = id; document.getElementById("commentsModal").classList.remove("hidden"); renderComments(); }
 function renderComments() {
@@ -895,7 +1018,7 @@ document.getElementById("sendCommentBtn").addEventListener("click", () => {
   const inp = document.getElementById("commentInput"), txt = inp.value.trim(), p = state.posts.find(x => x.id === state.activePostId);
   if (!txt || !p) return;
   p.comments.push({ id: "c" + Date.now(), author: state.user.name, handle: state.user.handle, text: txt, replyTo: null });
-  inp.value = ""; saveAll(); renderComments(); renderAll();
+  inp.value = ""; saveAll(); syncPostToSupabase(p); renderComments(); renderAll();
 });
 
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
@@ -927,16 +1050,17 @@ document.getElementById("publishPostBtn").addEventListener("click", () => {
   const text = document.getElementById("createText").value.trim(); if (!text) return toast("Напиши текст!");
   const o1 = document.getElementById("pollOpt1").value.trim(), o2 = document.getElementById("pollOpt2").value.trim();
   const chosenRegion = document.getElementById("createRegion").value;
-  state.posts.unshift({
+  const newPost = {
     id: "p" + Date.now(), type: state.createType, author: state.user.name, handle: state.user.handle,
     city: state.user.city || chosenRegion, region: chosenRegion,
     color: "#0057B7", grad: "linear-gradient(160deg, #0057B7 0%, #091529 60%, #000000 100%)",
     music: document.getElementById("createMusic").value.trim() || "Оригінальний звук ВУК",
     time: "щойно", text, image: state.createPhotoData || null, likes: 0, liked: false, saved: false, comments: [],
     poll: (o1 && o2) ? { options: [{ text: o1, votes: 0 }, { text: o2, votes: 0 }], votedIndex: null } : null
-  });
+  };
+  state.posts.unshift(newPost);
   state.createPhotoData = null; document.getElementById("createText").value = ""; document.getElementById("pollOpt1").value = ""; document.getElementById("pollOpt2").value = ""; document.getElementById("createPhotoPreview").classList.add("hidden");
-  saveAll(); closeOverlay("createModal"); switchTab(state.createType === "video" ? "video" : "feed"); toast("Опубліковано!");
+  saveAll(); syncPostToSupabase(newPost); closeOverlay("createModal"); switchTab(state.createType === "video" ? "video" : "feed"); toast("Опубліковано!");
 });
 
 function renderNotifs() {
@@ -985,7 +1109,7 @@ function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region |
 document.getElementById("submitRoomBtn").addEventListener("click", () => {
   const title = document.getElementById("newRoomTitle").value.trim(); if (!title) return toast("Вкажи назву");
   const r = { id: "r" + Date.now(), title, city: document.getElementById("newRoomCity").value, listeners: 1, speakers: [state.user.name] };
-  state.rooms.unshift(r); saveAll(); closeOverlay("createRoomModal"); joinRoom(r.id);
+  state.rooms.unshift(r); saveAll(); syncRoomToSupabase(r); closeOverlay("createRoomModal"); joinRoom(r.id);
 });
 function joinRoom(rid) { const r = state.rooms.find(x => x.id === rid); if (r) joinCustomRoom(r); }
 function joinCustomRoom(r) {
@@ -1065,7 +1189,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", () => {
   state.user.region = document.getElementById("editRegion").value;
   state.user.city = document.getElementById("editCityName").value.trim() || state.user.region;
   state.user.bio = document.getElementById("editBio").value.trim();
-  lsSet("vuk_user_auth", state.user); closeOverlay("editProfileModal"); renderProfile(); toast("Профіль оновлено");
+  lsSet("vuk_user_auth", state.user); syncUserToSupabase(state.user); closeOverlay("editProfileModal"); renderProfile(); toast("Профіль оновлено");
 });
 function logoutUser() {
   state.user = null; localStorage.removeItem("vuk_user_auth");
@@ -1107,7 +1231,9 @@ document.getElementById("editRegion").addEventListener("change", (e) => updateCi
 updateCityDatalist("Харків", "uaCitiesList");
 updateCityDatalist("Харків", "uaEditCitiesList");
 
-checkAuthGate(); renderAll();
+checkAuthGate();
+renderAll();
+loadFromSupabase();
 </script>
 </body>
 </html>
