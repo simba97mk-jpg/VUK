@@ -151,7 +151,7 @@ button { background: none; border: none; cursor: pointer; }
 .video-feed { height: calc(100dvh - 122px); overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
 .video-feed::-webkit-scrollbar { display: none; }
 .video-card { height: 100%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 14px 28px; overflow: hidden; border-bottom: 1px solid var(--border); }
-.video-overlay { position: relative; z-index: 2; padding-right: 58px; }
+.video-overlay { position: relative; z-index: 2; padding-right: 58px; text-shadow: 0 1px 6px rgba(0,0,0,0.85); }
 .video-rail { position: absolute; right: 12px; bottom: 30px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 .music-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 10px; border-radius: 99px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16); font-size: 11px; }
@@ -232,6 +232,37 @@ button { background: none; border: none; cursor: pointer; }
   flex-shrink: 0;
 }
 .emoji-toggle-btn.active { border-color: var(--yellow); background: rgba(255,215,0,0.12); }
+
+/* Налаштування як в Instagram */
+.settings-scroll { flex: 1; overflow-y: auto; padding-bottom: 30px; }
+.settings-group-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.7px;
+  padding: 16px 16px 6px;
+}
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px; border-bottom: 1px solid #161616;
+  width: 100%; text-align: left; gap: 12px;
+}
+.settings-row:active { background: var(--surface); }
+.settings-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.settings-icon { font-size: 19px; width: 24px; text-align: center; flex-shrink: 0; }
+.settings-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.settings-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; display: inline-block; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background-color: #333; transition: 0.25s; border-radius: 99px;
+}
+.slider:before {
+  position: absolute; content: ""; height: 18px; width: 18px;
+  left: 3px; bottom: 3px; background-color: #fff;
+  transition: 0.25s; border-radius: 50%;
+}
+.switch input:checked + .slider { background-color: var(--blue); }
+.switch input:checked + .slider:before { transform: translateX(20px); }
 
 .live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: rgba(239, 68, 68, 0.15); color: #ff6b6b; font-size: 10px; font-weight: 800; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: liveDot 1.2s infinite ease-in-out; }
@@ -488,17 +519,17 @@ button { background: none; border: none; cursor: pointer; }
       <div class="sheet-body">
         <div style="display:flex;gap:8px;">
           <button class="seg-btn active" id="typePostBtn">Пост</button>
-          <button class="seg-btn" id="typeVideoBtn">Відео-картка</button>
+          <button class="seg-btn" id="typeVideoBtn">Відео</button>
         </div>
         <textarea id="createText" class="textarea" placeholder="Що нового у твоєму місті? Додай #хештеги..."></textarea>
         <span class="field-label">Обласний центр стрічки:</span>
         <select id="createRegion" class="select"></select>
         <label class="pill-btn" style="text-align:center;cursor:pointer;">
-          📷 Додати фото (завантаження у Supabase Storage)
-          <input id="createPhotoInput" type="file" accept="image/*" hidden>
+          📷/🎬 Додати фото або відео (MP4, WebM)
+          <input id="createPhotoInput" type="file" accept="image/*,video/*" hidden>
         </label>
         <div id="createPhotoPreview" class="hidden"></div>
-        <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео-картки)">
+        <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
         <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Опитування (необов'язково):</div>
           <input id="pollOpt1" class="input" placeholder="Варіант 1" style="margin-bottom:6px;">
@@ -570,6 +601,129 @@ button { background: none; border: none; cursor: pointer; }
     </div>
   </div>
 
+  <!-- ========== НАЛАШТУВАННЯ ТА КОНФІДЕНЦІЙНІСТЬ (ЯК В INSTAGRAM) ========== -->
+  <div id="settingsPane" class="fullscreen-pane hidden">
+    <div class="sheet-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="closeSettingsBtn" style="font-size:18px;">←</button>
+        <span>Налаштування та конфіденційність</span>
+      </div>
+    </div>
+    <div class="settings-scroll">
+      <div class="settings-group-label">Акаунт</div>
+      <button class="settings-row" onclick="closeSettings();openEditProfile()">
+        <div class="settings-row-left">
+          <span class="settings-icon">👤</span>
+          <div>
+            <div class="settings-title">Редагувати профіль</div>
+            <div class="settings-sub">Ім'я, @нікнейм, місто, опис</div>
+          </div>
+        </div>
+        <span style="color:var(--dim);">›</span>
+      </button>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-icon">📱</span>
+          <div>
+            <div class="settings-title">Приховати номер телефону</div>
+            <div class="settings-sub">Не показувати номер у твоєму профілі</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setHidePhone" onchange="toggleSetting('hidePhone', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-group-label">Конфіденційність</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-icon">🔒</span>
+          <div>
+            <div class="settings-title">Закритий акаунт</div>
+            <div class="settings-sub">Твої пости бачитимуть лише схвалені друзі</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setPrivateAccount" onchange="toggleSetting('privateAccount', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-icon">🟢</span>
+          <div>
+            <div class="settings-title">Показувати статус «В мережі»</div>
+            <div class="settings-sub">Зелена крапка онлайн біля твоєї аватарки</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setShowOnline" onchange="toggleSetting('showOnline', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-group-label">Безпека</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-icon">🛡️</span>
+          <div>
+            <div class="settings-title">Двофакторна автентифікація (2FA)</div>
+            <div class="settings-sub">Додатковий захист через Telegram-код</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setTwoFactor" onchange="toggleSetting('twoFactor', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button class="settings-row" onclick="toast('Активний сеанс: Цей пристрій (зараз)')">
+        <div class="settings-row-left">
+          <span class="settings-icon">💻</span>
+          <div>
+            <div class="settings-title">Активні сеанси</div>
+            <div class="settings-sub">Поточний пристрій • Вхід активний</div>
+          </div>
+        </div>
+        <span style="color:var(--dim);">›</span>
+      </button>
+
+      <div class="settings-group-label">Сповіщення та звук</div>
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <span class="settings-icon">🔔</span>
+          <div>
+            <div class="settings-title">Звук повідомлень</div>
+            <div class="settings-sub">Відтворювати сигнал при нових повідомленнях</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setSoundEnabled" onchange="toggleSetting('soundEnabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-group-label">Інше</div>
+      <button class="settings-row" onclick="clearLocalCache()">
+        <div class="settings-row-left">
+          <span class="settings-icon">🧹</span>
+          <div>
+            <div class="settings-title">Очистити кеш</div>
+            <div class="settings-sub">Перезавантажити свіжі дані з бази</div>
+          </div>
+        </div>
+      </button>
+      <button class="settings-row" onclick="closeSettings();logoutUser()">
+        <div class="settings-row-left">
+          <span class="settings-icon">🚪</span>
+          <div>
+            <div class="settings-title" style="color:var(--danger);">Вийти з акаунта</div>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+
   <div id="roomPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
       <button id="minimizeRoomBtn" class="pill-btn">Згорнути</button>
@@ -638,6 +792,52 @@ function setDbStatus(ok) {
   if (dot) dot.classList.toggle("ok", !!ok);
 }
 
+// ========== НАЛАШТУВАННЯ КОНФІДЕНЦІЙНОСТІ ТА БЕЗПЕКИ ==========
+const DEFAULT_SETTINGS = {
+  privateAccount: false,
+  showOnline: true,
+  soundEnabled: true,
+  hidePhone: false,
+  twoFactor: false
+};
+
+function getSettings() {
+  return { ...DEFAULT_SETTINGS, ...lsGet("vuk_settings", {}) };
+}
+
+function toggleSetting(key, val) {
+  const s = getSettings();
+  s[key] = !!val;
+  lsSet("vuk_settings", s);
+  if (key === "showOnline") initRealtimePresence();
+  if (key === "hidePhone" && state.tab === "profile") renderProfile();
+  toast("Налаштування збережено");
+}
+
+function openSettings() {
+  const s = getSettings();
+  document.getElementById("setPrivateAccount").checked = s.privateAccount;
+  document.getElementById("setShowOnline").checked = s.showOnline;
+  document.getElementById("setSoundEnabled").checked = s.soundEnabled;
+  document.getElementById("setHidePhone").checked = s.hidePhone;
+  document.getElementById("setTwoFactor").checked = s.twoFactor;
+  document.getElementById("settingsPane").classList.remove("hidden");
+}
+
+function closeSettings() {
+  document.getElementById("settingsPane").classList.add("hidden");
+}
+
+document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+
+function clearLocalCache() {
+  localStorage.removeItem("vuk_posts");
+  localStorage.removeItem("vuk_rooms");
+  toast("Кеш очищено, оновлюю дані...");
+  loadFromSupabase();
+  closeSettings();
+}
+
 // ========== ПАНЕЛЬ ЕМОДЗІ ==========
 const CHAT_EMOJIS = [
   "😀","😂","😍","🥰","😎","🤩","😭","😡",
@@ -667,6 +867,7 @@ function initEmojiPicker() {
 
 // ========== ЗВУК ТА СПЛИВАЮЧЕ СПОВІЩЕННЯ ДЛЯ ПОВІДОМЛЕНЬ ==========
 function playMsgSound() {
+  if (!getSettings().soundEnabled) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -772,12 +973,14 @@ function initRealtimePresence() {
     .subscribe(async (status) => {
       if (status === "SUBSCRIBED") {
         setDbStatus(true);
-        await presenceChannel.track({
-          handle: state.user?.handle || "guest",
-          name: state.user?.name || "Гість",
-          city: state.user?.city || "Україна",
-          online_at: new Date().toISOString()
-        });
+        if (getSettings().showOnline) {
+          await presenceChannel.track({
+            handle: state.user?.handle || "guest",
+            name: state.user?.name || "Гість",
+            city: state.user?.city || "Україна",
+            online_at: new Date().toISOString()
+          });
+        }
       }
     });
 }
@@ -1039,17 +1242,23 @@ document.getElementById("searchUsersInput").addEventListener("input", (e) => {
   _searchTimer = setTimeout(() => loadRealUsers(val), 250);
 });
 
-// ========== ЗАВАНТАЖЕННЯ ФОТО У SUPABASE STORAGE ==========
+// ========== ЗАВАНТАЖЕННЯ ФОТО ТА ВІДЕО У SUPABASE STORAGE ==========
 async function uploadPhotoToStorage(file) {
   if (!sb || !file) return null;
   try {
-    const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
-    const path = `posts/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const ext = (file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "jpg")).replace(/[^a-zA-Z0-9]/g, "");
+    const folder = file.type.startsWith("video/") ? "videos" : "posts";
+    const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
-    if (error) return null;
+    if (error) {
+      console.error("Помилка завантаження файлу в Storage:", error);
+      toast("Помилка завантаження файлу: " + (error.message || "перевір бакет vuk_media"));
+      return null;
+    }
     const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
     return data?.publicUrl || null;
   } catch (e) {
+    console.error("Upload error:", e);
     return null;
   }
 }
@@ -1471,6 +1680,7 @@ function filteredPosts(type) {
   return state.posts.filter(p => p.type === type && (state.region === "Вся Україна" || (p.region || p.city) === state.region));
 }
 function renderPostCard(p) {
+  const isVidUrl = p.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image) || p.image.includes("/videos/"));
   return `
     <article class="post-card">
       <div class="post-head">
@@ -1480,7 +1690,7 @@ function renderPostCard(p) {
         </div>
         <div class="post-meta"><span class="city-tag">${escapeHtml(postLocationLabel(p))}</span><span>${escapeHtml(p.time)}</span></div>
       </div>
-      <div class="post-body">${formatText(p.text)}${p.image ? `<img class="post-img" src="${p.image}" alt="">` : ""}${p.poll ? renderPoll(p) : ""}</div>
+      <div class="post-body">${formatText(p.text)}${p.image ? (isVidUrl ? `<video class="post-img" src="${p.image}" controls playsinline muted style="background:#000;"></video>` : `<img class="post-img" src="${p.image}" alt="">`) : ""}${p.poll ? renderPoll(p) : ""}</div>
       <div class="post-actions">
         <div class="act-group">
           <button class="act-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${p.liked ? "❤️" : "🤍"} <span>${p.likes}</span></button>
@@ -1508,8 +1718,11 @@ function renderFeed() {
 }
 function renderVideo() {
   const list = filteredPosts("video");
-  document.getElementById("viewVideo").innerHTML = list.length ? list.map(v => `
+  document.getElementById("viewVideo").innerHTML = list.length ? list.map(v => {
+    const isVidUrl = v.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(v.image) || v.image.includes("/videos/"));
+    return `
     <section class="video-card" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
+      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted autoplay controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;"></video>` : ""}
       <div class="video-overlay">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <div class="avatar" style="background:${v.color || '#0057B7'}">${escapeHtml(v.author[0])}</div>
@@ -1524,7 +1737,8 @@ function renderVideo() {
         <button class="rail-btn" onclick="openShare('${v.id}')"><span style="font-size:24px;">↗️</span><span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')"><span style="font-size:22px;">${v.saved ? "🔖" : "📑"}</span></button>
       </div>
-    </section>`).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
+    </section>`;
+  }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
 }
 function toggleLike(id) {
   const p = state.posts.find(x => x.id === id); if (!p) return;
@@ -1581,22 +1795,39 @@ document.getElementById("typeVideoBtn").addEventListener("click", () => { state.
 document.getElementById("createPhotoInput").addEventListener("change", (e) => {
   const file = e.target.files[0]; if (!file) return;
   state.createPhotoFile = file;
-  const r = new FileReader(); r.onload = () => {
-    state.createPhotoData = r.result;
-    const pr = document.getElementById("createPhotoPreview");
-    pr.innerHTML = `<img src="${r.result}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">`;
+  const isVideo = file.type.startsWith("video/");
+  const pr = document.getElementById("createPhotoPreview");
+  if (isVideo) {
+    const url = URL.createObjectURL(file);
+    state.createPhotoData = null;
+    pr.innerHTML = `<video src="${url}" controls muted style="width:100%;max-height:200px;border-radius:10px;border:1px solid var(--border);background:#000;"></video>`;
     pr.classList.remove("hidden");
-  }; r.readAsDataURL(file);
+    state.createType = "video";
+    document.getElementById("typeVideoBtn").classList.add("active");
+    document.getElementById("typePostBtn").classList.remove("active");
+    document.getElementById("createMusic").classList.remove("hidden");
+  } else {
+    const r = new FileReader(); r.onload = () => {
+      state.createPhotoData = r.result;
+      pr.innerHTML = `<img src="${r.result}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">`;
+      pr.classList.remove("hidden");
+    }; r.readAsDataURL(file);
+  }
 });
 document.getElementById("publishPostBtn").addEventListener("click", async () => {
   const text = document.getElementById("createText").value.trim(); if (!text) return toast("Напиши текст!");
   const btn = document.getElementById("publishPostBtn");
   btn.textContent = "Публікація..."; btn.disabled = true;
 
-  let imageUrl = state.createPhotoData || null;
+  let mediaUrl = state.createPhotoData || null;
   if (state.createPhotoFile) {
     const uploaded = await uploadPhotoToStorage(state.createPhotoFile);
-    if (uploaded) imageUrl = uploaded;
+    if (uploaded) {
+      mediaUrl = uploaded;
+    } else if (state.createPhotoFile.type.startsWith("video/")) {
+      btn.textContent = "Опублікувати"; btn.disabled = false;
+      return;
+    }
   }
 
   const o1 = document.getElementById("pollOpt1").value.trim(), o2 = document.getElementById("pollOpt2").value.trim();
@@ -1606,7 +1837,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
     city: state.user.city || chosenRegion, region: chosenRegion,
     color: "#0057B7", grad: "linear-gradient(160deg, #0057B7 0%, #091529 60%, #000000 100%)",
     music: document.getElementById("createMusic").value.trim() || "Оригінальний звук ВУК",
-    time: "щойно", text, image: imageUrl, likes: 0, liked: false, saved: false, comments: [],
+    time: "щойно", text, image: mediaUrl, likes: 0, liked: false, saved: false, comments: [],
     poll: (o1 && o2) ? { options: [{ text: o1, votes: 0 }, { text: o2, votes: 0 }], votedIndex: null } : null
   };
   state.posts.unshift(newPost);
@@ -1747,6 +1978,7 @@ document.getElementById("reactClapBtn").addEventListener("click", () => spawnEmo
 
 function renderProfile() {
   if (!state.user) return;
+  const s = getSettings();
   const myPosts = state.posts.filter(p => p.handle === state.user.handle);
   const savedPosts = state.posts.filter(p => p.saved);
   const list = state.profileTab === "posts" ? myPosts : savedPosts;
@@ -1755,15 +1987,15 @@ function renderProfile() {
     <div class="profile-head">
       <div class="profile-top">
         <div class="profile-av">${escapeHtml(state.user.name[0])}</div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
-          <button class="pill-btn" style="color:var(--danger);" onclick="logoutUser()">Вийти</button>
+          <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
         </div>
       </div>
       <div style="margin-top:10px;">
-        <div style="font-size:18px;font-weight:800;">${escapeHtml(state.user.name)}</div>
+        <div style="font-size:18px;font-weight:800;">${escapeHtml(state.user.name)} ${s.privateAccount ? '<span style="font-size:13px;" title="Закритий акаунт">🔒</span>' : ""}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
-        ${state.user.phone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
+        ${state.user.phone && !s.hidePhone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
         ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
         ${state.user.verifiedPhone ? `<span class="verified-pill">✓ Підтверджено через Telegram</span>` : ""}
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(state.user.bio || "")}</div>
