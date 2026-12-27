@@ -1,0 +1,19 @@
+{
+  "name": "ВУК — В УКРАЇНІ",
+  "short_name": "ВУК",
+  "description": "Українська соціальна мережа ВУК",
+  "start_url": "/VUK/",
+  "scope": "/VUK/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
