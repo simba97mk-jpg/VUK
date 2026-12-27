@@ -1096,6 +1096,62 @@ function markChatAsRead(peerHandle) {
   updateBadges();
 }
 
+// ========== СТАНИ ЧАТІВ: ОБРАНІ, АРХІВ, ВИДАЛЕННЯ ==========
+function getPinnedChats() { return new Set(lsGet("vuk_pinned_chats", [])); }
+function getArchivedChats() { return new Set(lsGet("vuk_archived_chats", [])); }
+
+function togglePinChat(handle, e) {
+  if (e) e.stopPropagation();
+  const key = handle.toLowerCase();
+  const set = getPinnedChats();
+  if (set.has(key)) { set.delete(key); toast("Прибрано з обраних"); }
+  else { set.add(key); toast("Додано в обрані ⭐"); }
+  lsSet("vuk_pinned_chats", [...set]);
+  renderMessages();
+}
+
+function toggleArchiveChat(handle, e) {
+  if (e) e.stopPropagation();
+  const key = handle.toLowerCase();
+  const set = getArchivedChats();
+  if (set.has(key)) { set.delete(key); toast("Чат повернуто з архіву"); }
+  else { set.add(key); toast("Чат переміщено в архів 📦"); }
+  lsSet("vuk_archived_chats", [...set]);
+  renderMessages();
+}
+
+async function deleteChatHistory(handle, e) {
+  if (e) e.stopPropagation();
+  if (!confirm(`Видалити весь чат з @${handle}?`)) return;
+  const key = getCanonicalChatKey(handle);
+  const low = key.toLowerCase();
+
+  delete state.chats[key];
+  delete state.unreadChats[low];
+
+  const pinned = getPinnedChats(); pinned.delete(low); lsSet("vuk_pinned_chats", [...pinned]);
+  const archived = getArchivedChats(); archived.delete(low); lsSet("vuk_archived_chats", [...archived]);
+
+  saveAll();
+  updateBadges();
+
+  if (sb && state.user?.handle) {
+    const me = state.user.handle;
+    try {
+      await sb.from("vuk_messages")
+        .delete()
+        .or(`and(sender_handle.ilike.${me},receiver_handle.ilike.${handle}),and(sender_handle.ilike.${handle},receiver_handle.ilike.${me})`);
+    } catch (err) {}
+  }
+
+  if (state.activeChatId && state.activeChatId.toLowerCase() === low) {
+    state.activeChatId = null;
+    document.getElementById("chatPane").classList.add("hidden");
+  }
+  renderMessages();
+  toast("Чат видалено 🗑️");
+}
+
 function getCanonicalChatKey(handle) {
   const low = String(handle || "").toLowerCase();
   const existing = Object.keys(state.chats).find(k => k.toLowerCase() === low);
@@ -1268,6 +1324,7 @@ let state = {
   region: "Вся Україна",
   tab: "feed",
   msgMode: "chats",
+  chatFilter: "all",
   profileTab: "posts",
   posts: lsGet("vuk_posts", DEFAULT_POSTS),
   realUsers: [],
@@ -1617,7 +1674,6 @@ async function syncUserToSupabase(u, oldHandle = null) {
     let error = null;
 
     if (oldHandle && oldHandle !== u.handle) {
-      // Оновлюємо існуючий рядок за СТАРИМ handle замість створення нового
       const res = await sb
         .from("vuk_users")
         .update(payload)
@@ -2172,38 +2228,71 @@ function renderNotifs() {
 }
 function markAllNotifsRead() { state.notifications.forEach(n => n.read = true); saveAll(); updateBadges(); renderNotifs(); }
 
+// ========== ОНОВЛЕНИЙ СПИСОК ЧАТІВ (УСІ / ОБРАНІ / АРХІВ / ВИДАЛЕННЯ) ==========
 document.getElementById("openMessagesBtn").addEventListener("click", () => switchTab("messages"));
 function renderMessages() {
-  const people = getAllPeople().sort((a, b) => {
-    const aKey = getCanonicalChatKey(a.handle);
-    const bKey = getCanonicalChatKey(b.handle);
+  const pinned = getPinnedChats();
+  const archived = getArchivedChats();
+
+  const allPeople = getAllPeople();
+  let people = allPeople.filter(f => {
+    const low = f.handle.toLowerCase();
+    const isArch = archived.has(low);
+    const isPin = pinned.has(low);
+    if (state.chatFilter === "archived") return isArch;
+    if (state.chatFilter === "pinned") return isPin && !isArch;
+    return !isArch;
+  });
+
+  people.sort((a, b) => {
+    const aPin = pinned.has(a.handle.toLowerCase()) ? 1 : 0;
+    const bPin = pinned.has(b.handle.toLowerCase()) ? 1 : 0;
+    if (aPin !== bPin) return bPin - aPin;
+
     const aUnread = state.unreadChats[a.handle.toLowerCase()] || 0;
     const bUnread = state.unreadChats[b.handle.toLowerCase()] || 0;
     if (aUnread !== bUnread) return bUnread - aUnread;
-    const aMsgs = state.chats[aKey] || [];
-    const bMsgs = state.chats[bKey] || [];
+
+    const aMsgs = state.chats[getCanonicalChatKey(a.handle)] || [];
+    const bMsgs = state.chats[getCanonicalChatKey(b.handle)] || [];
     const aTime = aMsgs.length ? new Date(aMsgs[aMsgs.length - 1].createdAt || 0).getTime() : 0;
     const bTime = bMsgs.length ? new Date(bMsgs[bMsgs.length - 1].createdAt || 0).getTime() : 0;
     return bTime - aTime;
   });
 
-  const chatsHtml = people.length ? people.map(f => {
+  const filterBar = `
+    <div class="city-strip" style="padding:8px 14px;border-bottom:1px solid var(--border);">
+      <button class="chip ${state.chatFilter === "all" ? "active" : ""}" onclick="state.chatFilter='all';renderMessages()">Усі</button>
+      <button class="chip ${state.chatFilter === "pinned" ? "active" : ""}" onclick="state.chatFilter='pinned';renderMessages()">⭐ Обрані</button>
+      <button class="chip ${state.chatFilter === "archived" ? "active" : ""}" onclick="state.chatFilter='archived';renderMessages()">📦 Архів (${archived.size})</button>
+    </div>`;
+
+  const chatsHtml = filterBar + (people.length ? people.map(f => {
+    const low = f.handle.toLowerCase();
+    const isPin = pinned.has(low);
+    const isArch = archived.has(low);
     const chatKey = getCanonicalChatKey(f.handle);
     const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
-    const unread = state.unreadChats[f.handle.toLowerCase()] || 0;
+    const unread = state.unreadChats[low] || 0;
     const prefix = last && last.from === "me" ? "Ви: " : "";
-    return `<button class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')">
-      <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
-      <div class="list-main">
-        <div class="list-title">
-          <span>${escapeHtml(f.name || f.handle)} <span style="color:var(--muted);font-weight:400;font-size:12px;">@${escapeHtml(f.handle)}</span></span>
-          <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
+    return `
+      <div class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')" style="cursor:pointer;">
+        <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="list-main">
+          <div class="list-title">
+            <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}</span>
+            <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
+          </div>
+          <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
         </div>
-        <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
-      </div>
-      ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
-    </button>`;
-  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Поки що немає діалогів. Знайди живих людей через пошук 🔍</div>`;
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="В обрані" onclick="togglePinChat('${escapeHtml(f.handle)}', event)">${isPin ? "⭐" : "☆"}</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="${isArch ? "З архіву" : "В архів"}" onclick="toggleArchiveChat('${escapeHtml(f.handle)}', event)">📦</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)">🗑️</button>
+        </div>
+      </div>`;
+  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цьому розділі поки що немає чатів.</div>`);
 
   const roomsHtml = state.rooms.length ? state.rooms.map(r => `
     <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
@@ -2264,6 +2353,61 @@ document.getElementById("startCallBtn").addEventListener("click", () => {
   if (f) joinCustomRoom({ id: "call_" + f.handle, title: `Дзвінок: ${f.name}`, city: f.region || f.city || "Україна", listeners: 2, speakers: [f.name] });
 });
 
+// ========== WEBRTC ГОЛОСОВІ КІМНАТИ (РЕАЛЬНИЙ ЗВУК) ==========
+let voiceChannel = null;
+const peerConnections = {}; // { peerId: RTCPeerConnection }
+const remoteAudios = {};    // { peerId: HTMLAudioElement }
+const myVoiceId = (state.user?.handle || "guest") + "_" + Math.random().toString(36).slice(2, 6);
+
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+function createPeerConnection(peerId) {
+  if (peerConnections[peerId]) return peerConnections[peerId];
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+
+  if (micStream) {
+    micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+  }
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate && voiceChannel) {
+      voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: peerId, candidate: e.candidate } });
+    }
+  };
+
+  pc.ontrack = (e) => {
+    let audio = remoteAudios[peerId];
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+      remoteAudios[peerId] = audio;
+    }
+    audio.srcObject = e.streams[0];
+    audio.play().catch(() => {});
+  };
+
+  peerConnections[peerId] = pc;
+  return pc;
+}
+
+function cleanupVoice() {
+  Object.values(peerConnections).forEach(pc => { try { pc.close(); } catch (e) {} });
+  Object.keys(peerConnections).forEach(k => delete peerConnections[k]);
+  Object.values(remoteAudios).forEach(a => { try { a.remove(); } catch (e) {} });
+  Object.keys(remoteAudios).forEach(k => delete remoteAudios[k]);
+  if (voiceChannel && sb) {
+    try { sb.removeChannel(voiceChannel); } catch (e) {}
+    voiceChannel = null;
+  }
+}
+
 function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region || "Харків", true); document.getElementById("createRoomModal").classList.remove("hidden"); }
 document.getElementById("submitRoomBtn").addEventListener("click", () => {
   const title = document.getElementById("newRoomTitle").value.trim(); if (!title) return toast("Вкажи назву");
@@ -2271,14 +2415,56 @@ document.getElementById("submitRoomBtn").addEventListener("click", () => {
   state.rooms.unshift(r); saveAll(); syncRoomToSupabase(r); closeOverlay("createRoomModal"); joinRoom(r.id);
 });
 function joinRoom(rid) { const r = state.rooms.find(x => x.id === rid); if (r) joinCustomRoom(r); }
-function joinCustomRoom(r) {
-  state.activeRoom = r; state.micOn = false;
+
+async function joinCustomRoom(r) {
+  cleanupVoice();
+  state.activeRoom = r;
+  state.micOn = false;
   document.getElementById("activeRoomTitle").textContent = r.title;
   document.getElementById("activeRoomMeta").textContent = `${r.city} • 👥 ${r.listeners} у кімнаті`;
   document.getElementById("miniRoomTitle").textContent = r.title;
-  document.getElementById("miniRoomBar").classList.add("hidden"); document.getElementById("roomPane").classList.remove("hidden");
-  renderSpeakers(); clearInterval(roomInterval); roomInterval = setInterval(renderSpeakers, 2200);
+  document.getElementById("miniRoomBar").classList.add("hidden");
+  document.getElementById("roomPane").classList.remove("hidden");
+
+  const btn = document.getElementById("toggleMicBtn");
+  btn.textContent = "🎙 Мікрофон";
+  btn.style.background = "var(--blue)";
+
+  renderSpeakers();
+  clearInterval(roomInterval);
+  roomInterval = setInterval(renderSpeakers, 2200);
+
+  if (!sb) return;
+  voiceChannel = sb.channel("vuk_voice_" + r.id);
+  voiceChannel
+    .on("broadcast", { event: "join" }, async ({ payload }) => {
+      if (!payload || payload.from === myVoiceId) return;
+      const pc = createPeerConnection(payload.from);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: offer } });
+    })
+    .on("broadcast", { event: "signal" }, async ({ payload }) => {
+      if (!payload || payload.to !== myVoiceId || payload.from === myVoiceId) return;
+      const pc = createPeerConnection(payload.from);
+      if (payload.sdp) {
+        await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        if (payload.sdp.type === "offer") {
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: answer } });
+        }
+      } else if (payload.candidate) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+      }
+    })
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        voiceChannel.send({ type: "broadcast", event: "join", payload: { from: myVoiceId } });
+      }
+    });
 }
+
 function renderSpeakers() {
   if (!state.activeRoom) return;
   const list = [...new Set([...(state.activeRoom.speakers || []), state.user.name])];
@@ -2287,13 +2473,48 @@ function renderSpeakers() {
 }
 document.getElementById("minimizeRoomBtn").addEventListener("click", () => { document.getElementById("roomPane").classList.add("hidden"); document.getElementById("miniRoomBar").classList.remove("hidden"); });
 document.getElementById("expandRoomBtn").addEventListener("click", () => { document.getElementById("miniRoomBar").classList.add("hidden"); document.getElementById("roomPane").classList.remove("hidden"); });
-function leaveRoom() { state.activeRoom = null; state.micOn = false; clearInterval(roomInterval); if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } document.getElementById("roomPane").classList.add("hidden"); document.getElementById("miniRoomBar").classList.add("hidden"); }
+
+function leaveRoom() {
+  cleanupVoice();
+  state.activeRoom = null;
+  state.micOn = false;
+  clearInterval(roomInterval);
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  document.getElementById("roomPane").classList.add("hidden");
+  document.getElementById("miniRoomBar").classList.add("hidden");
+}
 document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
 document.getElementById("leaveMiniRoomBtn").addEventListener("click", leaveRoom);
+
 document.getElementById("toggleMicBtn").addEventListener("click", async () => {
-  state.micOn = !state.micOn; const btn = document.getElementById("toggleMicBtn");
-  if (state.micOn) { try { micStream = await navigator.mediaDevices?.getUserMedia({ audio: true }); } catch (e) {} btn.textContent = "🎙 Мікрофон УВІМК"; btn.style.background = "var(--success)"; }
-  else { if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } btn.textContent = "🎙 Мікрофон"; btn.style.background = "var(--blue)"; }
+  state.micOn = !state.micOn;
+  const btn = document.getElementById("toggleMicBtn");
+
+  if (state.micOn) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      Object.values(peerConnections).forEach(pc => {
+        const senders = pc.getSenders();
+        micStream.getTracks().forEach(track => {
+          const existing = senders.find(s => s.track && s.track.kind === "audio");
+          if (existing) existing.replaceTrack(track);
+          else pc.addTrack(track, micStream);
+        });
+      });
+      if (voiceChannel) {
+        voiceChannel.send({ type: "broadcast", event: "join", payload: { from: myVoiceId } });
+      }
+      btn.textContent = "🎙 Мікрофон УВІМК";
+      btn.style.background = "var(--success)";
+    } catch (e) {
+      state.micOn = false;
+      toast("Дозволь доступ до мікрофона в браузері!");
+    }
+  } else {
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    btn.textContent = "🎙 Мікрофон";
+    btn.style.background = "var(--blue)";
+  }
   renderSpeakers();
 });
 function spawnEmoji(e) { const el = document.createElement("div"); el.className = "floating-emoji"; el.textContent = e; el.style.left = (20 + Math.random() * 60) + "%"; document.getElementById("roomPane").appendChild(el); setTimeout(() => el.remove(), 2000); }
@@ -2387,7 +2608,6 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 
   const finalHandle = newHandle || oldHandle;
 
-  // Перевіряємо, чи новий нікнейм не зайнятий іншим користувачем
   if (finalHandle.toLowerCase() !== oldHandle.toLowerCase()) {
     const taken = (state.realUsers || []).some(
       u => (u.handle || "").toLowerCase() === finalHandle.toLowerCase()
@@ -2413,7 +2633,6 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
   state.user = updatedUser;
   lsSet("vuk_user_auth", state.user);
 
-  // Оновлюємо handle у локальних постах користувача
   if (finalHandle !== oldHandle) {
     state.posts.forEach(p => {
       if ((p.handle || "").toLowerCase() === oldHandle.toLowerCase()) {
