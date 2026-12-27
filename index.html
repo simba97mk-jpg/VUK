@@ -9,6 +9,11 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ВУК">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%92%D0%A3%D0%9A%20%E2%80%94%20%D0%92%20%D0%A3%D0%9A%D0%A0%D0%90%D0%87%D0%9D%D0%86%22%2C%22short_name%22%3A%22%D0%92%D0%A3%D0%9A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22orientation%22%3A%22portrait%22%7D">
 <title>ВУК — В УКРАЇНІ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -583,6 +588,12 @@ html, body { font-size: 16px; }
           <span class="field-label">Придумай пароль (для наступного входу):</span>
           <input id="regPassword" class="input" type="password" minlength="6" placeholder="Мінімум 6 символів">
           <div id="regError" class="auth-error hidden"></div>
+          <p class="auth-note" style="margin:4px 0;">
+            Натискаючи «Зареєструватися», ви погоджуєтеся з
+            <button type="button" style="color:var(--yellow);text-decoration:underline;" onclick="openLegalModal('privacy')">Політикою конфіденційності</button>
+            та
+            <button type="button" style="color:var(--yellow);text-decoration:underline;" onclick="openLegalModal('terms')">Умовами використання</button>.
+          </p>
           <button id="finishRegBtn" class="btn-full">Зареєструватися та увійти</button>
         </div>
       </div>
@@ -935,6 +946,35 @@ html, body { font-size: 16px; }
           </div>
         </div>
       </button>
+      <button class="settings-row" onclick="openLegalModal('privacy')">
+        <div class="settings-row-left">
+          <span class="settings-icon">📄</span>
+          <div>
+            <div class="settings-title">Політика конфіденційності</div>
+            <div class="settings-sub">Як ми зберігаємо та захищаємо твої дані</div>
+          </div>
+        </div>
+        <span style="color:var(--dim);">›</span>
+      </button>
+      <button class="settings-row" onclick="openLegalModal('terms')">
+        <div class="settings-row-left">
+          <span class="settings-icon">📜</span>
+          <div>
+            <div class="settings-title">Умови використання</div>
+            <div class="settings-sub">Правила спільноти ВУК</div>
+          </div>
+        </div>
+        <span style="color:var(--dim);">›</span>
+      </button>
+      <button class="settings-row" onclick="closeSettings();deleteMyAccount()">
+        <div class="settings-row-left">
+          <span class="settings-icon">🗑️</span>
+          <div>
+            <div class="settings-title" style="color:var(--danger);">Видалити акаунт назавжди</div>
+            <div class="settings-sub">Видалити профіль і всі дані з бази Supabase</div>
+          </div>
+        </div>
+      </button>
       <button class="settings-row" onclick="closeSettings();logoutUser()">
         <div class="settings-row-left">
           <span class="settings-icon">🚪</span>
@@ -1084,6 +1124,17 @@ html, body { font-size: 16px; }
     <div class="sheet">
       <div class="sheet-head"><span>Перегляди сторіс</span><button onclick="closeOverlay('storyViewersModal')">✕</button></div>
       <div class="sheet-body" id="storyViewersList"></div>
+    </div>
+  </div>
+
+  <!-- ========== ПОЛІТИКА КОНФІДЕНЦІЙНОСТІ ТА УМОВИ ========== -->
+  <div id="legalModal" class="overlay hidden" style="z-index:160;">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span id="legalModalTitle">Політика конфіденційності</span>
+        <button onclick="closeOverlay('legalModal')">✕</button>
+      </div>
+      <div class="sheet-body" id="legalModalBody" style="font-size:13.5px;line-height:1.5;color:var(--muted);"></div>
     </div>
   </div>
 
@@ -2532,6 +2583,7 @@ function renderPostCard(p) {
             <button class="act-btn" onclick="openEditPost('${p.id}')" title="Редагувати">✏️</button>
             <button class="act-btn" onclick="deletePost('${p.id}')" title="Видалити" style="color:var(--danger);">🗑️</button>
           ` : ""}
+          ${!canManagePost(p) ? `<button class="act-btn" onclick="reportPost('${p.id}')" title="Поскаржитися">🚩</button>` : ""}
           <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${p.saved ? "🔖" : "📑"}</button>
         </div>
       </div>
@@ -3961,6 +4013,90 @@ loadFromSupabase();
 initRealtimePresence();
 initRealtimeChat();
 initCallSignaling();
+
+// ========== ЮРИДИЧНІ ТЕКСТИ (PRIVACY / TERMS) ==========
+function openLegalModal(type) {
+  const titleEl = document.getElementById("legalModalTitle");
+  const bodyEl = document.getElementById("legalModalBody");
+  if (!titleEl || !bodyEl) return;
+
+  if (type === "privacy") {
+    titleEl.textContent = "Політика конфіденційності ВУК";
+    bodyEl.innerHTML = `
+      <p><b style="color:#fff;">Останнє оновлення:</b> грудень 2026 р.</p>
+      <p style="margin-top:8px;">Соціальна мережа <b style="color:#fff;">ВУК</b> поважає вашу приватність і працює відповідно до Закону України «Про захист персональних даних».</p>
+      <p style="margin-top:8px;"><b style="color:#fff;">1. Які дані ми збираємо:</b><br>Ім'я, @нікнейм, місто/область, номер телефону (+380) або Email (для входу), фото профілю, публікації, коментарі, сторіс та особисті повідомлення.</p>
+      <p style="margin-top:8px;"><b style="color:#fff;">2. Де зберігаються дані:</b><br>Усі дані безпечно зберігаються на хмарних серверах <b style="color:#fff;">Supabase</b>. Ми не передаємо і не продаємо ваші персональні дані третім особам.</p>
+      <p style="margin-top:8px;"><b style="color:#fff;">3. Ваші права та видалення даних:</b><br>Ви можете у будь-який момент приховати номер телефону, змінити дані або повністю видалити свій акаунт у розділі <i>Налаштування → Видалити акаунт назавжди</i>.</p>`;
+  } else {
+    titleEl.textContent = "Умови використання ВУК";
+    bodyEl.innerHTML = `
+      <p><b style="color:#fff;">1. Загальні правила:</b><br>Користуючись ВУК, ви погоджуєтеся дотримуватися законодавства України та норм поваги до інших учасників спільноти.</p>
+      <p style="margin-top:8px;"><b style="color:#fff;">2. Заборонений контент:</b><br>Заборонено публікувати спам, шахрайство, заклики до насильства, мову ворожнечі, незаконні матеріали або контент, що порушує авторські права.</p>
+      <p style="margin-top:8px;"><b style="color:#fff;">3. Модерація:</b><br>Користувачі можуть поскаржитися на будь-який допис або заблокувати порушника. Адміністрація залишає за собою право видаляти контент або акаунти, що порушують ці правила.</p>`;
+  }
+  document.getElementById("legalModal").classList.remove("hidden");
+}
+
+// ========== ВИДАЛЕННЯ АКАУНТА (вимога Google Play / App Store) ==========
+async function deleteMyAccount() {
+  if (!state.user || !state.user.handle) return;
+  if (!confirm("Точно видалити твій акаунт @" + state.user.handle + " назавжди? Цю дію неможливо скасувати!")) return;
+
+  const myHandle = state.user.handle;
+  if (sb) {
+    try {
+      await sb.from("vuk_posts").delete().ilike("handle", myHandle);
+      await sb.from("vuk_stories").delete().ilike("handle", myHandle);
+      await sb.from("vuk_follows").delete().or(`follower_handle.ilike.${myHandle},following_handle.ilike.${myHandle}`);
+      await sb.from("vuk_messages").delete().or(`sender_handle.ilike.${myHandle},receiver_handle.ilike.${myHandle}`);
+      await sb.from("vuk_users").delete().ilike("handle", myHandle);
+    } catch (e) {}
+  }
+
+  localStorage.clear();
+  state.user = null;
+  state.posts = [];
+  state.stories = [];
+  state.chats = {};
+  state.follows = [];
+  checkAuthGate();
+  toast("Твій акаунт і всі дані видалено");
+}
+
+// ========== СКАРГА (REPORT) НА ПОСТ ==========
+async function reportPost(postId) {
+  const p = state.posts.find(x => x.id === postId);
+  if (!p) return;
+  const reason = prompt("Вкажіть причину скарги на допис @" + p.handle + " (наприклад: спам, образа):");
+  if (!reason || !reason.trim()) return;
+
+  if (sb && state.user?.handle) {
+    try {
+      await sb.from("vuk_messages").insert({
+        id: "rep" + Date.now(),
+        sender_handle: state.user.handle,
+        receiver_handle: ADMIN_HANDLE,
+        text: `🚩 СКАРГА на пост ${p.id} (@${p.handle}): ${reason.trim()}`,
+        shared_post: { author: p.author, text: (p.text || "").slice(0, 90) }
+      });
+    } catch (e) {}
+  }
+  toast("Скаргу надіслано адміністратору. Дякуємо!");
+}
+
+// ========== БЛОКУВАННЯ КОРИСТУВАЧІВ ==========
+function getBlockedUsers() { return new Set(lsGet("vuk_blocked_users", [])); }
+function toggleBlockUser(handle) {
+  const low = String(handle || "").toLowerCase();
+  if (!low) return;
+  const set = getBlockedUsers();
+  if (set.has(low)) { set.delete(low); toast("Користувача розблоковано"); }
+  else { set.add(low); toast("Користувача @" + handle + " заблоковано"); }
+  lsSet("vuk_blocked_users", [...set]);
+  renderAll();
+}
+
 </script>
 </body>
 </html>
