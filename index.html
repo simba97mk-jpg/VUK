@@ -2367,6 +2367,36 @@ let incomingCallData = null;
 let ringtoneTimer = null;
 let ringtoneCtx = null;
 
+function playRingbackOnce() {
+  if (!getSettings().soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!ringtoneCtx) ringtoneCtx = new AudioCtx();
+    const ctx = ringtoneCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(425, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.06, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  } catch (e) {}
+}
+
+function setVoiceStatus(text) {
+  const el = document.getElementById("activeRoomMeta");
+  if (el && state.activeRoom) {
+    el.textContent = `${state.activeRoom.city || "Україна"} • ${text}`;
+  }
+}
+
 function playRingtoneOnce() {
   if (!getSettings().soundEnabled) return;
   try {
@@ -2404,6 +2434,7 @@ function stopRingtone() {
 
 function initCallSignaling() {
   if (!sb || !state.user || !state.user.handle) return;
+  console.log("[VUK Call] Ініціалізація сигналінгу для:", state.user.handle);
   if (callSignalingChannel) {
     try { sb.removeChannel(callSignalingChannel); } catch (e) {}
   }
@@ -2488,7 +2519,7 @@ document.getElementById("startCallBtn").addEventListener("click", () => {
       }
     });
   }
-  joinCustomRoom({ id: roomId, title, city: f.region || f.city || "Україна", listeners: 2, speakers: [state.user.name, f.name] });
+  joinCustomRoom({ id: roomId, title, city: f.region || f.city || "Україна", listeners: 2, speakers: [state.user.name, f.name] }, true);
 });
 
 // ========== WEBRTC ГОЛОСОВІ КІМНАТИ (РЕАЛЬНИЙ ЗВУК) ==========
@@ -2556,12 +2587,12 @@ document.getElementById("submitRoomBtn").addEventListener("click", () => {
 });
 function joinRoom(rid) { const r = state.rooms.find(x => x.id === rid); if (r) joinCustomRoom(r); }
 
-async function joinCustomRoom(r) {
+async function joinCustomRoom(r, isCaller = false) {
   cleanupVoice();
   state.activeRoom = r;
   state.micOn = false;
   document.getElementById("activeRoomTitle").textContent = r.title;
-  document.getElementById("activeRoomMeta").textContent = `${r.city} • 👥 ${r.listeners} у кімнаті`;
+  document.getElementById("activeRoomMeta").textContent = `${r.city || "Україна"} • Підключення мікрофона...`;
   document.getElementById("miniRoomTitle").textContent = r.title;
   document.getElementById("miniRoomBar").classList.add("hidden");
   document.getElementById("roomPane").classList.remove("hidden");
@@ -2569,6 +2600,24 @@ async function joinCustomRoom(r) {
   const btn = document.getElementById("toggleMicBtn");
   btn.textContent = "🎙 Мікрофон";
   btn.style.background = "var(--blue)";
+
+  // Пробуємо одразу увімкнути мікрофон при вході в кімнату / дзвінок
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.micOn = true;
+    btn.textContent = "🎙 Мікрофон УВІМК";
+    btn.style.background = "var(--success)";
+  } catch (e) {
+    state.micOn = false;
+    toast("Надай доступ до мікрофона, щоб тебе чули!");
+  }
+
+  if (isCaller) {
+    playRingbackOnce();
+    setVoiceStatus("Виклик... очікуємо відповідь");
+  } else {
+    setVoiceStatus(state.micOn ? "Мікрофон активний • Підключення..." : "Без мікрофона • Підключення...");
+  }
 
   renderSpeakers();
   clearInterval(roomInterval);
@@ -2614,6 +2663,7 @@ async function joinCustomRoom(r) {
     })
     .subscribe((status) => {
       if (status === "SUBSCRIBED") {
+        setVoiceStatus(state.micOn ? "У мережі • Мікрофон УВІМК" : "У мережі • Натисни «Мікрофон»");
         voiceChannel.send({ type: "broadcast", event: "join", payload: { from: myVoiceId } });
       }
     });
