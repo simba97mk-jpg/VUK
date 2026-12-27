@@ -107,35 +107,18 @@ button { background: none; border: none; cursor: pointer; }
 .main-content { flex: 1; overflow-y: auto; padding-bottom: 84px; scrollbar-width: none; }
 .main-content::-webkit-scrollbar { display: none; }
 
-/* Pull-to-refresh (оновлення свайпом як у TikTok / Instagram) */
+/* Pull-to-refresh */
 .ptr-indicator {
-  height: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--bg);
-  transition: height 0.2s ease, opacity 0.2s ease;
-  opacity: 0;
-  flex-shrink: 0;
+  height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg);
+  transition: height 0.2s ease, opacity 0.2s ease; opacity: 0; flex-shrink: 0;
 }
 .ptr-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.2);
-  border-top-color: var(--yellow);
-  border-radius: 50%;
+  width: 18px; height: 18px; border: 2.5px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--yellow); border-radius: 50%;
 }
-.ptr-indicator.loading .ptr-spinner {
-  animation: ptrSpin 0.7s linear infinite;
-}
-@keyframes ptrSpin {
-  to { transform: rotate(360deg); }
-}
+.ptr-indicator.loading .ptr-spinner { animation: ptrSpin 0.7s linear infinite; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
 
 .post-card { padding: 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
 .post-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -144,6 +127,9 @@ button { background: none; border: none; cursor: pointer; }
   width: 38px; height: 38px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 14px; color: #fff; flex-shrink: 0; position: relative;
+}
+.avatar img, .profile-av img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
 }
 .online-dot {
   position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
@@ -173,7 +159,7 @@ button { background: none; border: none; cursor: pointer; }
 .poll-foot { font-size: 11px; color: var(--dim); }
 
 .post-actions { margin-left: 48px; display: flex; align-items: center; justify-content: space-between; }
-.act-group { display: flex; align-items: center; gap: 16px; }
+.act-group { display: flex; align-items: center; gap: 14px; }
 .act-btn { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); padding: 4px 0; }
 .act-btn.liked { color: #ff3b5c; font-weight: 700; }
 .act-btn.saved { color: var(--yellow); }
@@ -182,7 +168,7 @@ button { background: none; border: none; cursor: pointer; }
 .video-feed::-webkit-scrollbar { display: none; }
 .video-card { height: 100%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 14px 28px; overflow: hidden; border-bottom: 1px solid var(--border); }
 .video-overlay { position: relative; z-index: 2; padding-right: 58px; text-shadow: 0 1px 6px rgba(0,0,0,0.85); }
-.video-rail { position: absolute; right: 12px; bottom: 30px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.video-rail { position: absolute; right: 12px; bottom: 30px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 .music-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 10px; border-radius: 99px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16); font-size: 11px; }
 
@@ -238,43 +224,21 @@ button { background: none; border: none; cursor: pointer; }
 
 /* Панель емодзі */
 .emoji-picker {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--elevated);
-  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+  padding: 10px 12px; background: var(--elevated); border-top: 1px solid var(--border);
 }
-.emoji-item {
-  font-size: 22px;
-  padding: 6px 0;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-}
+.emoji-item { font-size: 22px; padding: 6px 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
 .emoji-item:active { background: rgba(255,255,255,0.12); transform: scale(1.15); }
 .emoji-toggle-btn {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--border);
-  font-size: 18px; display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border);
+  font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .emoji-toggle-btn.active { border-color: var(--yellow); background: rgba(255,215,0,0.12); }
 
-/* Налаштування як в Instagram */
+/* Налаштування */
 .settings-scroll { flex: 1; overflow-y: auto; padding-bottom: 30px; }
-.settings-group-label {
-  font-size: 11px; font-weight: 700; color: var(--muted);
-  text-transform: uppercase; letter-spacing: 0.7px;
-  padding: 16px 16px 6px;
-}
-.settings-row {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 16px; border-bottom: 1px solid #161616;
-  width: 100%; text-align: left; gap: 12px;
-}
+.settings-group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; padding: 16px 16px 6px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid #161616; width: 100%; text-align: left; gap: 12px; }
 .settings-row:active { background: var(--surface); }
 .settings-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 .settings-icon { font-size: 19px; width: 24px; text-align: center; flex-shrink: 0; }
@@ -282,17 +246,23 @@ button { background: none; border: none; cursor: pointer; }
 .settings-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; display: inline-block; }
 .switch input { opacity: 0; width: 0; height: 0; }
-.slider {
-  position: absolute; cursor: pointer; inset: 0;
-  background-color: #333; transition: 0.25s; border-radius: 99px;
-}
-.slider:before {
-  position: absolute; content: ""; height: 18px; width: 18px;
-  left: 3px; bottom: 3px; background-color: #fff;
-  transition: 0.25s; border-radius: 50%;
-}
+.slider { position: absolute; cursor: pointer; inset: 0; background-color: #333; transition: 0.25s; border-radius: 99px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.25s; border-radius: 50%; }
 .switch input:checked + .slider { background-color: var(--blue); }
 .switch input:checked + .slider:before { transform: translateX(20px); }
+
+/* Профіль + Аватарка + TikTok-вкладки */
+.profile-head { padding: 18px 14px; border-bottom: 1px solid var(--border); }
+.profile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-av { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #003a80); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; border: 2px solid var(--yellow); overflow: hidden; }
+.avatar-edit-wrap { position: relative; width: 68px; height: 68px; cursor: pointer; flex-shrink: 0; display: inline-block; }
+.avatar-edit-badge { position: absolute; bottom: 0; right: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.profile-stats { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.profile-stats b { color: #fff; }
+.tiktok-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); background: var(--bg); }
+.tt-tab { padding: 12px 4px; font-size: 18px; color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 3px; border-bottom: 2px solid transparent; transition: 0.2s; }
+.tt-tab span { font-size: 10px; font-weight: 600; }
+.tt-tab.active { color: #fff; border-bottom-color: var(--yellow); }
 
 .live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: rgba(239, 68, 68, 0.15); color: #ff6b6b; font-size: 10px; font-weight: 800; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: liveDot 1.2s infinite ease-in-out; }
@@ -306,19 +276,8 @@ button { background: none; border: none; cursor: pointer; }
 .floating-emoji { position: absolute; bottom: 100px; font-size: 28px; pointer-events: none; z-index: 60; animation: floatUp 2s ease-out forwards; }
 @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-220px) scale(1.3); opacity: 0; } }
 
-.profile-head { padding: 18px 14px; border-bottom: 1px solid var(--border); }
-.profile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.profile-av { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #003a80); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; border: 2px solid var(--yellow); }
-.profile-stats { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.profile-stats b { color: #fff; }
-
 .toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: var(--elevated); border: 1px solid var(--yellow); color: #fff; padding: 9px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 100; max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.8); }
-.dm-toast {
-  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 110;
-  background: #141c2f; border: 1px solid var(--tg); border-radius: 14px;
-  padding: 11px 14px; color: #fff; cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-}
+.dm-toast { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 110; background: #141c2f; border: 1px solid var(--tg); border-radius: 14px; padding: 11px 14px; color: #fff; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.85); }
 .dm-toast-title { font-size: 12px; font-weight: 800; color: var(--tg); }
 .dm-toast-text { font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -328,11 +287,7 @@ button { background: none; border: none; cursor: pointer; }
               radial-gradient(circle at bottom left, rgba(255,215,0,0.12), transparent 40%), #000000;
   display: flex; flex-direction: column; justify-content: center; padding: 20px; overflow-y: auto;
 }
-.auth-card {
-  background: rgba(13, 13, 13, 0.95); border: 1px solid var(--border);
-  border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column;
-  gap: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-}
+.auth-card { background: rgba(13, 13, 13, 0.95); border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); }
 .auth-logo { display: flex; align-items: center; gap: 12px; }
 .auth-logo .brand-badge { width: 44px; height: 44px; font-size: 20px; border-radius: 13px; }
 .auth-title { font-size: 22px; font-weight: 900; line-height: 1.1; }
@@ -813,7 +768,7 @@ button { background: none; border: none; cursor: pointer; }
 </div>
 
 <script>
-// ========== НАЛАШТУВАННЯ АДМІНІСТРАТОРА (ТІЛЬКИ ДЛЯ ТЕБЕ) ==========
+// ========== НАЛАШТУВАННЯ АДМІНІСТРАТОРА ==========
 const ADMIN_HANDLE = "simba97mk";
 const ADMIN_HANDLES = new Set([ADMIN_HANDLE]);
 
@@ -889,6 +844,67 @@ function clearLocalCache() {
   closeSettings();
 }
 
+// ========== АВАТАРКИ КОРИСТУВАЧІВ ==========
+function getUserAvatarUrl(handle) {
+  if (!handle) return null;
+  const low = handle.toLowerCase();
+  if (state.user && (state.user.handle || "").toLowerCase() === low && state.user.avatar) {
+    return state.user.avatar;
+  }
+  const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === low);
+  return u?.avatar || null;
+}
+
+function avatarInnerHtml(name, handle) {
+  const url = getUserAvatarUrl(handle);
+  if (url) return `<img src="${url}" alt="">`;
+  return escapeHtml(((name || handle || "К")[0] || "К").replace("@", ""));
+}
+
+async function uploadAvatarFile(file) {
+  if (!file || !state.user) return;
+  toast("Завантажую аватарку...");
+  let url = null;
+  if (sb) {
+    const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
+    const path = `avatars/${Date.now()}_${state.user.handle}.${ext}`;
+    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
+    if (!error) {
+      const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+      url = data?.publicUrl || null;
+    }
+  }
+  if (!url) {
+    const r = new FileReader();
+    r.onload = () => {
+      state.user.avatar = r.result;
+      lsSet("vuk_user_auth", state.user);
+      renderAll();
+      toast("Аватарку оновлено локально");
+    };
+    r.readAsDataURL(file);
+    return;
+  }
+  state.user.avatar = url;
+  lsSet("vuk_user_auth", state.user);
+  await syncUserToSupabase(state.user);
+  renderAll();
+  toast("Аватарку оновлено ✓");
+}
+
+function toggleArchivePost(id) {
+  const archived = new Set(lsGet("vuk_archived_ids", []));
+  if (archived.has(id)) {
+    archived.delete(id);
+    toast("Повернуто з архіву");
+  } else {
+    archived.add(id);
+    toast("Переміщено в архів 📦");
+  }
+  lsSet("vuk_archived_ids", [...archived]);
+  renderAll();
+}
+
 // ========== ПАНЕЛЬ ЕМОДЗІ ==========
 const CHAT_EMOJIS = [
   "😀","😂","😍","🥰","😎","🤩","😭","😡",
@@ -916,7 +932,7 @@ function initEmojiPicker() {
   });
 }
 
-// ========== ЗВУК ТА СПЛИВАЮЧЕ СПОВІЩЕННЯ ДЛЯ ПОВІДОМЛЕНЬ ==========
+// ========== ЗВУК ТА СПЛИВАЮЧЕ СПОВІЩЕННЯ ==========
 function playMsgSound() {
   if (!getSettings().soundEnabled) return;
   try {
@@ -975,7 +991,7 @@ function getCanonicalChatKey(handle) {
   return existing || handle;
 }
 
-// ========== ПРИВАТНИЙ ЛІЧИЛЬНИК ОНЛАЙН (SUPABASE PRESENCE) ==========
+// ========== ПРИВАТНИЙ ЛІЧИЛЬНИК ОНЛАЙН ==========
 function updateAdminOnlineUI() {
   const badge = document.getElementById("adminOnlineBadge");
   if (!badge) return;
@@ -993,7 +1009,7 @@ document.getElementById("adminOnlineBadge").addEventListener("click", () => {
   listEl.innerHTML = onlineUsersList.length
     ? onlineUsersList.map(u => `
       <div class="list-item" style="border-radius:10px;">
-        <div class="avatar" style="background:#0057B7;width:32px;height:32px;font-size:12px;">${escapeHtml((u.name || "Г")[0])}</div>
+        <div class="avatar" style="background:#0057B7;width:32px;height:32px;font-size:12px;">${avatarInnerHtml(u.name, u.handle)}</div>
         <div class="list-main">
           <div class="list-title"><span>${escapeHtml(u.name || "Гість")}</span><span class="time-sm">${escapeHtml(u.city || "UA")}</span></div>
           <div class="list-sub">@${escapeHtml(u.handle || "guest")}</div>
@@ -1233,11 +1249,11 @@ function saveAll() {
   lsSet("vuk_rooms", state.rooms);
 }
 
-// ========== ПОШУК РЕАЛЬНИХ КОРИСТУВАЧІВ (SUPABASE vuk_users) ==========
+// ========== ПОШУК РЕАЛЬНИХ КОРИСТУВАЧІВ ==========
 async function loadRealUsers(query = "") {
   if (!sb) return;
   try {
-    let q = sb.from("vuk_users").select("handle,name,city,region,bio").limit(50);
+    let q = sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(50);
     const trimmed = query.trim();
     if (trimmed) {
       const safe = trimmed.replace(/[%,()]/g, "");
@@ -1265,7 +1281,7 @@ function renderSearchUsersResults(list, query = "") {
     const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === (u.handle || "").toLowerCase());
     return `
       <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;">
-        <div class="avatar" style="background:#0057B7;width:40px;height:40px;">${escapeHtml((u.name || u.handle || "К")[0])}${isOn ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="avatar" style="background:#0057B7;width:40px;height:40px;">${avatarInnerHtml(u.name, u.handle)}${isOn ? '<span class="online-dot"></span>' : ""}</div>
         <div class="list-main">
           <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
           <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
@@ -1293,7 +1309,7 @@ document.getElementById("searchUsersInput").addEventListener("input", (e) => {
   _searchTimer = setTimeout(() => loadRealUsers(val), 250);
 });
 
-// ========== ЗАВАНТАЖЕННЯ ФОТО ТА ВІДЕО У SUPABASE STORAGE ==========
+// ========== ЗАВАНТАЖЕННЯ ФОТО ТА ВІДЕО У STORAGE ==========
 async function uploadPhotoToStorage(file) {
   if (!sb || !file) return null;
   try {
@@ -1314,7 +1330,7 @@ async function uploadPhotoToStorage(file) {
   }
 }
 
-// ========== АВТОЗАВАНТАЖЕННЯ ВСІХ ВХІДНИХ ПОВІДОМЛЕНЬ ==========
+// ========== ПОВІДОМЛЕННЯ ==========
 async function loadAllMyMessages() {
   if (!sb || !state.user || !state.user.handle) return;
   const me = state.user.handle;
@@ -1328,7 +1344,6 @@ async function loadAllMyMessages() {
       .limit(300);
 
     if (error || !Array.isArray(data)) return;
-
     const seenMap = getDmSeenMap();
     const newUnread = {};
 
@@ -1369,7 +1384,6 @@ async function loadAllMyMessages() {
   } catch (e) {}
 }
 
-// ========== РЕАЛЬНИЙ ЧАТ (SUPABASE REALTIME) ==========
 function initRealtimeChat() {
   if (!sb || !state.user) return;
   if (chatChannel) {
@@ -1482,7 +1496,7 @@ async function loadFromSupabase() {
     const [postsRes, roomsRes, usersRes] = await Promise.all([
       sb.from("vuk_posts").select("*").order("created_at", { ascending: false }).limit(100),
       sb.from("vuk_rooms").select("*").order("created_at", { ascending: false }).limit(50),
-      sb.from("vuk_users").select("handle,name,city,region,bio").limit(100)
+      sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)
     ]);
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
@@ -1510,7 +1524,7 @@ async function loadFromSupabase() {
     if (!usersRes.error && Array.isArray(usersRes.data)) {
       state.realUsers = usersRes.data;
 
-      // Авто-розлогін, якщо поточний акаунт видалено із таблиці vuk_users у Supabase
+      // Авто-розлогін видалених акаунтів
       if (state.user && state.user.handle) {
         const stillExists = usersRes.data.some(
           u => (u.handle || "").toLowerCase() === state.user.handle.toLowerCase()
@@ -1544,7 +1558,8 @@ async function syncUserToSupabase(u) {
       email: u.email || "",
       auth_method: u.authMethod || "telegram",
       verified_phone: !!u.verifiedPhone,
-      bio: u.bio || ""
+      bio: u.bio || "",
+      avatar: u.avatar || null
     }, { onConflict: "handle" });
 
     if (error) {
@@ -1713,7 +1728,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
     const raw = document.getElementById("regPhoneInput").value.replace(/\D/g, "");
     if (raw.length === 9 && UA_OP_CODES.has(raw.slice(0,2))) phone = "+380" + raw;
   }
-  state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ" };
+  state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ", avatar: null };
   lsSet("vuk_user_auth", state.user);
   syncUserToSupabase(state.user).then(() => loadFromSupabase());
   document.getElementById("authGate").classList.add("hidden");
@@ -1725,7 +1740,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   toast(`Вітаємо у ВУК, ${name} (${city})!`);
 });
 
-/* ========== КЕРУВАННЯ ПОСТАМИ ТА ВІДЕО (РЕДАГУВАННЯ / ВИДАЛЕННЯ) ========== */
+/* ========== КЕРУВАННЯ ПОСТАМИ ТА ВІДЕО ========== */
 function canManagePost(p) {
   if (!state.user || !p) return false;
   return (p.handle || "").toLowerCase() === (state.user.handle || "").toLowerCase() || isAdminUser();
@@ -1787,7 +1802,7 @@ async function deletePost(id) {
   toast("Допис видалено");
 }
 
-/* ========== СТРІЧКА (ТІЛЬКИ ОБЛАСНІ ЦЕНТРИ) ========== */
+/* ========== СТРІЧКА ========== */
 function renderCityStrip() {
   document.getElementById("cityStrip").innerHTML = REGIONAL_CENTERS.slice(0, 8).map(c =>
     `<button class="chip ${state.region === c ? "active" : ""}" onclick="selectRegion('${c}')">${c}</button>`
@@ -1804,7 +1819,8 @@ document.getElementById("openCityModalBtn").addEventListener("click", openCityMo
 document.getElementById("citySearchInput").addEventListener("input", (e) => renderCityModalList(e.target.value));
 
 function filteredPosts(type) {
-  return state.posts.filter(p => p.type === type && (state.region === "Вся Україна" || (p.region || p.city) === state.region));
+  const archivedSet = new Set(lsGet("vuk_archived_ids", []));
+  return state.posts.filter(p => p.type === type && !archivedSet.has(p.id) && (state.region === "Вся Україна" || (p.region || p.city) === state.region));
 }
 function renderPostCard(p) {
   const isVidUrl = p.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image) || p.image.includes("/videos/"));
@@ -1812,7 +1828,7 @@ function renderPostCard(p) {
     <article class="post-card">
       <div class="post-head">
         <div class="post-author">
-          <div class="avatar" style="background:${p.color || '#0057B7'}">${escapeHtml(p.author[0])}</div>
+          <div class="avatar" style="background:${p.color || '#0057B7'}">${avatarInnerHtml(p.author, p.handle)}</div>
           <div><div class="author-name">${escapeHtml(p.author)}</div><div class="author-handle">@${escapeHtml(p.handle)}</div></div>
         </div>
         <div class="post-meta"><span class="city-tag">${escapeHtml(postLocationLabel(p))}</span><span>${escapeHtml(p.time)}</span></div>
@@ -1826,6 +1842,7 @@ function renderPostCard(p) {
         </div>
         <div class="act-group" style="gap:10px;">
           ${canManagePost(p) ? `
+            <button class="act-btn" onclick="toggleArchivePost('${p.id}')" title="В архів / З архіву">📦</button>
             <button class="act-btn" onclick="openEditPost('${p.id}')" title="Редагувати">✏️</button>
             <button class="act-btn" onclick="deletePost('${p.id}')" title="Видалити" style="color:var(--danger);">🗑️</button>
           ` : ""}
@@ -1855,10 +1872,10 @@ function renderVideo() {
     const isVidUrl = v.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(v.image) || v.image.includes("/videos/"));
     return `
     <section class="video-card" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
-      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted autoplay controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;"></video>` : ""}
+      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted autoplay controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
       <div class="video-overlay">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <div class="avatar" style="background:${v.color || '#0057B7'}">${escapeHtml(v.author[0])}</div>
+          <div class="avatar" style="background:${v.color || '#0057B7'}">${avatarInnerHtml(v.author, v.handle)}</div>
           <div><div style="font-weight:700;font-size:14px;">${escapeHtml(v.author)}</div><div style="font-size:11px;color:rgba(255,255,255,0.75);">@${escapeHtml(v.handle)} • ${escapeHtml(postLocationLabel(v))}</div></div>
         </div>
         <div style="font-size:14px;line-height:1.45;">${formatText(v.text)}</div>
@@ -1912,7 +1929,7 @@ document.getElementById("sendCommentBtn").addEventListener("click", () => {
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
 function renderShareFriends(q) {
   document.getElementById("shareFriendsList").innerHTML = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase())).map(f =>
-    `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
+    `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
   ).join("");
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
@@ -1926,7 +1943,7 @@ document.getElementById("shareTgBtn").addEventListener("click", () => window.ope
 document.getElementById("shareViberBtn").addEventListener("click", () => window.open("viber://forward?text=" + encodeURIComponent(location.href), "_blank"));
 document.getElementById("shareNativeBtn").addEventListener("click", () => { if (navigator.share) navigator.share({ title: "ВУК", url: location.href }).catch(() => {}); else toast("Меню недоступне"); });
 
-// ========== СТВОРЕННЯ ПОСТІВ ТА ВІДЕО (З ВИДАЛЕННЯМ / ЗАМІНОЮ) ==========
+// ========== СТВОРЕННЯ ПОСТІВ ТА ВІДЕО ==========
 function clearSelectedMedia() {
   state.createPhotoFile = null;
   state.createPhotoData = null;
@@ -2050,7 +2067,7 @@ function renderMessages() {
       const unread = state.unreadChats[f.handle.toLowerCase()] || 0;
       const prefix = last && last.from === "me" ? "Ви: " : "";
       return `<button class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')">
-        <div class="avatar" style="background:${f.color}">${escapeHtml((f.name || f.handle)[0].replace("@",""))}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
         <div class="list-main">
           <div class="list-title">
             <span>${escapeHtml(f.name || f.handle)} <span style="color:var(--muted);font-weight:400;font-size:12px;">@${escapeHtml(f.handle)}</span></span>
@@ -2072,7 +2089,7 @@ function openChat(fid) {
   markChatAsRead(peerKey);
   const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
   document.getElementById("chatFriendName").textContent = `${f.name || f.handle} (@${f.handle})`;
-  document.getElementById("chatFriendAv").textContent = (f.name || f.handle)[0].replace("@", "");
+  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle);
   document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
   document.getElementById("emojiPicker").classList.add("hidden");
   document.getElementById("toggleEmojiBtn").classList.remove("active");
@@ -2146,17 +2163,35 @@ document.getElementById("reactFireBtn").addEventListener("click", () => spawnEmo
 document.getElementById("reactHeartBtn").addEventListener("click", () => spawnEmoji("💙"));
 document.getElementById("reactClapBtn").addEventListener("click", () => spawnEmoji("👏"));
 
+// ========== ПРОФІЛЬ З АВАТАРКОЮ ТА 4 ВКЛАДКАМИ ЯК У TIKTOK ==========
 function renderProfile() {
   if (!state.user) return;
   const s = getSettings();
-  const myPosts = state.posts.filter(p => p.handle === state.user.handle);
+  const archivedSet = new Set(lsGet("vuk_archived_ids", []));
+
+  const myPosts = state.posts.filter(p => p.handle === state.user.handle && !archivedSet.has(p.id));
   const savedPosts = state.posts.filter(p => p.saved);
-  const list = state.profileTab === "posts" ? myPosts : savedPosts;
+  const archivedPosts = state.posts.filter(p => p.handle === state.user.handle && archivedSet.has(p.id));
+  const likedPosts = state.posts.filter(p => p.liked);
+
+  const listMap = { posts: myPosts, saved: savedPosts, archive: archivedPosts, liked: likedPosts };
+  const emptyMap = {
+    posts: "У тебе ще немає публікацій",
+    saved: "Немає збережених публікацій",
+    archive: "Архів порожній",
+    liked: "Ти ще не лайкнув жодного допису"
+  };
+  const list = listMap[state.profileTab] || myPosts;
   const loc = state.user.region && state.user.city !== state.user.region ? `${state.user.city} (${state.user.region})` : state.user.city;
+
   document.getElementById("viewProfile").innerHTML = `
     <div class="profile-head">
       <div class="profile-top">
-        <div class="profile-av">${escapeHtml(state.user.name[0])}</div>
+        <label class="avatar-edit-wrap" title="Змінити фото профілю">
+          <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle)}</div>
+          <span class="avatar-edit-badge">📷</span>
+          <input type="file" accept="image/*" hidden onchange="uploadAvatarFile(this.files[0])">
+        </label>
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
           <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
@@ -2170,14 +2205,21 @@ function renderProfile() {
         ${state.user.verifiedPhone ? `<span class="verified-pill">✓ Підтверджено через Telegram</span>` : ""}
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(state.user.bio || "")}</div>
       </div>
-      <div class="profile-stats"><span><b>${myPosts.length}</b> публікацій</span><span><b>${savedPosts.length}</b> збережених</span></div>
+      <div class="profile-stats">
+        <span><b>${myPosts.length}</b> публікацій</span>
+        <span><b>${savedPosts.length}</b> збережених</span>
+        <span><b>${likedPosts.length}</b> вподобань</span>
+      </div>
     </div>
-    <div class="seg-tabs">
-      <button class="seg-btn ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()">Мої пости</button>
-      <button class="seg-btn ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()">Збережені</button>
+    <div class="tiktok-tabs">
+      <button class="tt-tab ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()">⊞<span>Пости</span></button>
+      <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()">🔖<span>Збережені</span></button>
+      <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()">🔒<span>Архів</span></button>
+      <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()">❤️<span>Вподобані</span></button>
     </div>
-    ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:30px;text-align:center;color:var(--muted);">Поки що порожньо</div>`}`;
+    ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
 }
+
 function openEditProfile() {
   document.getElementById("editName").value = state.user.name;
   document.getElementById("editHandle").value = state.user.handle;
@@ -2251,7 +2293,7 @@ function renderAll() {
   if (state.tab === "profile") renderProfile();
 }
 
-// ========== PULL-TO-REFRESH (Оновлення стрічки свайпом) ==========
+// ========== PULL-TO-REFRESH ==========
 function initPullToRefresh() {
   const mainEl = document.getElementById("mainContent");
   const videoEl = document.getElementById("viewVideo");
@@ -2259,10 +2301,7 @@ function initPullToRefresh() {
   const ptrText = document.getElementById("ptrText");
   if (!mainEl || !indicator) return;
 
-  let startY = 0;
-  let currentY = 0;
-  let pulling = false;
-  let refreshing = false;
+  let startY = 0, currentY = 0, pulling = false, refreshing = false;
   const threshold = 65;
 
   function canPull() {
@@ -2274,9 +2313,7 @@ function initPullToRefresh() {
 
   mainEl.addEventListener("touchstart", (e) => {
     if (!canPull()) return;
-    startY = e.touches[0].clientY;
-    currentY = startY;
-    pulling = true;
+    startY = e.touches[0].clientY; currentY = startY; pulling = true;
     indicator.style.transition = "none";
   }, { passive: true });
 
@@ -2284,16 +2321,13 @@ function initPullToRefresh() {
     if (!pulling || refreshing) return;
     currentY = e.touches[0].clientY;
     const diff = currentY - startY;
-
     if (diff > 0 && canPull()) {
       const pullDist = Math.min(diff * 0.5, 90);
       indicator.style.height = pullDist + "px";
       indicator.style.opacity = Math.min(pullDist / threshold, 1);
       ptrText.textContent = pullDist >= threshold ? "Відпусти, щоб оновити" : "Потягни вниз для оновлення";
     } else {
-      pulling = false;
-      indicator.style.height = "0px";
-      indicator.style.opacity = "0";
+      pulling = false; indicator.style.height = "0px"; indicator.style.opacity = "0";
     }
   }, { passive: true });
 
@@ -2302,26 +2336,18 @@ function initPullToRefresh() {
     pulling = false;
     const diff = (currentY - startY) * 0.5;
     indicator.style.transition = "height 0.25s ease, opacity 0.25s ease";
-
     if (diff >= threshold) {
-      refreshing = true;
-      indicator.classList.add("loading");
-      indicator.style.height = "52px";
-      indicator.style.opacity = "1";
+      refreshing = true; indicator.classList.add("loading");
+      indicator.style.height = "52px"; indicator.style.opacity = "1";
       ptrText.textContent = "Оновлення стрічки...";
-
       await loadFromSupabase();
-
       setTimeout(() => {
         indicator.classList.remove("loading");
-        indicator.style.height = "0px";
-        indicator.style.opacity = "0";
-        refreshing = false;
-        toast("Стрічку оновлено ✓");
+        indicator.style.height = "0px"; indicator.style.opacity = "0";
+        refreshing = false; toast("Стрічку оновлено ✓");
       }, 450);
     } else {
-      indicator.style.height = "0px";
-      indicator.style.opacity = "0";
+      indicator.style.height = "0px"; indicator.style.opacity = "0";
     }
   });
 }
