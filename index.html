@@ -835,7 +835,8 @@ html, body {
   overflow-x: hidden;
 }
 .topbar {
-  padding-top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: 8px !important;
   padding-left: calc(14px + env(safe-area-inset-left, 0px)) !important;
   padding-right: calc(14px + env(safe-area-inset-right, 0px)) !important;
 }
@@ -846,13 +847,15 @@ html, body {
   transform: translateX(-50%) !important;
   width: 100% !important;
   max-width: 480px !important;
-  height: 68px !important;
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 18px)) !important;
+  height: auto !important;
+  min-height: 58px !important;
+  padding-top: 8px !important;
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
   padding-left: env(safe-area-inset-left, 0px) !important;
   padding-right: env(safe-area-inset-right, 0px) !important;
 }
 .main-content {
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   overflow-x: hidden !important;
 }
 #authGate {
@@ -900,66 +903,38 @@ html, body {
 
       <div id="authModeTabs" class="auth-tabs">
         <button class="auth-tab active" id="tabAuthLogin">🔑 Вхід</button>
-        <button class="auth-tab" id="tabAuthTg">✈️ Telegram</button>
-        <button class="auth-tab" id="tabAuthEmail">✉️ Email</button>
+        <button class="auth-tab" id="tabAuthEmail">✨ Реєстрація</button>
       </div>
 
       <div id="authStepLogin">
         <p class="auth-desc" style="margin-bottom:10px;">
-          Увійди за номером телефону <b>+380</b>, <b>Email</b> або <b>@нікнеймом</b> та паролем:
+          Увійди за <b>Email</b>, <b>@нікнеймом</b> або номером <b>+380</b> та паролем:
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;">
-          <input id="loginIdentifier" class="input" type="text" placeholder="+380..., email або @нікнейм">
+          <input id="loginIdentifier" class="input" type="text" placeholder="Email, @нікнейм або +380...">
           <input id="loginPassword" class="input" type="password" placeholder="Твій пароль">
           <div id="loginError" class="auth-error hidden"></div>
           <button id="loginSubmitBtn" class="btn-full yellow">🔑 Увійти у ВУК</button>
         </div>
-        <p class="auth-note" style="margin-top:10px;">
-          Ще немає акаунта? Обери <b>Telegram</b> або <b>Email</b> вгорі.
-        </p>
-      </div>
-
-      <div id="authStepTgPhone" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">
-          Щоб отримати код, спочатку відкрий нашого бота <b>@vuk_auth_bot</b>, натисни <b>Start</b> та поділись номером:
-        </p>
-        <a href="https://t.me/vuk_auth_bot" target="_blank" rel="noopener" class="btn-full" style="background:rgba(42,171,238,0.16);border:1px solid var(--tg);color:#fff;text-decoration:none;margin-bottom:12px;">
-          🤖 1. Відкрити @vuk_auth_bot у Telegram
-        </a>
-        <p class="auth-desc" style="margin-bottom:8px;">
-          2. Після цього введи свій номер <b>+380</b>:
-        </p>
-        <div class="phone-wrap">
-          <span class="phone-flag">UA +380</span>
-          <input id="phoneInput" class="phone-input" type="tel" inputmode="numeric" maxlength="14" placeholder="67 123 45 67">
-        </div>
-        <div id="phoneError" class="auth-error hidden" style="margin-top:8px;"></div>
-        <button id="sendTgCodeBtn" class="btn-full tg" style="margin-top:12px;">✈️ Отримати код у Telegram</button>
-        <p class="auth-note" style="margin-top:10px;">Підтримуються всі мобільні оператори України (+380).</p>
-      </div>
-
-      <div id="authStepTgCode" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">
-          Введи 4-значний код, який щойно прийшов у Telegram для номера <b id="confirmPhoneLabel"></b>.
-        </p>
-        <input id="otpInput" class="input otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">
-        <div id="otpError" class="auth-error hidden" style="margin-top:8px;"></div>
-        <button id="verifyCodeBtn" class="btn-full yellow" style="margin-top:12px;">Підтвердити код</button>
-        <button id="backToPhoneBtn" class="pill-btn" style="width:100%;margin-top:8px;">Змінити номер</button>
+        <div class="auth-divider">або</div>
+        <button id="googleSignInBtn" class="btn-full google">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Увійти через Google
+        </button>
       </div>
 
       <div id="authStepEmail" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">Увійди через <b>Google</b> або <b>Email</b> та пароль.</p>
-        <button id="googleSignInBtn" class="btn-full google">
+        <p class="auth-desc" style="margin-bottom:10px;">Створи акаунт через <b>Email</b> або швидкий вхід <b>Google</b>.</p>
+        <button type="button" class="btn-full google" onclick="document.getElementById('googleSignInBtn').click()">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
           Продовжити з Google
         </button>
-        <div class="auth-divider">або через Email</div>
+        <div class="auth-divider">або заповни форму</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <input id="emailInput" class="input" type="email" placeholder="Твій Email (name@gmail.com)">
           <input id="emailPassInput" class="input" type="password" placeholder="Пароль (мінімум 6 символів)">
           <div id="emailError" class="auth-error hidden"></div>
-          <button id="emailSignInBtn" class="btn-full">Увійти / Зареєструватися</button>
+          <button id="emailSignInBtn" class="btn-full yellow">Зареєструватися</button>
         </div>
       </div>
 
@@ -2741,7 +2716,7 @@ document.getElementById("loginSubmitBtn")?.addEventListener("click", async () =>
     btn.textContent = "🔑 Увійти у ВУК";
   }
 });
-document.getElementById("phoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
+document.getElementById("phoneInput")?.addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 document.getElementById("regPhoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 
 function normalizeUaPhoneInput(raw) {
@@ -2752,7 +2727,7 @@ function normalizeUaPhoneInput(raw) {
   return d;
 }
 
-document.getElementById("sendTgCodeBtn").addEventListener("click", async () => {
+document.getElementById("sendTgCodeBtn")?.addEventListener("click", async () => {
   const digits = normalizeUaPhoneInput(document.getElementById("phoneInput").value);
   const err = document.getElementById("phoneError");
   err.classList.add("hidden");
@@ -2801,13 +2776,13 @@ document.getElementById("sendTgCodeBtn").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("backToPhoneBtn").addEventListener("click", () => {
+document.getElementById("backToPhoneBtn")?.addEventListener("click", () => {
   document.getElementById("authModeTabs").classList.remove("hidden");
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("authStepTgPhone").classList.remove("hidden");
 });
 
-document.getElementById("verifyCodeBtn").addEventListener("click", async () => {
+document.getElementById("verifyCodeBtn")?.addEventListener("click", async () => {
   const val = document.getElementById("otpInput").value.trim();
   const err = document.getElementById("otpError");
   err.classList.add("hidden");
