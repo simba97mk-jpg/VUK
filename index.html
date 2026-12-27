@@ -107,7 +107,6 @@ button { background: none; border: none; cursor: pointer; }
 .main-content { flex: 1; overflow-y: auto; padding-bottom: 84px; scrollbar-width: none; }
 .main-content::-webkit-scrollbar { display: none; }
 
-/* Pull-to-refresh */
 .ptr-indicator {
   height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
   gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg);
@@ -186,6 +185,7 @@ button { background: none; border: none; cursor: pointer; }
 .section-title { font-size: 17px; font-weight: 800; }
 .pill-btn { padding: 6px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text); }
 .pill-btn.primary { background: var(--blue); border-color: var(--blue); }
+.pill-btn.danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.45); }
 .seg-tabs { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .seg-btn { flex: 1; padding: 8px; border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; border: 1px solid var(--border); }
 .seg-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
@@ -222,7 +222,6 @@ button { background: none; border: none; cursor: pointer; }
 .shared-preview { margin-top: 6px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; }
 .chat-input-bar { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--card); align-items: center; }
 
-/* Панель емодзі */
 .emoji-picker {
   display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
   padding: 10px 12px; background: var(--elevated); border-top: 1px solid var(--border);
@@ -235,7 +234,6 @@ button { background: none; border: none; cursor: pointer; }
 }
 .emoji-toggle-btn.active { border-color: var(--yellow); background: rgba(255,215,0,0.12); }
 
-/* Налаштування */
 .settings-scroll { flex: 1; overflow-y: auto; padding-bottom: 30px; }
 .settings-group-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; padding: 16px 16px 6px; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid #161616; width: 100%; text-align: left; gap: 12px; }
@@ -251,7 +249,6 @@ button { background: none; border: none; cursor: pointer; }
 .switch input:checked + .slider { background-color: var(--blue); }
 .switch input:checked + .slider:before { transform: translateX(20px); }
 
-/* Профіль + Аватарка + TikTok-вкладки */
 .profile-head { padding: 18px 14px; border-bottom: 1px solid var(--border); }
 .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .profile-av { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #003a80); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; border: 2px solid var(--yellow); overflow: hidden; }
@@ -300,7 +297,6 @@ button { background: none; border: none; cursor: pointer; }
 .phone-flag { font-size: 14px; font-weight: 700; color: var(--yellow); white-space: nowrap; }
 .phone-input { flex: 1; background: none; border: none; padding: 12px 0; font-size: 16px; font-weight: 600; letter-spacing: 0.5px; outline: none; color: #fff; }
 .auth-error { font-size: 12px; color: #ff6b6b; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 8px 10px; }
-.demo-code-box { font-size: 12px; color: var(--yellow); background: rgba(255,215,0,0.08); border: 1px dashed rgba(255,215,0,0.45); border-radius: 10px; padding: 9px 12px; text-align: center; }
 .otp-input { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 10px; padding: 12px; }
 .auth-divider { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); margin: 2px 0; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -338,7 +334,7 @@ button { background: none; border: none; cursor: pointer; }
 
       <div id="authStepTgPhone">
         <p class="auth-desc" style="margin-bottom:10px;">
-          Введи свій український номер <b>+380</b> — підтвердження <b>безкоштовне через Telegram-бота</b>.
+          Введи свій український номер <b>+380</b> — код прийде <b>у твій Telegram</b> (спочатку натисни Start у боті та поділись номером).
         </p>
         <div class="phone-wrap">
           <span class="phone-flag">UA +380</span>
@@ -351,9 +347,8 @@ button { background: none; border: none; cursor: pointer; }
 
       <div id="authStepTgCode" class="hidden">
         <p class="auth-desc" style="margin-bottom:10px;">
-          Введи 4-значний код із Telegram-бота для номера <b id="confirmPhoneLabel"></b>.
+          Введи 4-значний код, який щойно прийшов у Telegram для номера <b id="confirmPhoneLabel"></b>.
         </p>
-        <div id="demoCodeHint" class="demo-code-box" style="margin-bottom:10px;"></div>
         <input id="otpInput" class="input otp-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">
         <div id="otpError" class="auth-error hidden" style="margin-top:8px;"></div>
         <button id="verifyCodeBtn" class="btn-full yellow" style="margin-top:12px;">Підтвердити код</button>
@@ -361,7 +356,7 @@ button { background: none; border: none; cursor: pointer; }
       </div>
 
       <div id="authStepEmail" class="hidden">
-        <p class="auth-desc" style="margin-bottom:10px;">Увійди через <b>Google</b> або <b>Email</b> та прив'яжи номер <b>+380</b> у профілі.</p>
+        <p class="auth-desc" style="margin-bottom:10px;">Увійди через <b>Google</b> або <b>Email</b> та пароль.</p>
         <button id="googleSignInBtn" class="btn-full google">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
           Продовжити з Google
@@ -446,7 +441,7 @@ button { background: none; border: none; cursor: pointer; }
       </div>
       <div style="font-size:11px;color:var(--muted);margin-top:2px;">Натисни, щоб повернутися</div>
     </div>
-    <button class="pill-btn" style="color:var(--danger);border-color:rgba(239,68,68,0.4);" id="leaveMiniRoomBtn">Вийти</button>
+    <button class="pill-btn danger" id="leaveMiniRoomBtn">Вийти</button>
   </div>
 
   <nav class="bottom-nav">
@@ -518,7 +513,7 @@ button { background: none; border: none; cursor: pointer; }
           <input id="createPhotoInput" type="file" accept="image/*,video/*" hidden>
         </label>
         <div id="createPhotoPreview" class="hidden"></div>
-        <button type="button" id="removeMediaBtn" class="pill-btn hidden" style="color:var(--danger);border-color:rgba(239,68,68,0.45);width:100%;">
+        <button type="button" id="removeMediaBtn" class="pill-btn danger hidden" style="width:100%;">
           🗑️ Видалити файл та обрати інший
         </button>
         <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
@@ -532,7 +527,6 @@ button { background: none; border: none; cursor: pointer; }
     </div>
   </div>
 
-  <!-- Модалка редагування поста / відео -->
   <div id="editPostModal" class="overlay hidden">
     <div class="sheet">
       <div class="sheet-head"><span>Редагувати допис</span><button onclick="closeOverlay('editPostModal')">✕</button></div>
@@ -622,7 +616,17 @@ button { background: none; border: none; cursor: pointer; }
           <span class="settings-icon">👤</span>
           <div>
             <div class="settings-title">Редагувати профіль</div>
-            <div class="settings-sub">Ім'я, @нікнейм, місто, опис</div>
+            <div class="settings-sub">Ім'я, @нікнейм, місто, аватарка, опис</div>
+          </div>
+        </div>
+        <span style="color:var(--dim);">›</span>
+      </button>
+      <button class="settings-row" onclick="closeSettings();openSecurityModal()">
+        <div class="settings-row-left">
+          <span class="settings-icon">🔑</span>
+          <div>
+            <div class="settings-title">Пароль, телефон і Gmail</div>
+            <div class="settings-sub">Змінити пароль або прив'язані контакти входу</div>
           </div>
         </div>
         <span style="color:var(--dim);">›</span>
@@ -715,7 +719,7 @@ button { background: none; border: none; cursor: pointer; }
           <span class="settings-icon">🧹</span>
           <div>
             <div class="settings-title">Очистити кеш</div>
-            <div class="settings-sub">Перезавантажити свіжі дані з бази</div>
+            <div class="settings-sub">Видалити старий кеш і перезавантажити з бази</div>
           </div>
         </div>
       </button>
@@ -727,6 +731,22 @@ button { background: none; border: none; cursor: pointer; }
           </div>
         </div>
       </button>
+    </div>
+  </div>
+
+  <!-- ========== МОДАЛКА ЗМІНИ ПАРОЛЯ, ТЕЛЕФОНУ ТА GMAIL ========== -->
+  <div id="securityModal" class="overlay hidden">
+    <div class="sheet">
+      <div class="sheet-head"><span>Пароль, телефон і Gmail</span><button onclick="closeOverlay('securityModal')">✕</button></div>
+      <div class="sheet-body">
+        <span class="field-label">Номер телефону (+380...):</span>
+        <input id="secPhone" class="input" type="tel" placeholder="+380671234567">
+        <span class="field-label">Gmail / Email:</span>
+        <input id="secEmail" class="input" type="email" placeholder="name@gmail.com">
+        <span class="field-label">Новий пароль (від 6 символів):</span>
+        <input id="secNewPass" class="input" type="password" placeholder="Залиш порожнім, якщо не змінюєш">
+        <button id="saveSecurityBtn" class="btn-full">Зберегти зміни</button>
+      </div>
     </div>
   </div>
 
@@ -753,6 +773,18 @@ button { background: none; border: none; cursor: pointer; }
     <div class="sheet">
       <div class="sheet-head"><span>Редагувати профіль</span><button onclick="closeOverlay('editProfileModal')">✕</button></div>
       <div class="sheet-body">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="editProfileAvPreview" class="profile-av" style="width:54px;height:54px;font-size:20px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="pill-btn primary" style="cursor:pointer;">
+              📷 Змінити фото
+              <input type="file" accept="image/*" hidden onchange="uploadAvatarFile(this.files[0])">
+            </label>
+            <button type="button" id="removeAvatarModalBtn" class="pill-btn danger hidden" onclick="removeAvatar()">
+              🗑️ Видалити фото
+            </button>
+          </div>
+        </div>
         <input id="editName" class="input" placeholder="Ім'я">
         <input id="editHandle" class="input" placeholder="Нікнейм">
         <span class="field-label">Обласний центр:</span>
@@ -781,6 +813,7 @@ function isAdminUser() {
 const SUPABASE_URL = "https://kiltyqfpoyhfdbahexfv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpbHR5cWZwb3loZmRiYWhleGZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDc5MDcsImV4cCI6MjExMzkyMzkwN30.A_q7EiOquIPX_rUxGdzjHNwuntYbEL1dwocRVIKIPeE";
 const STORAGE_BUCKET = "vuk_media";
+const TG_OTP_ENDPOINT = "https://kiltyqfpoyhfdbahexfv.supabase.co/functions/v1/send-tg-otp";
 
 let sb = null;
 let presenceChannel = null;
@@ -836,10 +869,47 @@ function closeSettings() {
 
 document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
 
+function openSecurityModal() {
+  if (!state.user) return;
+  document.getElementById("secPhone").value = state.user.phone || "";
+  document.getElementById("secEmail").value = state.user.email || "";
+  document.getElementById("secNewPass").value = "";
+  document.getElementById("securityModal").classList.remove("hidden");
+}
+
+document.getElementById("saveSecurityBtn").addEventListener("click", async () => {
+  if (!state.user) return;
+  const phone = document.getElementById("secPhone").value.trim();
+  const email = document.getElementById("secEmail").value.trim();
+  const newPass = document.getElementById("secNewPass").value;
+
+  if (newPass && newPass.length < 6) return toast("Пароль має бути від 6 символів");
+  if (email && !email.includes("@")) return toast("Вкажи коректний Email");
+
+  state.user.phone = phone;
+  state.user.email = email;
+  if (newPass && sb) {
+    try { await sb.auth.updateUser({ password: newPass }); } catch (e) {}
+  }
+  lsSet("vuk_user_auth", state.user);
+  await syncUserToSupabase(state.user);
+  closeOverlay("securityModal");
+  renderProfile();
+  toast("Дані входу оновлено ✓");
+});
+
 function clearLocalCache() {
   localStorage.removeItem("vuk_posts");
   localStorage.removeItem("vuk_rooms");
-  toast("Кеш очищено, оновлюю дані...");
+  localStorage.removeItem("vuk_chats");
+  localStorage.removeItem("vuk_unread_chats");
+  localStorage.removeItem("vuk_notifs");
+  state.posts = [];
+  state.rooms = [];
+  state.chats = {};
+  state.unreadChats = {};
+  state.notifications = [];
+  toast("Кеш очищено, оновлюю дані з бази...");
   loadFromSupabase();
   closeSettings();
 }
@@ -861,6 +931,14 @@ function avatarInnerHtml(name, handle) {
   return escapeHtml(((name || handle || "К")[0] || "К").replace("@", ""));
 }
 
+function updateEditAvatarPreview() {
+  const avEl = document.getElementById("editProfileAvPreview");
+  const rmBtn = document.getElementById("removeAvatarModalBtn");
+  if (!avEl || !state.user) return;
+  avEl.innerHTML = avatarInnerHtml(state.user.name, state.user.handle);
+  if (rmBtn) rmBtn.classList.toggle("hidden", !state.user.avatar);
+}
+
 async function uploadAvatarFile(file) {
   if (!file || !state.user) return;
   toast("Завантажую аватарку...");
@@ -879,6 +957,7 @@ async function uploadAvatarFile(file) {
     r.onload = () => {
       state.user.avatar = r.result;
       lsSet("vuk_user_auth", state.user);
+      updateEditAvatarPreview();
       renderAll();
       toast("Аватарку оновлено локально");
     };
@@ -888,8 +967,25 @@ async function uploadAvatarFile(file) {
   state.user.avatar = url;
   lsSet("vuk_user_auth", state.user);
   await syncUserToSupabase(state.user);
+  updateEditAvatarPreview();
   renderAll();
   toast("Аватарку оновлено ✓");
+}
+
+async function removeAvatar() {
+  if (!state.user || !state.user.avatar) return;
+  if (!confirm("Видалити фото профілю?")) return;
+
+  state.user.avatar = null;
+  lsSet("vuk_user_auth", state.user);
+
+  const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === (state.user.handle || "").toLowerCase());
+  if (u) u.avatar = null;
+
+  await syncUserToSupabase(state.user);
+  updateEditAvatarPreview();
+  renderAll();
+  toast("Аватарку видалено");
 }
 
 function toggleArchivePost(id) {
@@ -903,6 +999,21 @@ function toggleArchivePost(id) {
   }
   lsSet("vuk_archived_ids", [...archived]);
   renderAll();
+}
+
+// ========== ПЕРЕГЛЯДИ ПОСТІВ ==========
+const _viewedSession = new Set();
+async function trackPostView(postId) {
+  if (_viewedSession.has(postId)) return;
+  _viewedSession.add(postId);
+  const p = state.posts.find(x => x.id === postId);
+  if (!p) return;
+  p.views = (p.views || 0) + 1;
+  if (sb) {
+    try {
+      await sb.from("vuk_posts").update({ views: p.views }).eq("id", postId);
+    } catch (e) {}
+  }
 }
 
 // ========== ПАНЕЛЬ ЕМОДЗІ ==========
@@ -1099,59 +1210,10 @@ function updateCityDatalist(region, datalistId) {
 
 const UA_OP_CODES = new Set(["39","50","63","66","67","68","73","75","77","89","91","92","93","94","95","96","97","98","99"]);
 
-const FRIENDS = [
-  { id: "olena_kh", name: "Олена К.", handle: "olena_kh", city: "Балаклія", region: "Харків", color: "#0057B7", online: true },
-  { id: "max_dev", name: "Максим IT", handle: "max_dev", city: "Київ", region: "Київ", color: "#7c3aed", online: true },
-  { id: "taras_lv", name: "Тарас", handle: "taras_lv", city: "Львів", region: "Львів", color: "#059669", online: true },
-  { id: "darya_od", name: "Дар'я", handle: "darya_od", city: "Одеса", region: "Одеса", color: "#db2777", online: false },
-  { id: "bohdan_dn", name: "Богдан", handle: "bohdan_dn", city: "Дніпро", region: "Дніпро", color: "#d97706", online: true }
-];
-
-const DEFAULT_POSTS = [
-  {
-    id: "p1", type: "post", author: "Олена К.", handle: "olena_kh", city: "Балаклія", region: "Харків", color: "#0057B7",
-    time: "5 хв", text: "Сьогодні на Харківщині неймовірна атмосфера! Працюємо, тримаємось і надихаємо. Хто ще тут? 💛💙 #харків #україна",
-    likes: 245, liked: false, saved: false,
-    comments: [{ id: "c1", author: "Тарас", handle: "taras_lv", text: "Тримайтесь, Харківщина — топ! 🔥", replyTo: null }]
-  },
-  {
-    id: "p2", type: "post", author: "ВУК Опитування", handle: "vuk_ua", city: "Вся Україна", region: "Вся Україна", color: "#1d4ed8",
-    time: "20 хв", text: "Яку функцію у ВУК чекаєте найбільше? Голосуйте нижче 👇 #україна #айті",
-    likes: 189, liked: false, saved: true, comments: [],
-    poll: {
-      options: [
-        { text: "Реальні голосові кімнати по областях", votes: 114 },
-        { text: "Стрімінг локальної музики", votes: 82 },
-        { text: "Мапа подій поруч", votes: 67 },
-        { text: "Групові канали районів", votes: 44 }
-      ],
-      votedIndex: null
-    }
-  },
-  {
-    id: "p3", type: "post", author: "Максим IT", handle: "max_dev", city: "Ірпінь", region: "Київ", color: "#7c3aed",
-    time: "45 хв", text: "Тестуємо нову прошивку для польотних контролерів. Українські інженери реально створюють майбутнє! #fpv #київ #технології",
-    likes: 312, liked: false, saved: false, comments: []
-  },
-  {
-    id: "v1", type: "video", author: "Тарас", handle: "taras_lv", city: "Львів", region: "Львів", color: "#059669",
-    grad: "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
-    text: "Вечірній Львів без фільтрів. Старі вулиці, кава та музика наживо ☕️ #львів #атмосфера",
-    music: "ВУК Beat • Вечірній Львів", likes: 842, liked: false, saved: false, comments: []
-  },
-  {
-    id: "v2", type: "video", author: "Дар'я", handle: "darya_od", city: "Одеса", region: "Одеса", color: "#db2777",
-    grad: "linear-gradient(160deg, #3b0764 0%, #0f172a 55%, #000000 100%)",
-    text: "Світанок біля Чорного моря — найкращий релакс перед робочим днем 🌊 #одеса #море",
-    music: "Одеса Лоуфай • Waves", likes: 1205, liked: false, saved: false, comments: []
-  }
-];
-
-const DEFAULT_ROOMS = [
-  { id: "r1", title: "Нічний Харків: розмови", city: "Харків", listeners: 48, speakers: ["Олена К.", "Максим IT", "Богдан"] },
-  { id: "r2", title: "FPV, електроніка та ІТ", city: "Київ", listeners: 112, speakers: ["Максим IT", "Тарас"] },
-  { id: "r3", title: "Андерграунд біти та музика", city: "Вся Україна", listeners: 63, speakers: ["Тарас", "Дар'я"] }
-];
+// ========== ТІЛЬКИ ЖИВІ ЛЮДИ ==========
+const FRIENDS = [];
+const DEFAULT_POSTS = [];
+const DEFAULT_ROOMS = [];
 
 function lsGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1169,20 +1231,18 @@ function formatAgo(iso) {
 function getAllPeople() {
   const map = new Map();
   const meLow = (state.user?.handle || "").toLowerCase();
-  FRIENDS.forEach(f => map.set(f.handle.toLowerCase(), f));
   (state.realUsers || []).forEach(u => {
     if (!u || !u.handle) return;
     const low = u.handle.toLowerCase();
     if (meLow && low === meLow) return;
-    const prev = map.get(low);
     map.set(low, {
       id: u.handle,
       handle: u.handle,
-      name: u.name || (prev && prev.name) || u.handle,
-      city: u.city || (prev && prev.city) || "",
-      region: u.region || (prev && prev.region) || "",
-      color: (prev && prev.color) || "#0057B7",
-      online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low) || (prev ? prev.online : false)
+      name: u.name || u.handle,
+      city: u.city || "",
+      region: u.region || "",
+      color: "#0057B7",
+      online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low)
     });
   });
   Object.keys(state.chats || {}).forEach(handle => {
@@ -1213,14 +1273,8 @@ let state = {
   realUsers: [],
   likedIds: new Set(lsGet("vuk_liked_ids", [])),
   savedIds: new Set(lsGet("vuk_saved_ids", [])),
-  notifications: lsGet("vuk_notifs", [
-    { id: "n1", text: "Олена К. лайкнула ваш пост", time: "5 хв", read: false },
-    { id: "n2", text: "Вітаємо у ВУК — В УКРАЇНІ!", time: "щойно", read: false }
-  ]),
-  chats: lsGet("vuk_chats", {
-    olena_kh: [{ from: "them", text: "Привіт! Як тобі новий ВУК?", time: "12:04" }],
-    max_dev: [{ from: "them", text: "Залив оновлення по FPV, заціни у стрічці!", time: "10:15" }]
-  }),
+  notifications: lsGet("vuk_notifs", []),
+  chats: lsGet("vuk_chats", {}),
   unreadChats: lsGet("vuk_unread_chats", {}),
   rooms: lsGet("vuk_rooms", DEFAULT_ROOMS),
   activePostId: null,
@@ -1233,8 +1287,7 @@ let state = {
   micOn: false,
   authMethod: "telegram",
   pendingPhone: "",
-  pendingEmail: "",
-  pendingOtp: ""
+  pendingEmail: ""
 };
 
 let micStream = null, roomInterval = null;
@@ -1318,14 +1371,12 @@ async function uploadPhotoToStorage(file) {
     const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
     if (error) {
-      console.error("Помилка завантаження файлу в Storage:", error);
       toast("Помилка завантаження файлу: " + (error.message || "перевір бакет vuk_media"));
       return null;
     }
     const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
     return data?.publicUrl || null;
   } catch (e) {
-    console.error("Upload error:", e);
     return null;
   }
 }
@@ -1500,22 +1551,21 @@ async function loadFromSupabase() {
     ]);
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
-      if (postsRes.data.length > 0) {
-        state.posts = postsRes.data.map(r => ({
-          id: r.id, type: r.type, author: r.author, handle: r.handle,
-          city: r.city, region: r.region, color: r.color || "#0057B7",
-          grad: r.grad || "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
-          music: r.music || "Оригінальний звук ВУК",
-          time: formatAgo(r.created_at), text: r.text, image: r.image || null,
-          likes: r.likes || 0,
-          liked: state.likedIds.has(r.id),
-          saved: state.savedIds.has(r.id),
-          comments: Array.isArray(r.comments) ? r.comments : [],
-          poll: r.poll || null
-        }));
-      }
+      state.posts = postsRes.data.map(r => ({
+        id: r.id, type: r.type, author: r.author, handle: r.handle,
+        city: r.city, region: r.region, color: r.color || "#0057B7",
+        grad: r.grad || "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
+        music: r.music || "Оригінальний звук ВУК",
+        time: formatAgo(r.created_at), text: r.text, image: r.image || null,
+        likes: r.likes || 0,
+        views: r.views || 0,
+        liked: state.likedIds.has(r.id),
+        saved: state.savedIds.has(r.id),
+        comments: Array.isArray(r.comments) ? r.comments : [],
+        poll: r.poll || null
+      }));
     }
-    if (!roomsRes.error && Array.isArray(roomsRes.data) && roomsRes.data.length > 0) {
+    if (!roomsRes.error && Array.isArray(roomsRes.data)) {
       state.rooms = roomsRes.data.map(r => ({
         id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
         speakers: Array.isArray(r.speakers) ? r.speakers : []
@@ -1524,26 +1574,27 @@ async function loadFromSupabase() {
     if (!usersRes.error && Array.isArray(usersRes.data)) {
       state.realUsers = usersRes.data;
 
-      // Авто-розлогін видалених акаунтів
       if (state.user && state.user.handle) {
-        const stillExists = usersRes.data.some(
+        const me = usersRes.data.find(
           u => (u.handle || "").toLowerCase() === state.user.handle.toLowerCase()
         );
-        if (!stillExists) {
+        if (!me) {
           localStorage.removeItem("vuk_user_auth");
           state.user = null;
           checkAuthGate();
           toast("Твій акаунт було видалено адміністратором");
           return;
         }
+        if (me.avatar !== undefined) {
+          state.user.avatar = me.avatar || null;
+          lsSet("vuk_user_auth", state.user);
+        }
       }
     }
     saveAll();
     renderAll();
     await loadAllMyMessages();
-  } catch (e) {
-    console.warn("Supabase load fallback:", e);
-  }
+  } catch (e) {}
 }
 
 async function syncUserToSupabase(u) {
@@ -1563,14 +1614,11 @@ async function syncUserToSupabase(u) {
     }, { onConflict: "handle" });
 
     if (error) {
-      console.error("Помилка збереження профілю:", error);
       toast("Помилка оновлення профілю в базі");
       return;
     }
     setDbStatus(true);
-  } catch (e) {
-    console.error("Supabase sync error:", e);
-  }
+  } catch (e) {}
 }
 
 async function syncPostToSupabase(p) {
@@ -1580,7 +1628,7 @@ async function syncPostToSupabase(p) {
       id: p.id, type: p.type, author: p.author, handle: p.handle,
       city: p.city, region: p.region, color: p.color || "#0057B7",
       grad: p.grad || "", music: p.music || "", text: p.text,
-      image: p.image || null, likes: p.likes || 0,
+      image: p.image || null, likes: p.likes || 0, views: p.views || 0,
       comments: p.comments || [], poll: p.poll || null
     });
     setDbStatus(true);
@@ -1634,7 +1682,7 @@ function postLocationLabel(p) {
   return reg;
 }
 
-/* ========== АВТОРИЗАЦІЯ ========== */
+/* ========== АВТОРИЗАЦІЯ (РЕАЛЬНИЙ TELEGRAM OTP) ========== */
 function checkAuthGate() {
   const gate = document.getElementById("authGate");
   if (!state.user) {
@@ -1665,40 +1713,102 @@ document.getElementById("tabAuthEmail").addEventListener("click", () => {
 document.getElementById("phoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 document.getElementById("regPhoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 
-document.getElementById("sendTgCodeBtn").addEventListener("click", () => {
+document.getElementById("sendTgCodeBtn").addEventListener("click", async () => {
   const digits = document.getElementById("phoneInput").value.replace(/\D/g, "");
-  const err = document.getElementById("phoneError"); err.classList.add("hidden");
-  if (digits.length !== 9) { err.textContent = "Введи 9 цифр номера після +380 (напр. 67 123 45 67)."; err.classList.remove("hidden"); return; }
+  const err = document.getElementById("phoneError");
+  err.classList.add("hidden");
+
+  if (digits.length !== 9) {
+    err.textContent = "Введи 9 цифр номера після +380 (напр. 67 123 45 67).";
+    err.classList.remove("hidden");
+    return;
+  }
   const op = digits.slice(0, 2);
-  if (!UA_OP_CODES.has(op)) { err.textContent = `Код «0${op}» не належить мобільним операторам України.`; err.classList.remove("hidden"); return; }
-  state.authMethod = "telegram"; state.pendingPhone = "+380" + digits; state.pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
-  document.getElementById("confirmPhoneLabel").textContent = `+380 ${formatUaDigits(digits)}`;
-  document.getElementById("demoCodeHint").textContent = `Демо-код із Telegram-бота: ${state.pendingOtp} (0 грн)`;
-  document.getElementById("otpInput").value = "";
-  document.getElementById("authModeTabs").classList.add("hidden");
-  document.getElementById("authStepTgPhone").classList.add("hidden");
-  document.getElementById("authStepTgCode").classList.remove("hidden");
-  toast(`Код у Telegram (демо: ${state.pendingOtp})`);
+  if (!UA_OP_CODES.has(op)) {
+    err.textContent = `Код «0${op}» не належить мобільним операторам України.`;
+    err.classList.remove("hidden");
+    return;
+  }
+
+  state.authMethod = "telegram";
+  state.pendingPhone = "+380" + digits;
+  const btn = document.getElementById("sendTgCodeBtn");
+  btn.disabled = true;
+  btn.textContent = "Відправка в Telegram...";
+
+  try {
+    const res = await fetch(TG_OTP_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "send", phone: state.pendingPhone })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Спочатку натисни Start у нашому Telegram-боті та поділись номером.");
+    }
+    document.getElementById("confirmPhoneLabel").textContent = `+380 ${formatUaDigits(digits)}`;
+    document.getElementById("otpInput").value = "";
+    document.getElementById("authModeTabs").classList.add("hidden");
+    document.getElementById("authStepTgPhone").classList.add("hidden");
+    document.getElementById("authStepTgCode").classList.remove("hidden");
+    toast("Код надіслано у твій Telegram ✓");
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✈️ Отримати код у Telegram";
+  }
 });
+
 document.getElementById("backToPhoneBtn").addEventListener("click", () => {
   document.getElementById("authModeTabs").classList.remove("hidden");
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("authStepTgPhone").classList.remove("hidden");
 });
-document.getElementById("verifyCodeBtn").addEventListener("click", () => {
-  const val = document.getElementById("otpInput").value.trim(), err = document.getElementById("otpError"); err.classList.add("hidden");
-  if (val !== state.pendingOtp) { err.textContent = "Невірний код підтвердження."; err.classList.remove("hidden"); return; }
-  document.getElementById("authStepTgCode").classList.add("hidden");
-  document.getElementById("regPhoneWrap").classList.add("hidden");
-  document.getElementById("authStepProfile").classList.remove("hidden");
+
+document.getElementById("verifyCodeBtn").addEventListener("click", async () => {
+  const val = document.getElementById("otpInput").value.trim();
+  const err = document.getElementById("otpError");
+  err.classList.add("hidden");
+  if (val.length !== 4) {
+    err.textContent = "Введи 4-значний код із Telegram.";
+    err.classList.remove("hidden");
+    return;
+  }
+
+  const btn = document.getElementById("verifyCodeBtn");
+  btn.disabled = true;
+  btn.textContent = "Перевірка...";
+
+  try {
+    const res = await fetch(TG_OTP_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "verify", phone: state.pendingPhone, code: val })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Невірний код підтвердження.");
+    }
+    document.getElementById("authStepTgCode").classList.add("hidden");
+    document.getElementById("regPhoneWrap").classList.add("hidden");
+    document.getElementById("authStepProfile").classList.remove("hidden");
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Підтвердити код";
+  }
 });
+
 document.getElementById("googleSignInBtn").addEventListener("click", () => {
   state.authMethod = "google"; state.pendingEmail = "user@gmail.com"; state.pendingPhone = "";
   document.getElementById("authModeTabs").classList.add("hidden");
   document.getElementById("authStepEmail").classList.add("hidden");
   document.getElementById("regPhoneWrap").classList.remove("hidden");
   document.getElementById("authStepProfile").classList.remove("hidden");
-  toast("Google-вхід (демо): вкажи своє місто та область");
 });
 document.getElementById("emailSignInBtn").addEventListener("click", () => {
   const email = document.getElementById("emailInput").value.trim(), pass = document.getElementById("emailPassInput").value, err = document.getElementById("emailError");
@@ -1793,11 +1903,7 @@ async function deletePost(id) {
   renderAll();
 
   if (sb) {
-    try {
-      await sb.from("vuk_posts").delete().eq("id", id);
-    } catch (e) {
-      console.error("Delete post error:", e);
-    }
+    try { await sb.from("vuk_posts").delete().eq("id", id); } catch (e) {}
   }
   toast("Допис видалено");
 }
@@ -1838,6 +1944,7 @@ function renderPostCard(p) {
         <div class="act-group">
           <button class="act-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${p.liked ? "❤️" : "🤍"} <span>${p.likes}</span></button>
           <button class="act-btn" onclick="openComments('${p.id}')">💬 <span>${(p.comments || []).length}</span></button>
+          <span class="act-btn" style="cursor:default;" title="Перегляди">👁️ <span>${p.views || 0}</span></span>
           <button class="act-btn" onclick="openShare('${p.id}')">↗️ <span>Поділ.</span></button>
         </div>
         <div class="act-group" style="gap:10px;">
@@ -1864,7 +1971,8 @@ function renderPoll(p) {
 function renderFeed() {
   const list = filteredPosts("post");
   document.getElementById("viewFeed").innerHTML = list.length ? list.map(renderPostCard).join("") :
-    `<div style="padding:40px 20px;text-align:center;color:var(--muted);">В області <b>${escapeHtml(state.region)}</b> ще немає постів.</div>`;
+    `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Поки що немає постів${state.region !== "Вся Україна" ? ` в області <b>${escapeHtml(state.region)}</b>` : ""}. Натисни <b>+</b>, щоб додати перший!</div>`;
+  list.forEach(p => trackPostView(p.id));
 }
 function renderVideo() {
   const list = filteredPosts("video");
@@ -1884,6 +1992,7 @@ function renderVideo() {
       <div class="video-rail">
         <button class="rail-btn" onclick="toggleLike('${v.id}')"><span style="font-size:24px;">${v.liked ? "❤️" : "🤍"}</span><span>${v.likes}</span></button>
         <button class="rail-btn" onclick="openComments('${v.id}')"><span style="font-size:24px;">💬</span><span>${(v.comments || []).length}</span></button>
+        <div class="rail-btn" style="cursor:default;"><span style="font-size:20px;">👁️</span><span>${v.views || 0}</span></div>
         <button class="rail-btn" onclick="openShare('${v.id}')"><span style="font-size:24px;">↗️</span><span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')"><span style="font-size:22px;">${v.saved ? "🔖" : "📑"}</span></button>
         ${canManagePost(v) ? `
@@ -1892,7 +2001,8 @@ function renderVideo() {
         ` : ""}
       </div>
     </section>`;
-  }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
+  }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео${state.region !== "Вся Україна" ? ` для області <b>${escapeHtml(state.region)}</b>` : ""}.</div>`;
+  list.forEach(v => trackPostView(v.id));
 }
 function toggleLike(id) {
   const p = state.posts.find(x => x.id === id); if (!p) return;
@@ -1928,9 +2038,10 @@ document.getElementById("sendCommentBtn").addEventListener("click", () => {
 
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
 function renderShareFriends(q) {
-  document.getElementById("shareFriendsList").innerHTML = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase())).map(f =>
+  const list = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("shareFriendsList").innerHTML = list.length ? list.map(f =>
     `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
-  ).join("");
+  ).join("") : `<div style="font-size:12px;color:var(--muted);padding:6px;">Ще немає інших користувачів у базі.</div>`;
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
 function sendPostToFriend(fid) {
@@ -2020,7 +2131,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
     city: state.user.city || chosenRegion, region: chosenRegion,
     color: "#0057B7", grad: "linear-gradient(160deg, #0057B7 0%, #091529 60%, #000000 100%)",
     music: document.getElementById("createMusic").value.trim() || "Оригінальний звук ВУК",
-    time: "щойно", text, image: mediaUrl, likes: 0, liked: false, saved: false, comments: [],
+    time: "щойно", text, image: mediaUrl, likes: 0, views: 0, liked: false, saved: false, comments: [],
     poll: (o1 && o2) ? { options: [{ text: o1, votes: 0 }, { text: o2, votes: 0 }], votedIndex: null } : null
   };
   state.posts.unshift(newPost);
@@ -2035,8 +2146,9 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
 });
 
 function renderNotifs() {
-  document.getElementById("viewNotif").innerHTML = `<div class="section-head"><div class="section-title">Події</div><button class="pill-btn" onclick="markAllNotifsRead()">Прочитати всі</button></div>` +
-    state.notifications.map(n => `<div class="list-item" style="${n.read ? "" : "background:rgba(0,87,183,0.08);"}"><div class="list-main"><div style="font-size:13px;">${escapeHtml(n.text)}</div><div class="time-sm" style="margin-top:3px;">${escapeHtml(n.time)}</div></div></div>`).join("");
+  document.getElementById("viewNotif").innerHTML = `<div class="section-head"><div class="section-title">Події</div>${state.notifications.length ? `<button class="pill-btn" onclick="markAllNotifsRead()">Прочитати всі</button>` : ""}</div>` +
+    (state.notifications.length ? state.notifications.map(n => `<div class="list-item" style="${n.read ? "" : "background:rgba(0,87,183,0.08);"}"><div class="list-main"><div style="font-size:13px;">${escapeHtml(n.text)}</div><div class="time-sm" style="margin-top:3px;">${escapeHtml(n.time)}</div></div></div>`).join("") :
+    `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Поки що немає нових подій.</div>`);
 }
 function markAllNotifsRead() { state.notifications.forEach(n => n.read = true); saveAll(); updateBadges(); renderNotifs(); }
 
@@ -2055,34 +2167,40 @@ function renderMessages() {
     return bTime - aTime;
   });
 
+  const chatsHtml = people.length ? people.map(f => {
+    const chatKey = getCanonicalChatKey(f.handle);
+    const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
+    const unread = state.unreadChats[f.handle.toLowerCase()] || 0;
+    const prefix = last && last.from === "me" ? "Ви: " : "";
+    return `<button class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')">
+      <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+      <div class="list-main">
+        <div class="list-title">
+          <span>${escapeHtml(f.name || f.handle)} <span style="color:var(--muted);font-weight:400;font-size:12px;">@${escapeHtml(f.handle)}</span></span>
+          <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
+        </div>
+        <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
+      </div>
+      ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
+    </button>`;
+  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Поки що немає діалогів. Знайди живих людей через пошук 🔍</div>`;
+
+  const roomsHtml = state.rooms.length ? state.rooms.map(r => `
+    <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
+    <div style="font-size:15px;font-weight:800;margin:8px 0 4px;">${escapeHtml(r.title)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">👥 ${r.listeners} слухають • ${escapeHtml((r.speakers || []).join(", "))}</div>
+    <button class="btn-full" onclick="joinRoom('${r.id}')">Приєднатися</button></div>`).join("") :
+    `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Активних голосових кімнат ще немає. Натисни <b>+ Кімната</b>, щоб створити першу!</div>`;
+
   document.getElementById("viewMessages").innerHTML = `
     <div class="section-head"><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
     <div class="seg-tabs">
       <button class="seg-btn ${state.msgMode === "chats" ? "active" : ""}" onclick="state.msgMode='chats';renderMessages()">Чати</button>
       <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Голосові</button>
     </div>
-    ${state.msgMode === "chats" ? people.map(f => {
-      const chatKey = getCanonicalChatKey(f.handle);
-      const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
-      const unread = state.unreadChats[f.handle.toLowerCase()] || 0;
-      const prefix = last && last.from === "me" ? "Ви: " : "";
-      return `<button class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')">
-        <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
-        <div class="list-main">
-          <div class="list-title">
-            <span>${escapeHtml(f.name || f.handle)} <span style="color:var(--muted);font-weight:400;font-size:12px;">@${escapeHtml(f.handle)}</span></span>
-            <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
-          </div>
-          <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
-        </div>
-        ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
-      </button>`;
-    }).join("") : state.rooms.map(r => `
-      <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
-      <div style="font-size:15px;font-weight:800;margin:8px 0 4px;">${escapeHtml(r.title)}</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">👥 ${r.listeners} слухають • ${escapeHtml(r.speakers.join(", "))}</div>
-      <button class="btn-full" onclick="joinRoom('${r.id}')">Приєднатися</button></div>`).join("")}`;
+    ${state.msgMode === "chats" ? chatsHtml : roomsHtml}`;
 }
+
 function openChat(fid) {
   const peerKey = getCanonicalChatKey(fid);
   state.activeChatId = peerKey;
@@ -2143,7 +2261,7 @@ function joinCustomRoom(r) {
 }
 function renderSpeakers() {
   if (!state.activeRoom) return;
-  const list = [...new Set([...state.activeRoom.speakers, state.user.name])];
+  const list = [...new Set([...(state.activeRoom.speakers || []), state.user.name])];
   const ai = state.micOn ? list.length - 1 : Math.floor(Math.random() * list.length);
   document.getElementById("roomSpeakersGrid").innerHTML = list.map((n, i) => `<div><div class="speaker-av ${i === ai ? "speaking-ring" : ""}" style="background:${i % 2 === 0 ? "#0057B7" : "#374151"}">${escapeHtml(n[0])}</div><div style="font-size:12px;font-weight:600;">${escapeHtml(n)}</div></div>`).join("");
 }
@@ -2163,7 +2281,7 @@ document.getElementById("reactFireBtn").addEventListener("click", () => spawnEmo
 document.getElementById("reactHeartBtn").addEventListener("click", () => spawnEmoji("💙"));
 document.getElementById("reactClapBtn").addEventListener("click", () => spawnEmoji("👏"));
 
-// ========== ПРОФІЛЬ З АВАТАРКОЮ ТА 4 ВКЛАДКАМИ ЯК У TIKTOK ==========
+// ========== ПРОФІЛЬ ==========
 function renderProfile() {
   if (!state.user) return;
   const s = getSettings();
@@ -2192,7 +2310,8 @@ function renderProfile() {
           <span class="avatar-edit-badge">📷</span>
           <input type="file" accept="image/*" hidden onchange="uploadAvatarFile(this.files[0])">
         </label>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+          ${state.user.avatar ? `<button class="pill-btn danger" onclick="removeAvatar()" title="Видалити фото профілю">🗑️ Фото</button>` : ""}
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
           <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
         </div>
@@ -2228,6 +2347,7 @@ function openEditProfile() {
   const reg = state.user.region || "Харків";
   fillRegionSelect("editRegion", reg, false);
   updateCityDatalist(reg, "uaEditCitiesList");
+  updateEditAvatarPreview();
   document.getElementById("editProfileModal").classList.remove("hidden");
 }
 document.getElementById("saveProfileBtn").addEventListener("click", () => {
