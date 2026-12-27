@@ -799,6 +799,19 @@ button { background: none; border: none; cursor: pointer; }
   </div>
 </div>
 
+  <!-- ========== ВХІДНИЙ ДЗВІНОК ========== -->
+  <div id="incomingCallModal" class="overlay hidden" style="z-index:120;justify-content:center;align-items:center;padding:20px;">
+    <div class="auth-card" style="width:100%;max-width:340px;text-align:center;border-color:var(--blue);">
+      <div class="avatar speaking-ring" id="incCallerAv" style="width:76px;height:76px;font-size:28px;margin:0 auto;background:var(--blue);">Д</div>
+      <div style="font-size:18px;font-weight:800;" id="incCallerName">Вхідний дзвінок</div>
+      <div style="font-size:13px;color:var(--muted);" id="incCallerHandle">@user</div>
+      <div style="display:flex;justify-content:space-around;gap:14px;margin-top:8px;">
+        <button id="declineCallBtn" class="btn-full" style="background:var(--danger);border-radius:99px;">✕ Відхилити</button>
+        <button id="acceptCallBtn" class="btn-full" style="background:var(--success);border-radius:99px;">📞 Прийняти</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 // ========== НАЛАШТУВАННЯ АДМІНІСТРАТОРА ==========
 const ADMIN_HANDLE = "simba97mk";
@@ -2348,15 +2361,141 @@ document.getElementById("sendChatBtn").addEventListener("click", submitChatInput
 document.getElementById("chatInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); submitChatInput(); }
 });
+// ========== ГЛОБАЛЬНИЙ СИГНАЛІНГ ДЗВІНКІВ + WEBRTC (МЕЛОДІЯ, ICE-ЧЕРГА, ЕМОДЗІ) ==========
+let callSignalingChannel = null;
+let incomingCallData = null;
+let ringtoneTimer = null;
+let ringtoneCtx = null;
+
+function playRingtoneOnce() {
+  if (!getSettings().soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!ringtoneCtx) ringtoneCtx = new AudioCtx();
+    const ctx = ringtoneCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.18);
+    osc.frequency.setValueAtTime(783.99, now + 0.36);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.7);
+  } catch (e) {}
+}
+
+function startRingtone() {
+  stopRingtone();
+  playRingtoneOnce();
+  ringtoneTimer = setInterval(playRingtoneOnce, 1800);
+}
+
+function stopRingtone() {
+  if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+}
+
+function initCallSignaling() {
+  if (!sb || !state.user || !state.user.handle) return;
+  if (callSignalingChannel) {
+    try { sb.removeChannel(callSignalingChannel); } catch (e) {}
+  }
+  callSignalingChannel = sb.channel("vuk_calls_global");
+  callSignalingChannel
+    .on("broadcast", { event: "call_invite" }, ({ payload }) => {
+      if (!payload || !state.user?.handle) return;
+      if ((payload.to || "").toLowerCase() !== state.user.handle.toLowerCase()) return;
+      if (state.activeRoom) return; // вже у дзвінку
+      incomingCallData = payload;
+      document.getElementById("incCallerName").textContent = payload.fromName || payload.from;
+      document.getElementById("incCallerHandle").textContent = "@" + (payload.from || "user");
+      const av = document.getElementById("incCallerAv");
+      if (av) av.innerHTML = avatarInnerHtml(payload.fromName, payload.from);
+      document.getElementById("incomingCallModal").classList.remove("hidden");
+      startRingtone();
+    })
+    .on("broadcast", { event: "call_cancel" }, ({ payload }) => {
+      if (!payload || !incomingCallData) return;
+      if (payload.roomId === incomingCallData.roomId) {
+        incomingCallData = null;
+        stopRingtone();
+        closeOverlay("incomingCallModal");
+      }
+    })
+    .on("broadcast", { event: "call_decline" }, ({ payload }) => {
+      if (!payload || !state.user?.handle) return;
+      if ((payload.to || "").toLowerCase() === state.user.handle.toLowerCase()) {
+        toast("Співрозмовник відхилив дзвінок");
+        leaveRoom();
+      }
+    })
+    .subscribe();
+}
+
+document.getElementById("acceptCallBtn").addEventListener("click", () => {
+  stopRingtone();
+  closeOverlay("incomingCallModal");
+  if (!incomingCallData) return;
+  const data = incomingCallData;
+  incomingCallData = null;
+  joinCustomRoom({
+    id: data.roomId,
+    title: data.title || `Дзвінок: ${data.fromName || data.from}`,
+    city: data.city || "Україна",
+    listeners: 2,
+    speakers: [data.fromName || data.from, state.user.name]
+  });
+});
+
+document.getElementById("declineCallBtn").addEventListener("click", () => {
+  stopRingtone();
+  closeOverlay("incomingCallModal");
+  if (incomingCallData && callSignalingChannel) {
+    callSignalingChannel.send({
+      type: "broadcast",
+      event: "call_decline",
+      payload: { to: incomingCallData.from, roomId: incomingCallData.roomId }
+    });
+  }
+  incomingCallData = null;
+});
+
 document.getElementById("startCallBtn").addEventListener("click", () => {
-  const f = getAllPeople().find(x => x.handle.toLowerCase() === (state.activeChatId || "").toLowerCase());
-  if (f) joinCustomRoom({ id: "call_" + f.handle, title: `Дзвінок: ${f.name}`, city: f.region || f.city || "Україна", listeners: 2, speakers: [f.name] });
+  const peerHandle = state.activeChatId;
+  if (!peerHandle) return;
+  const f = getAllPeople().find(x => x.handle.toLowerCase() === peerHandle.toLowerCase()) || { handle: peerHandle, name: "@" + peerHandle, city: "Україна" };
+  const pair = [state.user.handle.toLowerCase(), f.handle.toLowerCase()].sort().join("_");
+  const roomId = "call_" + pair;
+  const title = `Дзвінок: ${f.name}`;
+  if (callSignalingChannel) {
+    callSignalingChannel.send({
+      type: "broadcast",
+      event: "call_invite",
+      payload: {
+        from: state.user.handle,
+        fromName: state.user.name,
+        to: f.handle,
+        roomId,
+        title,
+        city: f.region || f.city || "Україна"
+      }
+    });
+  }
+  joinCustomRoom({ id: roomId, title, city: f.region || f.city || "Україна", listeners: 2, speakers: [state.user.name, f.name] });
 });
 
 // ========== WEBRTC ГОЛОСОВІ КІМНАТИ (РЕАЛЬНИЙ ЗВУК) ==========
 let voiceChannel = null;
 const peerConnections = {}; // { peerId: RTCPeerConnection }
 const remoteAudios = {};    // { peerId: HTMLAudioElement }
+const pendingIceQueues = {}; // { peerId: RTCIceCandidateInit[] }
 const myVoiceId = (state.user?.handle || "guest") + "_" + Math.random().toString(36).slice(2, 6);
 
 const RTC_CONFIG = {
@@ -2402,6 +2541,7 @@ function cleanupVoice() {
   Object.keys(peerConnections).forEach(k => delete peerConnections[k]);
   Object.values(remoteAudios).forEach(a => { try { a.remove(); } catch (e) {} });
   Object.keys(remoteAudios).forEach(k => delete remoteAudios[k]);
+  Object.keys(pendingIceQueues).forEach(k => delete pendingIceQueues[k]);
   if (voiceChannel && sb) {
     try { sb.removeChannel(voiceChannel); } catch (e) {}
     voiceChannel = null;
@@ -2449,14 +2589,28 @@ async function joinCustomRoom(r) {
       const pc = createPeerConnection(payload.from);
       if (payload.sdp) {
         await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        if (pendingIceQueues[payload.from]) {
+          for (const cand of pendingIceQueues[payload.from]) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          }
+          delete pendingIceQueues[payload.from];
+        }
         if (payload.sdp.type === "offer") {
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: answer } });
         }
       } else if (payload.candidate) {
-        try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        } else {
+          if (!pendingIceQueues[payload.from]) pendingIceQueues[payload.from] = [];
+          pendingIceQueues[payload.from].push(payload.candidate);
+        }
       }
+    })
+    .on("broadcast", { event: "emoji" }, ({ payload }) => {
+      if (payload && payload.emoji) spawnEmojiLocal(payload.emoji);
     })
     .subscribe((status) => {
       if (status === "SUBSCRIBED") {
@@ -2517,7 +2671,11 @@ document.getElementById("toggleMicBtn").addEventListener("click", async () => {
   }
   renderSpeakers();
 });
-function spawnEmoji(e) { const el = document.createElement("div"); el.className = "floating-emoji"; el.textContent = e; el.style.left = (20 + Math.random() * 60) + "%"; document.getElementById("roomPane").appendChild(el); setTimeout(() => el.remove(), 2000); }
+function spawnEmojiLocal(e) { const el = document.createElement("div"); el.className = "floating-emoji"; el.textContent = e; el.style.left = (20 + Math.random() * 60) + "%"; document.getElementById("roomPane").appendChild(el); setTimeout(() => el.remove(), 2000); }
+function spawnEmoji(e) {
+  spawnEmojiLocal(e);
+  if (voiceChannel) voiceChannel.send({ type: "broadcast", event: "emoji", payload: { emoji: e } });
+}
 document.getElementById("reactFireBtn").addEventListener("click", () => spawnEmoji("🔥"));
 document.getElementById("reactHeartBtn").addEventListener("click", () => spawnEmoji("💙"));
 document.getElementById("reactClapBtn").addEventListener("click", () => spawnEmoji("👏"));
@@ -2768,6 +2926,7 @@ renderAll();
 loadFromSupabase();
 initRealtimePresence();
 initRealtimeChat();
+initCallSignaling();
 </script>
 </body>
 </html>
