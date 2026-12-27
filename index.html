@@ -90,7 +90,7 @@ button { background: none; border: none; cursor: pointer; }
 .icon-btn:active { background: var(--elevated); }
 .badge-dot {
   position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px;
-  border-radius: 99px; background: var(--blue); color: #fff;
+  border-radius: 99px; background: var(--danger); color: #fff;
   font-size: 10px; font-weight: 700; display: flex; align-items: center;
   justify-content: center; padding: 0 4px; border: 1.5px solid #000;
 }
@@ -174,11 +174,17 @@ button { background: none; border: none; cursor: pointer; }
 .seg-btn { flex: 1; padding: 8px; border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; border: 1px solid var(--border); }
 .seg-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); width: 100%; text-align: left; }
+.list-item.unread { background: rgba(0, 87, 183, 0.14); }
 .list-item:active { background: var(--surface); }
 .list-main { flex: 1; min-width: 0; }
 .list-title { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .list-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .time-sm { font-size: 11px; color: var(--dim); font-weight: 400; flex-shrink: 0; }
+.chat-unread-pill {
+  background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+  min-width: 20px; height: 20px; border-radius: 99px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+}
 
 .overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; }
 .sheet { background: var(--card); border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); border-top: 1px solid var(--border); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -198,7 +204,34 @@ button { background: none; border: none; cursor: pointer; }
 .msg.me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
 .msg.them { align-self: flex-start; background: var(--elevated); color: #fff; border-bottom-left-radius: 4px; }
 .shared-preview { margin-top: 6px; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; }
-.chat-input-bar { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--card); }
+.chat-input-bar { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--card); align-items: center; }
+
+/* Панель емодзі */
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--elevated);
+  border-top: 1px solid var(--border);
+}
+.emoji-item {
+  font-size: 22px;
+  padding: 6px 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.emoji-item:active { background: rgba(255,255,255,0.12); transform: scale(1.15); }
+.emoji-toggle-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.emoji-toggle-btn.active { border-color: var(--yellow); background: rgba(255,215,0,0.12); }
 
 .live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: rgba(239, 68, 68, 0.15); color: #ff6b6b; font-size: 10px; font-weight: 800; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: liveDot 1.2s infinite ease-in-out; }
@@ -219,6 +252,14 @@ button { background: none; border: none; cursor: pointer; }
 .profile-stats b { color: #fff; }
 
 .toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: var(--elevated); border: 1px solid var(--yellow); color: #fff; padding: 9px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 100; max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.8); }
+.dm-toast {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 110;
+  background: #141c2f; border: 1px solid var(--tg); border-radius: 14px;
+  padding: 11px 14px; color: #fff; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+}
+.dm-toast-title { font-size: 12px; font-weight: 800; color: var(--tg); }
+.dm-toast-text { font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #authGate {
   position: absolute; inset: 0; z-index: 90;
@@ -261,6 +302,7 @@ button { background: none; border: none; cursor: pointer; }
 <body>
 <div id="app">
   <div id="toast" class="toast hidden"></div>
+  <div id="dmToast" class="dm-toast hidden"></div>
 
   <!-- ========== ЕКРАН АВТОРИЗАЦІЇ ========== -->
   <div id="authGate" class="hidden">
@@ -520,8 +562,10 @@ button { background: none; border: none; cursor: pointer; }
       </button>
     </div>
     <div id="chatMessages" class="chat-messages"></div>
+    <div id="emojiPicker" class="emoji-picker hidden"></div>
     <div class="chat-input-bar">
-      <input id="chatInput" class="input" placeholder="Написати повідомлення...">
+      <button id="toggleEmojiBtn" class="emoji-toggle-btn" title="Емодзі">😀</button>
+      <input id="chatInput" class="input" placeholder="Написати повідомлення..." autocomplete="off">
       <button id="sendChatBtn" class="pill-btn primary">Надісл.</button>
     </div>
   </div>
@@ -592,6 +636,91 @@ try {
 function setDbStatus(ok) {
   const dot = document.getElementById("dbStatusDot");
   if (dot) dot.classList.toggle("ok", !!ok);
+}
+
+// ========== ПАНЕЛЬ ЕМОДЗІ ==========
+const CHAT_EMOJIS = [
+  "😀","😂","😍","🥰","😎","🤩","😭","😡",
+  "👍","👎","👏","🙌","🤝","🙏","💪","🔥",
+  "❤️","💙","💛","🇺🇦","🎉","✨","☕️","🎵"
+];
+
+function initEmojiPicker() {
+  const picker = document.getElementById("emojiPicker");
+  const toggleBtn = document.getElementById("toggleEmojiBtn");
+  const input = document.getElementById("chatInput");
+  if (!picker || !toggleBtn || !input) return;
+
+  picker.innerHTML = CHAT_EMOJIS.map(e => `<button type="button" class="emoji-item" data-emoji="${e}">${e}</button>`).join("");
+  picker.querySelectorAll(".emoji-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      input.value += btn.dataset.emoji;
+      input.focus();
+    });
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    const isHidden = picker.classList.toggle("hidden");
+    toggleBtn.classList.toggle("active", !isHidden);
+  });
+}
+
+// ========== ЗВУК ТА СПЛИВАЮЧЕ СПОВІЩЕННЯ ДЛЯ ПОВІДОМЛЕНЬ ==========
+function playMsgSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function showDmToast(senderHandle, text) {
+  const el = document.getElementById("dmToast");
+  if (!el) return;
+  const senderObj = getAllPeople().find(p => p.handle.toLowerCase() === senderHandle.toLowerCase());
+  const displayName = senderObj ? senderObj.name : "@" + senderHandle;
+  el.innerHTML = `<div class="dm-toast-title">💬 Нове повідомлення від ${escapeHtml(displayName)}</div><div class="dm-toast-text">${escapeHtml(text)}</div>`;
+  el.onclick = () => {
+    el.classList.add("hidden");
+    openChat(senderHandle);
+  };
+  el.classList.remove("hidden");
+  clearTimeout(window._dmToastTimer);
+  window._dmToastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
+}
+
+function getDmSeenMap() {
+  return lsGet("vuk_dm_seen", {});
+}
+
+function markChatAsRead(peerHandle) {
+  if (!peerHandle) return;
+  const key = peerHandle.toLowerCase();
+  const map = getDmSeenMap();
+  map[key] = Date.now();
+  lsSet("vuk_dm_seen", map);
+  if (state.unreadChats[key]) {
+    delete state.unreadChats[key];
+    saveAll();
+  }
+  updateBadges();
+}
+
+function getCanonicalChatKey(handle) {
+  const low = String(handle || "").toLowerCase();
+  const existing = Object.keys(state.chats).find(k => k.toLowerCase() === low);
+  return existing || handle;
 }
 
 // ========== ПРИВАТНИЙ ЛІЧИЛЬНИК ОНЛАЙН (SUPABASE PRESENCE) ==========
@@ -769,20 +898,37 @@ function formatAgo(iso) {
 
 function getAllPeople() {
   const map = new Map();
-  FRIENDS.forEach(f => map.set(f.handle, f));
+  const meLow = (state.user?.handle || "").toLowerCase();
+  FRIENDS.forEach(f => map.set(f.handle.toLowerCase(), f));
   (state.realUsers || []).forEach(u => {
     if (!u || !u.handle) return;
-    if (state.user && u.handle === state.user.handle) return;
-    const prev = map.get(u.handle);
-    map.set(u.handle, {
+    const low = u.handle.toLowerCase();
+    if (meLow && low === meLow) return;
+    const prev = map.get(low);
+    map.set(low, {
       id: u.handle,
       handle: u.handle,
       name: u.name || (prev && prev.name) || u.handle,
       city: u.city || (prev && prev.city) || "",
       region: u.region || (prev && prev.region) || "",
       color: (prev && prev.color) || "#0057B7",
-      online: onlineUsersList.some(o => o.handle === u.handle) || (prev ? prev.online : false)
+      online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low) || (prev ? prev.online : false)
     });
+  });
+  Object.keys(state.chats || {}).forEach(handle => {
+    const low = handle.toLowerCase();
+    if (meLow && low === meLow) return;
+    if (!map.has(low)) {
+      map.set(low, {
+        id: handle,
+        handle: handle,
+        name: "@" + handle,
+        city: "",
+        region: "",
+        color: "#0057B7",
+        online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low)
+      });
+    }
   });
   return [...map.values()];
 }
@@ -805,6 +951,7 @@ let state = {
     olena_kh: [{ from: "them", text: "Привіт! Як тобі новий ВУК?", time: "12:04" }],
     max_dev: [{ from: "them", text: "Залив оновлення по FPV, заціни у стрічці!", time: "10:15" }]
   }),
+  unreadChats: lsGet("vuk_unread_chats", {}),
   rooms: lsGet("vuk_rooms", DEFAULT_ROOMS),
   activePostId: null,
   activeShareId: null,
@@ -828,6 +975,7 @@ function saveAll() {
   lsSet("vuk_saved_ids", [...state.savedIds]);
   lsSet("vuk_notifs", state.notifications);
   lsSet("vuk_chats", state.chats);
+  lsSet("vuk_unread_chats", state.unreadChats);
   lsSet("vuk_rooms", state.rooms);
 }
 
@@ -852,14 +1000,15 @@ async function loadRealUsers(query = "") {
 function renderSearchUsersResults(list, query = "") {
   const box = document.getElementById("searchUsersResults");
   if (!box) return;
-  const filtered = (list || []).filter(u => !state.user || u.handle !== state.user.handle);
+  const meLow = (state.user?.handle || "").toLowerCase();
+  const filtered = (list || []).filter(u => !meLow || (u.handle || "").toLowerCase() !== meLow);
   if (!filtered.length) {
     box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">${query ? "Нікого не знайдено за запитом «" + escapeHtml(query) + "»" : "Ще немає інших зареєстрованих користувачів."}</div>`;
     return;
   }
   box.innerHTML = filtered.map(u => {
     const loc = u.city && u.region && u.city !== u.region ? `${u.city} • ${u.region}` : (u.city || u.region || "Україна");
-    const isOn = onlineUsersList.some(o => o.handle === u.handle);
+    const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === (u.handle || "").toLowerCase());
     return `
       <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;">
         <div class="avatar" style="background:#0057B7;width:40px;height:40px;">${escapeHtml((u.name || u.handle || "К")[0])}${isOn ? '<span class="online-dot"></span>' : ""}</div>
@@ -905,6 +1054,61 @@ async function uploadPhotoToStorage(file) {
   }
 }
 
+// ========== АВТОЗАВАНТАЖЕННЯ ВСІХ ВХІДНИХ ПОВІДОМЛЕНЬ ==========
+async function loadAllMyMessages() {
+  if (!sb || !state.user || !state.user.handle) return;
+  const me = state.user.handle;
+  const meLow = me.toLowerCase();
+  try {
+    const { data, error } = await sb
+      .from("vuk_messages")
+      .select("*")
+      .or(`receiver_handle.ilike.${me},sender_handle.ilike.${me}`)
+      .order("created_at", { ascending: true })
+      .limit(300);
+
+    if (error || !Array.isArray(data)) return;
+
+    const seenMap = getDmSeenMap();
+    const newUnread = {};
+
+    data.forEach(m => {
+      if (!m || !m.sender_handle || !m.receiver_handle) return;
+      const isFromMe = m.sender_handle.toLowerCase() === meLow;
+      const peerRaw = isFromMe ? m.receiver_handle : m.sender_handle;
+      const peerKey = getCanonicalChatKey(peerRaw);
+      const peerLow = peerKey.toLowerCase();
+
+      if (!state.chats[peerKey]) state.chats[peerKey] = [];
+      if (!state.chats[peerKey].some(x => x.id === m.id)) {
+        state.chats[peerKey].push({
+          id: m.id,
+          from: isFromMe ? "me" : "them",
+          text: m.text,
+          sharedPost: m.shared_post || null,
+          createdAt: m.created_at || new Date().toISOString(),
+          time: new Date(m.created_at || Date.now()).toTimeString().slice(0, 5)
+        });
+      }
+
+      if (!isFromMe) {
+        const msgTime = new Date(m.created_at || 0).getTime();
+        const seenTime = seenMap[peerLow] || 0;
+        const isOpen = state.activeChatId && state.activeChatId.toLowerCase() === peerLow;
+        if (!isOpen && msgTime > seenTime) {
+          newUnread[peerLow] = (newUnread[peerLow] || 0) + 1;
+        }
+      }
+    });
+
+    state.unreadChats = newUnread;
+    saveAll();
+    updateBadges();
+    if (state.tab === "messages") renderMessages();
+    if (state.activeChatId) renderChatMessages();
+  } catch (e) {}
+}
+
 // ========== РЕАЛЬНИЙ ЧАТ (SUPABASE REALTIME) ==========
 function initRealtimeChat() {
   if (!sb || !state.user) return;
@@ -915,21 +1119,45 @@ function initRealtimeChat() {
     .channel("vuk_messages_rt")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "vuk_messages" }, (payload) => {
       const m = payload.new;
-      if (!m || !state.user) return;
-      const me = state.user.handle;
-      if (m.receiver_handle !== me && m.sender_handle !== me) return;
-      const peer = m.sender_handle === me ? m.receiver_handle : m.sender_handle;
-      if (!state.chats[peer]) state.chats[peer] = [];
-      if (state.chats[peer].some(x => x.id === m.id)) return;
-      state.chats[peer].push({
+      if (!m || !state.user || !state.user.handle) return;
+      const meLow = state.user.handle.toLowerCase();
+      const senderLow = (m.sender_handle || "").toLowerCase();
+      const receiverLow = (m.receiver_handle || "").toLowerCase();
+
+      if (receiverLow !== meLow && senderLow !== meLow) return;
+
+      const isFromMe = senderLow === meLow;
+      const peerRaw = isFromMe ? m.receiver_handle : m.sender_handle;
+      const peerKey = getCanonicalChatKey(peerRaw);
+      const peerLow = peerKey.toLowerCase();
+
+      if (!state.chats[peerKey]) state.chats[peerKey] = [];
+      if (state.chats[peerKey].some(x => x.id === m.id)) return;
+
+      state.chats[peerKey].push({
         id: m.id,
-        from: m.sender_handle === me ? "me" : "them",
+        from: isFromMe ? "me" : "them",
         text: m.text,
         sharedPost: m.shared_post || null,
+        createdAt: m.created_at || new Date().toISOString(),
         time: new Date(m.created_at || Date.now()).toTimeString().slice(0, 5)
       });
+
+      const isChatOpen = state.activeChatId && state.activeChatId.toLowerCase() === peerLow;
+
+      if (!isFromMe) {
+        if (isChatOpen) {
+          markChatAsRead(peerKey);
+        } else {
+          state.unreadChats[peerLow] = (state.unreadChats[peerLow] || 0) + 1;
+          showDmToast(peerKey, m.text);
+          playMsgSound();
+        }
+      }
+
       saveAll();
-      if (state.activeChatId === peer) renderChatMessages();
+      updateBadges();
+      if (isChatOpen) renderChatMessages();
       if (state.tab === "messages") renderMessages();
     })
     .subscribe();
@@ -938,34 +1166,43 @@ function initRealtimeChat() {
 async function loadChatHistory(peerHandle) {
   if (!sb || !state.user || !peerHandle) return;
   const me = state.user.handle;
+  const meLow = me.toLowerCase();
+  const peerKey = getCanonicalChatKey(peerHandle);
   try {
     const { data, error } = await sb
       .from("vuk_messages")
       .select("*")
-      .or(`and(sender_handle.eq.${me},receiver_handle.eq.${peerHandle}),and(sender_handle.eq.${peerHandle},receiver_handle.eq.${me})`)
+      .or(`and(sender_handle.ilike.${me},receiver_handle.ilike.${peerHandle}),and(sender_handle.ilike.${peerHandle},receiver_handle.ilike.${me})`)
       .order("created_at", { ascending: true })
       .limit(100);
     if (!error && Array.isArray(data) && data.length > 0) {
-      state.chats[peerHandle] = data.map(m => ({
+      state.chats[peerKey] = data.map(m => ({
         id: m.id,
-        from: m.sender_handle === me ? "me" : "them",
+        from: (m.sender_handle || "").toLowerCase() === meLow ? "me" : "them",
         text: m.text,
         sharedPost: m.shared_post || null,
+        createdAt: m.created_at || new Date().toISOString(),
         time: new Date(m.created_at || Date.now()).toTimeString().slice(0, 5)
       }));
       saveAll();
-      if (state.activeChatId === peerHandle) renderChatMessages();
+      if (state.activeChatId && state.activeChatId.toLowerCase() === peerHandle.toLowerCase()) {
+        renderChatMessages();
+      }
     }
   } catch (e) {}
 }
 
 async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
+  const peerKey = getCanonicalChatKey(peerHandle);
   const id = "m" + Date.now() + Math.random().toString(36).slice(2, 5);
-  const time = new Date().toTimeString().slice(0, 5);
-  if (!state.chats[peerHandle]) state.chats[peerHandle] = [];
-  state.chats[peerHandle].push({ id, from: "me", text, sharedPost, time });
+  const nowIso = new Date().toISOString();
+  const time = new Date(nowIso).toTimeString().slice(0, 5);
+  if (!state.chats[peerKey]) state.chats[peerKey] = [];
+  state.chats[peerKey].push({ id, from: "me", text, sharedPost, createdAt: nowIso, time });
   saveAll();
-  if (state.activeChatId === peerHandle) renderChatMessages();
+  if (state.activeChatId && state.activeChatId.toLowerCase() === peerKey.toLowerCase()) {
+    renderChatMessages();
+  }
   if (!sb || !state.user) return;
   try {
     await sb.from("vuk_messages").insert({
@@ -1015,6 +1252,7 @@ async function loadFromSupabase() {
     }
     saveAll();
     renderAll();
+    await loadAllMyMessages();
   } catch (e) {
     console.warn("Supabase load fallback:", e);
   }
@@ -1194,6 +1432,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   document.getElementById("authGate").classList.add("hidden");
   initRealtimePresence();
   initRealtimeChat();
+  loadAllMyMessages();
   updateAdminOnlineUI();
   renderAll();
   toast(`Вітаємо у ВУК, ${name} (${city})!`);
@@ -1309,13 +1548,13 @@ document.getElementById("sendCommentBtn").addEventListener("click", () => {
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
 function renderShareFriends(q) {
   document.getElementById("shareFriendsList").innerHTML = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase())).map(f =>
-    `<button class="share-friend" onclick="sendPostToFriend('${f.handle}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
+    `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
   ).join("");
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
 function sendPostToFriend(fid) {
-  const p = state.posts.find(x => x.id === state.activeShareId), f = getAllPeople().find(x => x.handle === fid); if (!p || !f) return;
-  sendMessageToSupabase(fid, "Надіслав публікацію з ВУК", { author: p.author, text: p.text.slice(0, 90) });
+  const p = state.posts.find(x => x.id === state.activeShareId), f = getAllPeople().find(x => x.handle.toLowerCase() === fid.toLowerCase()); if (!p || !f) return;
+  sendMessageToSupabase(f.handle, "Надіслав публікацію з ВУК", { author: p.author, text: p.text.slice(0, 90) });
   closeOverlay("shareModal"); toast(`Надіслано другу: ${f.name}`);
 }
 document.getElementById("shareCopyBtn").addEventListener("click", () => { navigator.clipboard?.writeText(location.href); closeOverlay("shareModal"); toast("Посилання скопійовано"); });
@@ -1372,7 +1611,19 @@ function markAllNotifsRead() { state.notifications.forEach(n => n.read = true); 
 
 document.getElementById("openMessagesBtn").addEventListener("click", () => switchTab("messages"));
 function renderMessages() {
-  const people = getAllPeople();
+  const people = getAllPeople().sort((a, b) => {
+    const aKey = getCanonicalChatKey(a.handle);
+    const bKey = getCanonicalChatKey(b.handle);
+    const aUnread = state.unreadChats[a.handle.toLowerCase()] || 0;
+    const bUnread = state.unreadChats[b.handle.toLowerCase()] || 0;
+    if (aUnread !== bUnread) return bUnread - aUnread;
+    const aMsgs = state.chats[aKey] || [];
+    const bMsgs = state.chats[bKey] || [];
+    const aTime = aMsgs.length ? new Date(aMsgs[aMsgs.length - 1].createdAt || 0).getTime() : 0;
+    const bTime = bMsgs.length ? new Date(bMsgs[bMsgs.length - 1].createdAt || 0).getTime() : 0;
+    return bTime - aTime;
+  });
+
   document.getElementById("viewMessages").innerHTML = `
     <div class="section-head"><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
     <div class="seg-tabs">
@@ -1380,8 +1631,21 @@ function renderMessages() {
       <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Голосові</button>
     </div>
     ${state.msgMode === "chats" ? people.map(f => {
-      const msgs = state.chats[f.handle] || [], last = msgs[msgs.length - 1];
-      return `<button class="list-item" onclick="openChat('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color}">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><div class="list-main"><div class="list-title"><span>${escapeHtml(f.name || f.handle)}</span><span class="time-sm">${last ? last.time : ""}</span></div><div class="list-sub">${last ? escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div></div></button>`;
+      const chatKey = getCanonicalChatKey(f.handle);
+      const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
+      const unread = state.unreadChats[f.handle.toLowerCase()] || 0;
+      const prefix = last && last.from === "me" ? "Ви: " : "";
+      return `<button class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')">
+        <div class="avatar" style="background:${f.color}">${escapeHtml((f.name || f.handle)[0].replace("@",""))}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="list-main">
+          <div class="list-title">
+            <span>${escapeHtml(f.name || f.handle)}</span>
+            <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
+          </div>
+          <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
+        </div>
+        ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
+      </button>`;
     }).join("") : state.rooms.map(r => `
       <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
       <div style="font-size:15px;font-weight:800;margin:8px 0 4px;">${escapeHtml(r.title)}</div>
@@ -1389,28 +1653,45 @@ function renderMessages() {
       <button class="btn-full" onclick="joinRoom('${r.id}')">Приєднатися</button></div>`).join("")}`;
 }
 function openChat(fid) {
-  state.activeChatId = fid;
-  const f = getAllPeople().find(x => x.handle === fid) || { handle: fid, name: fid, color: "#0057B7" };
+  const peerKey = getCanonicalChatKey(fid);
+  state.activeChatId = peerKey;
+  markChatAsRead(peerKey);
+  const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
   document.getElementById("chatFriendName").textContent = f.name || f.handle;
-  document.getElementById("chatFriendAv").textContent = (f.name || f.handle)[0];
+  document.getElementById("chatFriendAv").textContent = (f.name || f.handle)[0].replace("@", "");
   document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
   document.getElementById("chatPane").classList.remove("hidden");
   renderChatMessages();
-  loadChatHistory(fid);
+  loadChatHistory(peerKey);
 }
 function renderChatMessages() {
   const box = document.getElementById("chatMessages");
-  box.innerHTML = (state.chats[state.activeChatId] || []).map(m => `<div class="msg ${m.from === "me" ? "me" : "them"}"><div>${escapeHtml(m.text)}</div>${m.sharedPost ? `<div class="shared-preview"><b>${escapeHtml(m.sharedPost.author)}:</b> ${escapeHtml(m.sharedPost.text)}...</div>` : ""}<div style="font-size:10px;opacity:0.65;margin-top:3px;text-align:right;">${escapeHtml(m.time)}</div></div>`).join("");
+  const peerKey = getCanonicalChatKey(state.activeChatId);
+  box.innerHTML = (state.chats[peerKey] || []).map(m => `<div class="msg ${m.from === "me" ? "me" : "them"}"><div>${escapeHtml(m.text)}</div>${m.sharedPost ? `<div class="shared-preview"><b>${escapeHtml(m.sharedPost.author)}:</b> ${escapeHtml(m.sharedPost.text)}...</div>` : ""}<div style="font-size:10px;opacity:0.65;margin-top:3px;text-align:right;">${escapeHtml(m.time)}</div></div>`).join("");
   box.scrollTop = box.scrollHeight;
 }
-document.getElementById("closeChatBtn").addEventListener("click", () => { state.activeChatId = null; document.getElementById("chatPane").classList.add("hidden"); });
-document.getElementById("sendChatBtn").addEventListener("click", () => {
+document.getElementById("closeChatBtn").addEventListener("click", () => {
+  state.activeChatId = null;
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
+  document.getElementById("chatPane").classList.add("hidden");
+  if (state.tab === "messages") renderMessages();
+});
+function submitChatInput() {
   const inp = document.getElementById("chatInput"), txt = inp.value.trim(); if (!txt || !state.activeChatId) return;
   inp.value = "";
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
   sendMessageToSupabase(state.activeChatId, txt);
+}
+document.getElementById("sendChatBtn").addEventListener("click", submitChatInput);
+document.getElementById("chatInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); submitChatInput(); }
 });
 document.getElementById("startCallBtn").addEventListener("click", () => {
-  const f = getAllPeople().find(x => x.handle === state.activeChatId);
+  const f = getAllPeople().find(x => x.handle.toLowerCase() === (state.activeChatId || "").toLowerCase());
   if (f) joinCustomRoom({ id: "call_" + f.handle, title: `Дзвінок: ${f.name}`, city: f.region || f.city || "Україна", listeners: 2, speakers: [f.name] });
 });
 
@@ -1528,11 +1809,23 @@ function switchTab(tab) {
   renderAll();
 }
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
 function updateBadges() {
   const u = state.notifications.filter(n => !n.read).length;
   const nb = document.getElementById("notifBadge");
-  nb.textContent = u; nb.classList.toggle("hidden", u === 0);
+  if (nb) {
+    nb.textContent = u > 9 ? "9+" : u;
+    nb.classList.toggle("hidden", u === 0);
+  }
+
+  const totalMsgUnread = Object.values(state.unreadChats || {}).reduce((sum, n) => sum + n, 0);
+  const mb = document.getElementById("msgBadge");
+  if (mb) {
+    mb.textContent = totalMsgUnread > 9 ? "9+" : totalMsgUnread;
+    mb.classList.toggle("hidden", totalMsgUnread === 0);
+  }
 }
+
 function renderAll() {
   renderCityStrip(); updateBadges(); updateAdminOnlineUI();
   if (state.tab === "feed") renderFeed();
@@ -1547,6 +1840,7 @@ document.getElementById("editRegion").addEventListener("change", (e) => updateCi
 updateCityDatalist("Харків", "uaCitiesList");
 updateCityDatalist("Харків", "uaEditCitiesList");
 
+initEmojiPicker();
 checkAuthGate();
 renderAll();
 loadFromSupabase();
