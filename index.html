@@ -10,7 +10,87 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ВУК — В УКРАЇНІ</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// ========== ПЕРЕМИКАННЯ ДИНАМІКА (ГУЧНИЙ / РОЗМОВНИЙ) ==========
+let speakerLoud = true;
+function applyAudioOutputMode() {
+  const btn = document.getElementById("toggleSpeakerBtn");
+  if (btn) {
+    btn.textContent = speakerLoud ? "🔊 Гучний" : "🔈 Динамік";
+    btn.classList.toggle("primary", speakerLoud);
+  }
+  Object.values(remoteAudios).forEach(audio => {
+    try {
+      audio.volume = speakerLoud ? 1.0 : 0.45;
+    } catch (e) {}
+  });
+}
+
+document.getElementById("toggleSpeakerBtn")?.addEventListener("click", async () => {
+  speakerLoud = !speakerLoud;
+  applyAudioOutputMode();
+  if (!speakerLoud) {
+    toast("Звичайний режим (тихіше). Для вушного динаміка у браузері на телефоні обери аудіовихід у шторці пристрою.");
+  } else {
+    toast("Увімкнено гучний зв'язок 🔊");
+  }
+});
+
+// ========== ПЕРЕГЛЯД ПРОФІЛЮ БУДЬ-ЯКОГО КОРИСТУВАЧА ==========
+function openUserProfile(handle) {
+  if (!handle) return;
+  const low = String(handle).toLowerCase();
+  if (state.user && (state.user.handle || "").toLowerCase() === low) {
+    closeOverlay("searchUsersModal");
+    document.getElementById("userProfilePane")?.classList.add("hidden");
+    switchTab("profile");
+    return;
+  }
+
+  closeOverlay("searchUsersModal");
+  const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === low) || {
+    handle: handle,
+    name: "@" + handle,
+    city: "Україна",
+    region: "",
+    bio: ""
+  };
+  const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === low);
+  const loc = u.city && u.region && u.city !== u.region ? `${u.city} (${u.region})` : (u.city || u.region || "Україна");
+  const userPosts = state.posts.filter(p => (p.handle || "").toLowerCase() === low);
+
+  document.getElementById("userProfileHeader").textContent = "@" + u.handle;
+  document.getElementById("userProfileContent").innerHTML = `
+    <div class="profile-head">
+      <div class="profile-top">
+        <div class="profile-av" style="position:relative;">
+          ${avatarInnerHtml(u.name, u.handle)}
+          ${isOn ? '<span class="online-dot"></span>' : ""}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="pill-btn primary" onclick="document.getElementById('userProfilePane').classList.add('hidden');openChat('${escapeHtml(u.handle)}')">💬 Написати</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:18px;font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
+        <div style="font-size:13px;color:var(--muted);">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
+        <div style="font-size:13px;margin-top:8px;">${escapeHtml(u.bio || "Користувач ВУК — В УКРАЇНІ")}</div>
+      </div>
+      <div class="profile-stats">
+        <span><b>${userPosts.length}</b> публікацій</span>
+        <span>${isOn ? '<b style="color:var(--success);">● Онлайн</b>' : 'Не в мережі'}</span>
+      </div>
+    </div>
+    ${userPosts.length ? userPosts.map(renderPostCard).join("") : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
+  `;
+  document.getElementById("userProfilePane").classList.remove("hidden");
+}
+
+document.getElementById("closeUserProfileBtn")?.addEventListener("click", () => {
+  document.getElementById("userProfilePane").classList.add("hidden");
+});
+
+</script>
 <style>
 :root {
   --bg: #000000;
@@ -312,6 +392,9 @@ button { background: none; border: none; cursor: pointer; }
 .share-ext-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
 .share-ext { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); padding: 8px 4px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
 .comment-item { padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+
+.profile-clickable { cursor: pointer; }
+.profile-clickable:active { opacity: 0.78; }
 </style>
 </head>
 <body>
@@ -585,7 +668,7 @@ button { background: none; border: none; cursor: pointer; }
     <div class="sheet-head">
       <div style="display:flex;align-items:center;gap:10px;">
         <button id="closeChatBtn" style="font-size:18px;">←</button>
-        <div class="avatar" id="chatFriendAv" style="width:32px;height:32px;font-size:12px;">Д</div>
+        <div class="avatar profile-clickable" id="chatFriendAv" style="width:32px;height:32px;font-size:12px;" title="Відкрити профіль" onclick="if(state.activeChatId)openUserProfile(state.activeChatId)">Д</div>
         <div>
           <div id="chatFriendName" style="font-size:14px;font-weight:700;">Друг</div>
           <div style="font-size:11px;color:var(--success);">Realtime чат</div>
@@ -753,6 +836,18 @@ button { background: none; border: none; cursor: pointer; }
     </div>
   </div>
 
+
+  <!-- ========== ПЕРЕГЛЯД ПРОФІЛЮ ІНШОЇ ЛЮДИНИ ========== -->
+  <div id="userProfilePane" class="fullscreen-pane hidden" style="z-index:38;">
+    <div class="sheet-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="closeUserProfileBtn" style="font-size:18px;">←</button>
+        <span id="userProfileHeader">Профіль</span>
+      </div>
+    </div>
+    <div id="userProfileContent" class="main-content" style="padding-bottom:30px;"></div>
+  </div>
+
   <div id="roomPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
       <button id="minimizeRoomBtn" class="pill-btn">Згорнути</button>
@@ -765,7 +860,8 @@ button { background: none; border: none; cursor: pointer; }
     </div>
     <div id="roomSpeakersGrid" class="speakers-grid"></div>
     <div style="margin-top:auto;padding:18px;border-top:1px solid var(--border);background:var(--card);display:flex;justify-content:space-around;align-items:center;">
-      <button id="toggleMicBtn" class="pill-btn primary" style="padding:12px 18px;font-size:14px;">🎙 Мікрофон</button>
+      <button id="toggleMicBtn" class="pill-btn primary" style="padding:12px 14px;font-size:13px;">🎙 Мікрофон</button>
+      <button id="toggleSpeakerBtn" class="pill-btn" style="padding:12px 12px;font-size:13px;" title="Перемкнути гучний зв'язок / динамік">🔊 Гучний</button>
       <button id="reactFireBtn" class="pill-btn" style="font-size:18px;">🔥</button>
       <button id="reactHeartBtn" class="pill-btn" style="font-size:18px;">💙</button>
       <button id="reactClapBtn" class="pill-btn" style="font-size:18px;">👏</button>
@@ -1407,7 +1503,7 @@ function renderSearchUsersResults(list, query = "") {
     const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === (u.handle || "").toLowerCase());
     return `
       <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;">
-        <div class="avatar" style="background:#0057B7;width:40px;height:40px;">${avatarInnerHtml(u.name, u.handle)}${isOn ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="avatar profile-clickable" style="background:#0057B7;width:40px;height:40px;" onclick="openUserProfile('${escapeHtml(u.handle)}')">${avatarInnerHtml(u.name, u.handle)}${isOn ? '<span class="online-dot"></span>' : ""}</div>
         <div class="list-main">
           <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
           <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
@@ -2025,7 +2121,7 @@ function renderPostCard(p) {
   return `
     <article class="post-card">
       <div class="post-head">
-        <div class="post-author">
+        <div class="post-author profile-clickable" onclick="openUserProfile('${escapeHtml(p.handle)}')">
           <div class="avatar" style="background:${p.color || '#0057B7'}">${avatarInnerHtml(p.author, p.handle)}</div>
           <div><div class="author-name">${escapeHtml(p.author)}</div><div class="author-handle">@${escapeHtml(p.handle)}</div></div>
         </div>
@@ -2074,7 +2170,7 @@ function renderVideo() {
     <section class="video-card" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
       ${isVidUrl ? `<video src="${v.image}" playsinline loop muted autoplay controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
       <div class="video-overlay">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div class="profile-clickable" onclick="openUserProfile('${escapeHtml(v.handle)}')" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <div class="avatar" style="background:${v.color || '#0057B7'}">${avatarInnerHtml(v.author, v.handle)}</div>
           <div><div style="font-weight:700;font-size:14px;">${escapeHtml(v.author)}</div><div style="font-size:11px;color:rgba(255,255,255,0.75);">@${escapeHtml(v.handle)} • ${escapeHtml(postLocationLabel(v))}</div></div>
         </div>
@@ -2119,7 +2215,7 @@ function openComments(id) { state.activePostId = id; document.getElementById("co
 function renderComments() {
   const p = state.posts.find(x => x.id === state.activePostId);
   document.getElementById("commentsList").innerHTML = (!p || !p.comments.length) ? `<div style="text-align:center;color:var(--muted);padding:20px;">Ще немає коментарів.</div>` :
-    p.comments.map(c => `<div class="comment-item"><div style="font-size:12px;font-weight:700;">${escapeHtml(c.author)} <span style="color:var(--muted);font-weight:400;">@${escapeHtml(c.handle)}</span></div><div style="font-size:13px;margin-top:4px;">${escapeHtml(c.text)}</div></div>`).join("");
+    p.comments.map(c => `<div class="comment-item"><div class="profile-clickable" onclick="closeOverlay('commentsModal');openUserProfile('${escapeHtml(c.handle)}')" style="font-size:12px;font-weight:700;">${escapeHtml(c.author)} <span style="color:var(--muted);font-weight:400;">@${escapeHtml(c.handle)}</span></div><div style="font-size:13px;margin-top:4px;">${escapeHtml(c.text)}</div></div>`).join("");
 }
 document.getElementById("sendCommentBtn").addEventListener("click", () => {
   const inp = document.getElementById("commentInput"), txt = inp.value.trim(), p = state.posts.find(x => x.id === state.activePostId);
@@ -2293,7 +2389,7 @@ function renderMessages() {
     const prefix = last && last.from === "me" ? "Ви: " : "";
     return `
       <div class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')" style="cursor:pointer;">
-        <div class="avatar" style="background:${f.color}">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="avatar profile-clickable" style="background:${f.color}" title="Відкрити профіль" onclick="event.stopPropagation();openUserProfile('${escapeHtml(f.handle)}')">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
         <div class="list-main">
           <div class="list-title">
             <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}</span>
@@ -2693,7 +2789,8 @@ function renderSpeakers() {
 document.getElementById("minimizeRoomBtn").addEventListener("click", () => { document.getElementById("roomPane").classList.add("hidden"); document.getElementById("miniRoomBar").classList.remove("hidden"); });
 document.getElementById("expandRoomBtn").addEventListener("click", () => { document.getElementById("miniRoomBar").classList.add("hidden"); document.getElementById("roomPane").classList.remove("hidden"); });
 
-function leaveRoom() {
+async function leaveRoom() {
+  const finishedRoom = state.activeRoom;
   cleanupVoice();
   state.activeRoom = null;
   state.micOn = false;
@@ -2701,6 +2798,17 @@ function leaveRoom() {
   if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
   document.getElementById("roomPane").classList.add("hidden");
   document.getElementById("miniRoomBar").classList.add("hidden");
+
+  // Автоматично видаляємо голосову кімнату зі списку та бази Supabase по завершенні
+  if (finishedRoom && finishedRoom.id && !String(finishedRoom.id).startsWith("call_")) {
+    const rid = finishedRoom.id;
+    state.rooms = state.rooms.filter(r => r.id !== rid);
+    saveAll();
+    if (sb) {
+      try { await sb.from("vuk_rooms").delete().eq("id", rid); } catch (e) {}
+    }
+    if (state.tab === "messages") renderMessages();
+  }
 }
 document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
 document.getElementById("leaveMiniRoomBtn").addEventListener("click", leaveRoom);
@@ -2799,199 +2907,4 @@ function renderProfile() {
       <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()">🔖<span>Збережені</span></button>
       <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()">🔒<span>Архів</span></button>
       <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()">❤️<span>Вподобані</span></button>
-    </div>
-    ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
-}
-
-function openEditProfile() {
-  document.getElementById("editName").value = state.user.name;
-  document.getElementById("editHandle").value = state.user.handle;
-  document.getElementById("editCityName").value = state.user.city || "";
-  document.getElementById("editBio").value = state.user.bio || "";
-  const reg = state.user.region || "Харків";
-  fillRegionSelect("editRegion", reg, false);
-  updateCityDatalist(reg, "uaEditCitiesList");
-  updateEditAvatarPreview();
-  document.getElementById("editProfileModal").classList.remove("hidden");
-}
-
-// ========== ОНОВЛЕНЕ ЗБЕРЕЖЕННЯ ПРОФІЛЮ ==========
-document.getElementById("saveProfileBtn").addEventListener("click", async () => {
-  const oldHandle = state.user.handle;
-  const newHandle = document.getElementById("editHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-
-  if (newHandle && newHandle.length < 3) {
-    toast("Нікнейм — мінімум 3 латинські символи.");
-    return;
-  }
-  if (newHandle.toLowerCase() === ADMIN_HANDLE && oldHandle.toLowerCase() !== ADMIN_HANDLE) {
-    toast("Цей нікнейм зарезервований адміністратором!");
-    return;
-  }
-
-  const finalHandle = newHandle || oldHandle;
-
-  if (finalHandle.toLowerCase() !== oldHandle.toLowerCase()) {
-    const taken = (state.realUsers || []).some(
-      u => (u.handle || "").toLowerCase() === finalHandle.toLowerCase()
-    );
-    if (taken) {
-      toast("Цей нікнейм уже зайнятий іншим користувачем!");
-      return;
-    }
-  }
-
-  const updatedUser = {
-    ...state.user,
-    name: document.getElementById("editName").value.trim() || state.user.name,
-    handle: finalHandle,
-    region: document.getElementById("editRegion").value,
-    city: document.getElementById("editCityName").value.trim() || document.getElementById("editRegion").value,
-    bio: document.getElementById("editBio").value.trim()
-  };
-
-  const res = await syncUserToSupabase(updatedUser, oldHandle);
-  if (!res || !res.ok) return;
-
-  state.user = updatedUser;
-  lsSet("vuk_user_auth", state.user);
-
-  if (finalHandle !== oldHandle) {
-    state.posts.forEach(p => {
-      if ((p.handle || "").toLowerCase() === oldHandle.toLowerCase()) {
-        p.handle = finalHandle;
-        p.author = updatedUser.name;
-      }
-    });
-    saveAll();
-  }
-
-  await loadFromSupabase();
-  updateAdminOnlineUI();
-  closeOverlay("editProfileModal");
-  renderProfile();
-  toast("Профіль оновлено ✓");
-});
-
-function logoutUser() {
-  state.user = null; localStorage.removeItem("vuk_user_auth");
-  document.getElementById("authModeTabs").classList.remove("hidden");
-  document.getElementById("authStepProfile").classList.add("hidden");
-  document.getElementById("authStepTgCode").classList.add("hidden");
-  document.getElementById("authStepEmail").classList.add("hidden");
-  document.getElementById("authStepTgPhone").classList.remove("hidden");
-  document.getElementById("tabAuthTg").classList.add("active");
-  document.getElementById("tabAuthEmail").classList.remove("active");
-  checkAuthGate(); toast("Ви вийшли з акаунта");
-}
-
-function switchTab(tab) {
-  state.tab = tab;
-  ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
-  document.getElementById({ feed:"viewFeed", video:"viewVideo", notif:"viewNotif", messages:"viewMessages", profile:"viewProfile" }[tab]).classList.remove("hidden");
-  document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  document.getElementById("cityStrip").classList.toggle("hidden", tab === "messages" || tab === "profile" || tab === "notif");
-  renderAll();
-}
-document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-
-function updateBadges() {
-  const u = state.notifications.filter(n => !n.read).length;
-  const nb = document.getElementById("notifBadge");
-  if (nb) {
-    nb.textContent = u > 9 ? "9+" : u;
-    nb.classList.toggle("hidden", u === 0);
-  }
-
-  const totalMsgUnread = Object.values(state.unreadChats || {}).reduce((sum, n) => sum + n, 0);
-  const mb = document.getElementById("msgBadge");
-  if (mb) {
-    mb.textContent = totalMsgUnread > 9 ? "9+" : totalMsgUnread;
-    mb.classList.toggle("hidden", totalMsgUnread === 0);
-  }
-}
-
-function renderAll() {
-  renderCityStrip(); updateBadges(); updateAdminOnlineUI();
-  if (state.tab === "feed") renderFeed();
-  if (state.tab === "video") renderVideo();
-  if (state.tab === "notif") renderNotifs();
-  if (state.tab === "messages") renderMessages();
-  if (state.tab === "profile") renderProfile();
-}
-
-// ========== PULL-TO-REFRESH ==========
-function initPullToRefresh() {
-  const mainEl = document.getElementById("mainContent");
-  const videoEl = document.getElementById("viewVideo");
-  const indicator = document.getElementById("ptrIndicator");
-  const ptrText = document.getElementById("ptrText");
-  if (!mainEl || !indicator) return;
-
-  let startY = 0, currentY = 0, pulling = false, refreshing = false;
-  const threshold = 65;
-
-  function canPull() {
-    if (refreshing) return false;
-    if (state.tab === "feed") return mainEl.scrollTop <= 0;
-    if (state.tab === "video") return videoEl.scrollTop <= 0;
-    return false;
-  }
-
-  mainEl.addEventListener("touchstart", (e) => {
-    if (!canPull()) return;
-    startY = e.touches[0].clientY; currentY = startY; pulling = true;
-    indicator.style.transition = "none";
-  }, { passive: true });
-
-  mainEl.addEventListener("touchmove", (e) => {
-    if (!pulling || refreshing) return;
-    currentY = e.touches[0].clientY;
-    const diff = currentY - startY;
-    if (diff > 0 && canPull()) {
-      const pullDist = Math.min(diff * 0.5, 90);
-      indicator.style.height = pullDist + "px";
-      indicator.style.opacity = Math.min(pullDist / threshold, 1);
-      ptrText.textContent = pullDist >= threshold ? "Відпусти, щоб оновити" : "Потягни вниз для оновлення";
-    } else {
-      pulling = false; indicator.style.height = "0px"; indicator.style.opacity = "0";
-    }
-  }, { passive: true });
-
-  mainEl.addEventListener("touchend", async () => {
-    if (!pulling || refreshing) return;
-    pulling = false;
-    const diff = (currentY - startY) * 0.5;
-    indicator.style.transition = "height 0.25s ease, opacity 0.25s ease";
-    if (diff >= threshold) {
-      refreshing = true; indicator.classList.add("loading");
-      indicator.style.height = "52px"; indicator.style.opacity = "1";
-      ptrText.textContent = "Оновлення стрічки...";
-      await loadFromSupabase();
-      setTimeout(() => {
-        indicator.classList.remove("loading");
-        indicator.style.height = "0px"; indicator.style.opacity = "0";
-        refreshing = false; toast("Стрічку оновлено ✓");
-      }, 450);
-    } else {
-      indicator.style.height = "0px"; indicator.style.opacity = "0";
-    }
-  });
-}
-
-document.getElementById("regRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaCitiesList"));
-document.getElementById("editRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaEditCitiesList"));
-updateCityDatalist("Харків", "uaCitiesList");
-updateCityDatalist("Харків", "uaEditCitiesList");
-
-initPullToRefresh();
-initEmojiPicker();
-checkAuthGate();
-renderAll();
-loadFromSupabase();
-initRealtimePresence();
-initRealtimeChat();
-initCallSignaling();
-</script>
-</body>
-</html>
+    </div
