@@ -902,12 +902,12 @@ html, body {
         <span class="field-label">Обласний центр стрічки:</span>
         <select id="createRegion" class="select"></select>
         <label class="pill-btn" id="pickMediaLabel" style="text-align:center;cursor:pointer;">
-          📷/🎬 Обрати фото або відео з галереї
+          <span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>Обрати фото або відео</span></span>
           <input id="createPhotoInput" type="file" accept="image/*,video/*" hidden>
         </label>
         <div id="createPhotoPreview" class="hidden"></div>
         <button type="button" id="removeMediaBtn" class="pill-btn danger hidden" style="width:100%;">
-          🗑️ Видалити файл та обрати інший
+          <span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>Видалити файл та обрати інший</span></span>
         </button>
         <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
         <div style="border-top:1px solid var(--border);padding-top:10px;">
@@ -915,7 +915,7 @@ html, body {
           <input id="pollOpt1" class="input" placeholder="Варіант 1" style="margin-bottom:6px;">
           <input id="pollOpt2" class="input" placeholder="Варіант 2">
         </div>
-        <button id="publishPostBtn" class="btn-full">⬆️ Завантажити та опублікувати</button>
+        <button id="publishPostBtn" class="btn-full"><span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Опублікувати</span></span></button>
       </div>
     </div>
   </div>
@@ -988,7 +988,7 @@ html, body {
     <div id="chatMessages" class="chat-messages"></div>
     <div id="emojiPicker" class="emoji-picker hidden"></div>
     <div class="chat-input-bar">
-      <button id="toggleEmojiBtn" class="emoji-toggle-btn" title="Емодзі">😀</button>
+      <button id="toggleEmojiBtn" class="emoji-toggle-btn" title="Емодзі" style="color:var(--muted);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></button>
       <input id="chatInput" class="input" placeholder="Написати повідомлення..." autocomplete="off">
       <button id="sendChatBtn" class="pill-btn primary">Надісл.</button>
     </div>
@@ -1006,7 +1006,7 @@ html, body {
       <div class="settings-group-label">Акаунт</div>
       <button class="settings-row" onclick="closeSettings();openEditProfile()">
         <div class="settings-row-left">
-          <span class="settings-icon">👤</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           <div>
             <div class="settings-title">Редагувати профіль</div>
             <div class="settings-sub">Ім'я, @нікнейм, місто, аватарка, опис</div>
@@ -1016,7 +1016,7 @@ html, body {
       </button>
       <button class="settings-row" onclick="closeSettings();openSecurityModal()">
         <div class="settings-row-left">
-          <span class="settings-icon">🔑</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>
           <div>
             <div class="settings-title">Пароль, телефон і Gmail</div>
             <div class="settings-sub">Змінити пароль або прив'язані контакти входу</div>
@@ -1026,7 +1026,7 @@ html, body {
       </button>
       <div class="settings-row">
         <div class="settings-row-left">
-          <span class="settings-icon">📱</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span>
           <div>
             <div class="settings-title">Приховати номер телефону</div>
             <div class="settings-sub">Не показувати номер у твоєму профілі</div>
@@ -1041,7 +1041,7 @@ html, body {
       <div class="settings-group-label">Конфіденційність</div>
       <div class="settings-row">
         <div class="settings-row-left">
-          <span class="settings-icon">🔒</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
           <div>
             <div class="settings-title">Закритий акаунт</div>
             <div class="settings-sub">Твої пости бачитимуть лише схвалені друзі</div>
@@ -1054,7 +1054,7 @@ html, body {
       </div>
       <div class="settings-row">
         <div class="settings-row-left">
-          <span class="settings-icon">🟢</span>
+          <span class="settings-icon-svg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="5" fill="#10b981" stroke="#10b981"/></svg></span>
           <div>
             <div class="settings-title">Показувати статус «В мережі»</div>
             <div class="settings-sub">Зелена крапка онлайн біля твоєї аватарки</div>
@@ -1069,7 +1069,7 @@ html, body {
       <div class="settings-group-label">Безпека</div>
       <div class="settings-row">
         <div class="settings-row-left">
-          <span class="settings-icon">🛡️</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
           <div>
             <div class="settings-title">Двофакторна автентифікація (2FA)</div>
             <div class="settings-sub">Додатковий захист через Telegram-код</div>
@@ -1082,7 +1082,7 @@ html, body {
       </div>
       <button class="settings-row" onclick="toast('Активний сеанс: Цей пристрій (зараз)')">
         <div class="settings-row-left">
-          <span class="settings-icon">💻</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg></span>
           <div>
             <div class="settings-title">Активні сеанси</div>
             <div class="settings-sub">Поточний пристрій • Вхід активний</div>
@@ -1094,7 +1094,7 @@ html, body {
       <div class="settings-group-label">Сповіщення та звук</div>
       <div class="settings-row">
         <div class="settings-row-left">
-          <span class="settings-icon">🔔</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
           <div>
             <div class="settings-title">Звук повідомлень</div>
             <div class="settings-sub">Відтворювати сигнал при нових повідомленнях</div>
@@ -1109,7 +1109,7 @@ html, body {
       <div class="settings-group-label">Інше</div>
       <button class="settings-row" onclick="clearLocalCache()">
         <div class="settings-row-left">
-          <span class="settings-icon">🧹</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="m12 22-4-9-5 5Z"/><path d="M14.5 9.5 21 3"/><path d="m11 11 2 2"/></svg></span>
           <div>
             <div class="settings-title">Очистити кеш</div>
             <div class="settings-sub">Видалити старий кеш і перезавантажити з бази</div>
@@ -1118,7 +1118,7 @@ html, body {
       </button>
       <button class="settings-row" onclick="openLegalModal('privacy')">
         <div class="settings-row-left">
-          <span class="settings-icon">📄</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
           <div>
             <div class="settings-title">Політика конфіденційності</div>
             <div class="settings-sub">Як ми зберігаємо та захищаємо твої дані</div>
@@ -1128,7 +1128,7 @@ html, body {
       </button>
       <button class="settings-row" onclick="openLegalModal('terms')">
         <div class="settings-row-left">
-          <span class="settings-icon">📜</span>
+          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></span>
           <div>
             <div class="settings-title">Умови використання</div>
             <div class="settings-sub">Правила спільноти ВУК</div>
@@ -1138,7 +1138,7 @@ html, body {
       </button>
       <button class="settings-row" onclick="closeSettings();deleteMyAccount()">
         <div class="settings-row-left">
-          <span class="settings-icon">🗑️</span>
+          <span class="settings-icon-svg" style="color:var(--danger);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span>
           <div>
             <div class="settings-title" style="color:var(--danger);">Видалити акаунт назавжди</div>
             <div class="settings-sub">Видалити профіль і всі дані з бази Supabase</div>
@@ -1147,7 +1147,7 @@ html, body {
       </button>
       <button class="settings-row" onclick="closeSettings();logoutUser()">
         <div class="settings-row-left">
-          <span class="settings-icon">🚪</span>
+          <span class="settings-icon-svg" style="color:var(--danger);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></span>
           <div>
             <div class="settings-title" style="color:var(--danger);">Вийти з акаунта</div>
           </div>
@@ -1212,11 +1212,11 @@ html, body {
           <div id="editProfileAvPreview" class="profile-av" style="width:54px;height:54px;font-size:20px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <label class="pill-btn primary" style="cursor:pointer;">
-              📷 Змінити фото
+              <span style="display:inline-flex;align-items:center;gap:6px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Змінити фото</span></span>
               <input type="file" accept="image/*" hidden onchange="uploadAvatarFile(this.files[0])">
             </label>
             <button type="button" id="removeAvatarModalBtn" class="pill-btn danger hidden" onclick="removeAvatar()">
-              🗑️ Видалити фото
+              <span style="display:inline-flex;align-items:center;gap:6px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>Видалити фото</span></span>
             </button>
           </div>
         </div>
@@ -2912,7 +2912,7 @@ function clearSelectedMedia() {
   if (pr) { pr.innerHTML = ""; pr.classList.add("hidden"); }
   document.getElementById("removeMediaBtn")?.classList.add("hidden");
   const lbl = document.getElementById("pickMediaLabel");
-  if (lbl && lbl.firstChild) lbl.firstChild.textContent = "📷/🎬 Обрати фото або відео з галереї ";
+  if (lbl && lbl.firstChild) lbl.firstChild.textContent = "<span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>Обрати фото або відео</span></span> ";
 }
 
 document.getElementById("removeMediaBtn").addEventListener("click", () => {
@@ -2967,7 +2967,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
     if (uploaded) {
       mediaUrl = uploaded;
     } else if (state.createPhotoFile.type.startsWith("video/")) {
-      btn.textContent = "⬆️ Завантажити та опублікувати"; btn.disabled = false;
+      btn.textContent = "<span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Опублікувати</span></span>"; btn.disabled = false;
       return;
     }
   }
@@ -2987,7 +2987,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
   document.getElementById("createText").value = "";
   document.getElementById("pollOpt1").value = "";
   document.getElementById("pollOpt2").value = "";
-  btn.textContent = "⬆️ Завантажити та опублікувати"; btn.disabled = false;
+  btn.textContent = "<span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Опублікувати</span></span>"; btn.disabled = false;
   saveAll(); syncPostToSupabase(newPost); closeOverlay("createModal");
   switchTab(state.createType === "video" ? "video" : "feed");
   toast("Опубліковано!");
@@ -3040,8 +3040,8 @@ function renderMessages() {
   const filterBar = `
     <div class="city-strip" style="padding:8px 14px;border-bottom:1px solid var(--border);">
       <button class="chip ${state.chatFilter === "all" ? "active" : ""}" onclick="state.chatFilter='all';renderMessages()">Усі</button>
-      <button class="chip ${state.chatFilter === "pinned" ? "active" : ""}" onclick="state.chatFilter='pinned';renderMessages()">⭐ Обрані</button>
-      <button class="chip ${state.chatFilter === "archived" ? "active" : ""}" onclick="state.chatFilter='archived';renderMessages()">📦 Архів (${archived.size})</button>
+      <button class="chip ${state.chatFilter === "pinned" ? "active" : ""}" onclick="state.chatFilter='pinned';renderMessages()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> <span style="vertical-align:middle;margin-left:3px;">Обрані</span></button>
+      <button class="chip ${state.chatFilter === "archived" ? "active" : ""}" onclick="state.chatFilter='archived';renderMessages()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg> <span style="vertical-align:middle;margin-left:3px;">Архів (${archived.size})</span></button>
     </div>`;
 
   const chatsHtml = filterBar + (people.length ? people.map(f => {
@@ -3064,9 +3064,9 @@ function renderMessages() {
         </div>
         <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
           ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="В обрані" onclick="togglePinChat('${escapeHtml(f.handle)}', event)">${isPin ? "⭐" : "☆"}</button>
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="${isArch ? "З архіву" : "В архів"}" onclick="toggleArchiveChat('${escapeHtml(f.handle)}', event)">📦</button>
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)">🗑️</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="В обрані" style="color:var(--muted);" onclick="togglePinChat('${escapeHtml(f.handle)}', event)">${isPin ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#facc15" stroke="#facc15"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'}</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="${isArch ? "З архіву" : "В архів"}" style="color:var(--muted);" onclick="toggleArchiveChat('${escapeHtml(f.handle)}', event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
         </div>
       </div>`;
   }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Немає чатів. Знайди людину через пошук 🔍 та підпишись або напиши першим.</div>`);
@@ -3552,7 +3552,7 @@ function renderProfile() {
         })()}
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
-          <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
+          <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
       <div style="margin-top:10px;">
@@ -3570,10 +3570,10 @@ function renderProfile() {
       </div>
     </div>
     <div class="tiktok-tabs">
-      <button class="tt-tab ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()">⊞<span>Пости</span></button>
-      <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()">🔖<span>Збережені</span></button>
-      <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()">🔒<span>Архів</span></button>
-      <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()">❤️<span>Вподобані</span></button>
+      <button class="tt-tab ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Пости</span></button>
+      <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Збережені</span></button>
+      <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Архів</span></button>
+      <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Вподобані</span></button>
     </div>
     ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
 }
