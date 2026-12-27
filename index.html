@@ -689,7 +689,7 @@ function showDmToast(senderHandle, text) {
   const el = document.getElementById("dmToast");
   if (!el) return;
   const senderObj = getAllPeople().find(p => p.handle.toLowerCase() === senderHandle.toLowerCase());
-  const displayName = senderObj ? senderObj.name : "@" + senderHandle;
+  const displayName = senderObj ? `${senderObj.name} (@${senderObj.handle})` : "@" + senderHandle;
   el.innerHTML = `<div class="dm-toast-title">💬 Нове повідомлення від ${escapeHtml(displayName)}</div><div class="dm-toast-text">${escapeHtml(text)}</div>`;
   el.onclick = () => {
     el.classList.add("hidden");
@@ -1261,14 +1261,27 @@ async function loadFromSupabase() {
 async function syncUserToSupabase(u) {
   if (!sb || !u) return;
   try {
-    await sb.from("vuk_users").upsert({
-      handle: u.handle, name: u.name, city: u.city, region: u.region,
-      phone: u.phone || "", email: u.email || "",
+    const { error } = await sb.from("vuk_users").upsert({
+      handle: u.handle,
+      name: u.name,
+      city: u.city,
+      region: u.region,
+      phone: u.phone || "",
+      email: u.email || "",
       auth_method: u.authMethod || "telegram",
-      verified_phone: !!u.verifiedPhone, bio: u.bio || ""
-    });
+      verified_phone: !!u.verifiedPhone,
+      bio: u.bio || ""
+    }, { onConflict: "handle" });
+
+    if (error) {
+      console.error("Помилка збереження профілю:", error);
+      toast("Помилка оновлення профілю в базі");
+      return;
+    }
     setDbStatus(true);
-  } catch (e) {}
+  } catch (e) {
+    console.error("Supabase sync error:", e);
+  }
 }
 
 async function syncPostToSupabase(p) {
@@ -1428,7 +1441,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   }
   state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ" };
   lsSet("vuk_user_auth", state.user);
-  syncUserToSupabase(state.user);
+  syncUserToSupabase(state.user).then(() => loadFromSupabase());
   document.getElementById("authGate").classList.add("hidden");
   initRealtimePresence();
   initRealtimeChat();
@@ -1639,7 +1652,7 @@ function renderMessages() {
         <div class="avatar" style="background:${f.color}">${escapeHtml((f.name || f.handle)[0].replace("@",""))}${f.online ? '<span class="online-dot"></span>' : ""}</div>
         <div class="list-main">
           <div class="list-title">
-            <span>${escapeHtml(f.name || f.handle)}</span>
+            <span>${escapeHtml(f.name || f.handle)} <span style="color:var(--muted);font-weight:400;font-size:12px;">@${escapeHtml(f.handle)}</span></span>
             <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
           </div>
           <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
@@ -1657,7 +1670,7 @@ function openChat(fid) {
   state.activeChatId = peerKey;
   markChatAsRead(peerKey);
   const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
-  document.getElementById("chatFriendName").textContent = f.name || f.handle;
+  document.getElementById("chatFriendName").textContent = `${f.name || f.handle} (@${f.handle})`;
   document.getElementById("chatFriendAv").textContent = (f.name || f.handle)[0].replace("@", "");
   document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
   document.getElementById("emojiPicker").classList.add("hidden");
@@ -1784,7 +1797,8 @@ document.getElementById("saveProfileBtn").addEventListener("click", () => {
   state.user.region = document.getElementById("editRegion").value;
   state.user.city = document.getElementById("editCityName").value.trim() || state.user.region;
   state.user.bio = document.getElementById("editBio").value.trim();
-  lsSet("vuk_user_auth", state.user); syncUserToSupabase(state.user);
+  lsSet("vuk_user_auth", state.user);
+  syncUserToSupabase(state.user).then(() => loadFromSupabase());
   updateAdminOnlineUI();
   closeOverlay("editProfileModal"); renderProfile(); toast("Профіль оновлено");
 });
