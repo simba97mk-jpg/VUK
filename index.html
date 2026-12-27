@@ -107,6 +107,36 @@ button { background: none; border: none; cursor: pointer; }
 .main-content { flex: 1; overflow-y: auto; padding-bottom: 84px; scrollbar-width: none; }
 .main-content::-webkit-scrollbar { display: none; }
 
+/* Pull-to-refresh (оновлення свайпом як у TikTok / Instagram) */
+.ptr-indicator {
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0;
+  flex-shrink: 0;
+}
+.ptr-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--yellow);
+  border-radius: 50%;
+}
+.ptr-indicator.loading .ptr-spinner {
+  animation: ptrSpin 0.7s linear infinite;
+}
+@keyframes ptrSpin {
+  to { transform: rotate(360deg); }
+}
+
 .post-card { padding: 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
 .post-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .post-author { display: flex; align-items: center; gap: 10px; }
@@ -152,8 +182,8 @@ button { background: none; border: none; cursor: pointer; }
 .video-feed::-webkit-scrollbar { display: none; }
 .video-card { height: 100%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 14px 28px; overflow: hidden; border-bottom: 1px solid var(--border); }
 .video-overlay { position: relative; z-index: 2; padding-right: 58px; text-shadow: 0 1px 6px rgba(0,0,0,0.85); }
-.video-rail { position: absolute; right: 12px; bottom: 30px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+.video-rail { position: absolute; right: 12px; bottom: 30px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.rail-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
 .music-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 10px; border-radius: 99px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16); font-size: 11px; }
 
 .bottom-nav {
@@ -442,6 +472,10 @@ button { background: none; border: none; cursor: pointer; }
   </header>
 
   <main class="main-content" id="mainContent">
+    <div id="ptrIndicator" class="ptr-indicator">
+      <div class="ptr-spinner"></div>
+      <span id="ptrText">Потягни вниз для оновлення</span>
+    </div>
     <div id="viewFeed"></div>
     <div id="viewVideo" class="video-feed hidden"></div>
     <div id="viewNotif" class="hidden"></div>
@@ -524,18 +558,35 @@ button { background: none; border: none; cursor: pointer; }
         <textarea id="createText" class="textarea" placeholder="Що нового у твоєму місті? Додай #хештеги..."></textarea>
         <span class="field-label">Обласний центр стрічки:</span>
         <select id="createRegion" class="select"></select>
-        <label class="pill-btn" style="text-align:center;cursor:pointer;">
-          📷/🎬 Додати фото або відео (MP4, WebM)
+        <label class="pill-btn" id="pickMediaLabel" style="text-align:center;cursor:pointer;">
+          📷/🎬 Обрати фото або відео з галереї
           <input id="createPhotoInput" type="file" accept="image/*,video/*" hidden>
         </label>
         <div id="createPhotoPreview" class="hidden"></div>
+        <button type="button" id="removeMediaBtn" class="pill-btn hidden" style="color:var(--danger);border-color:rgba(239,68,68,0.45);width:100%;">
+          🗑️ Видалити файл та обрати інший
+        </button>
         <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
         <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Опитування (необов'язково):</div>
           <input id="pollOpt1" class="input" placeholder="Варіант 1" style="margin-bottom:6px;">
           <input id="pollOpt2" class="input" placeholder="Варіант 2">
         </div>
-        <button id="publishPostBtn" class="btn-full">Опублікувати</button>
+        <button id="publishPostBtn" class="btn-full">⬆️ Завантажити та опублікувати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка редагування поста / відео -->
+  <div id="editPostModal" class="overlay hidden">
+    <div class="sheet">
+      <div class="sheet-head"><span>Редагувати допис</span><button onclick="closeOverlay('editPostModal')">✕</button></div>
+      <div class="sheet-body">
+        <textarea id="editPostText" class="textarea" placeholder="Новий текст..."></textarea>
+        <input id="editPostMusic" class="input hidden" placeholder="Назва треку (для відео)">
+        <span class="field-label">Обласний центр стрічки:</span>
+        <select id="editPostRegion" class="select"></select>
+        <button id="saveEditPostBtn" class="btn-full">Зберегти зміни</button>
       </div>
     </div>
   </div>
@@ -601,7 +652,7 @@ button { background: none; border: none; cursor: pointer; }
     </div>
   </div>
 
-  <!-- ========== НАЛАШТУВАННЯ ТА КОНФІДЕНЦІЙНІСТЬ (ЯК В INSTAGRAM) ========== -->
+  <!-- ========== НАЛАШТУВАННЯ ТА КОНФІДЕНЦІЙНІСТЬ ========== -->
   <div id="settingsPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -1458,6 +1509,20 @@ async function loadFromSupabase() {
     }
     if (!usersRes.error && Array.isArray(usersRes.data)) {
       state.realUsers = usersRes.data;
+
+      // Авто-розлогін, якщо поточний акаунт видалено із таблиці vuk_users у Supabase
+      if (state.user && state.user.handle) {
+        const stillExists = usersRes.data.some(
+          u => (u.handle || "").toLowerCase() === state.user.handle.toLowerCase()
+        );
+        if (!stillExists) {
+          localStorage.removeItem("vuk_user_auth");
+          state.user = null;
+          checkAuthGate();
+          toast("Твій акаунт було видалено адміністратором");
+          return;
+        }
+      }
     }
     saveAll();
     renderAll();
@@ -1660,6 +1725,68 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   toast(`Вітаємо у ВУК, ${name} (${city})!`);
 });
 
+/* ========== КЕРУВАННЯ ПОСТАМИ ТА ВІДЕО (РЕДАГУВАННЯ / ВИДАЛЕННЯ) ========== */
+function canManagePost(p) {
+  if (!state.user || !p) return false;
+  return (p.handle || "").toLowerCase() === (state.user.handle || "").toLowerCase() || isAdminUser();
+}
+
+let _editingPostId = null;
+
+function openEditPost(id) {
+  const p = state.posts.find(x => x.id === id);
+  if (!p || !canManagePost(p)) return;
+  _editingPostId = id;
+  document.getElementById("editPostText").value = p.text || "";
+  const musicInp = document.getElementById("editPostMusic");
+  if (p.type === "video") {
+    musicInp.value = p.music || "";
+    musicInp.classList.remove("hidden");
+  } else {
+    musicInp.classList.add("hidden");
+  }
+  fillRegionSelect("editPostRegion", p.region || p.city || "Вся Україна", true);
+  document.getElementById("editPostModal").classList.remove("hidden");
+}
+
+document.getElementById("saveEditPostBtn").addEventListener("click", async () => {
+  const p = state.posts.find(x => x.id === _editingPostId);
+  if (!p) return;
+  const newText = document.getElementById("editPostText").value.trim();
+  if (!newText) return toast("Текст не може бути порожнім");
+  p.text = newText;
+  p.region = document.getElementById("editPostRegion").value;
+  if (p.type === "video") {
+    p.music = document.getElementById("editPostMusic").value.trim() || "Оригінальний звук ВУК";
+  }
+  saveAll();
+  await syncPostToSupabase(p);
+  closeOverlay("editPostModal");
+  renderAll();
+  toast("Допис оновлено ✓");
+});
+
+async function deletePost(id) {
+  const p = state.posts.find(x => x.id === id);
+  if (!p || !canManagePost(p)) return;
+  if (!confirm("Точно видалити цей допис?")) return;
+
+  state.posts = state.posts.filter(x => x.id !== id);
+  state.likedIds.delete(id);
+  state.savedIds.delete(id);
+  saveAll();
+  renderAll();
+
+  if (sb) {
+    try {
+      await sb.from("vuk_posts").delete().eq("id", id);
+    } catch (e) {
+      console.error("Delete post error:", e);
+    }
+  }
+  toast("Допис видалено");
+}
+
 /* ========== СТРІЧКА (ТІЛЬКИ ОБЛАСНІ ЦЕНТРИ) ========== */
 function renderCityStrip() {
   document.getElementById("cityStrip").innerHTML = REGIONAL_CENTERS.slice(0, 8).map(c =>
@@ -1697,7 +1824,13 @@ function renderPostCard(p) {
           <button class="act-btn" onclick="openComments('${p.id}')">💬 <span>${(p.comments || []).length}</span></button>
           <button class="act-btn" onclick="openShare('${p.id}')">↗️ <span>Поділ.</span></button>
         </div>
-        <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${p.saved ? "🔖" : "📑"}</button>
+        <div class="act-group" style="gap:10px;">
+          ${canManagePost(p) ? `
+            <button class="act-btn" onclick="openEditPost('${p.id}')" title="Редагувати">✏️</button>
+            <button class="act-btn" onclick="deletePost('${p.id}')" title="Видалити" style="color:var(--danger);">🗑️</button>
+          ` : ""}
+          <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${p.saved ? "🔖" : "📑"}</button>
+        </div>
       </div>
     </article>`;
 }
@@ -1736,6 +1869,10 @@ function renderVideo() {
         <button class="rail-btn" onclick="openComments('${v.id}')"><span style="font-size:24px;">💬</span><span>${(v.comments || []).length}</span></button>
         <button class="rail-btn" onclick="openShare('${v.id}')"><span style="font-size:24px;">↗️</span><span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')"><span style="font-size:22px;">${v.saved ? "🔖" : "📑"}</span></button>
+        ${canManagePost(v) ? `
+          <button class="rail-btn" onclick="openEditPost('${v.id}')"><span style="font-size:20px;">✏️</span><span>Ред.</span></button>
+          <button class="rail-btn" onclick="deletePost('${v.id}')"><span style="font-size:20px;">🗑️</span><span>Вид.</span></button>
+        ` : ""}
       </div>
     </section>`;
   }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео для області <b>${escapeHtml(state.region)}</b>.</div>`;
@@ -1789,6 +1926,24 @@ document.getElementById("shareTgBtn").addEventListener("click", () => window.ope
 document.getElementById("shareViberBtn").addEventListener("click", () => window.open("viber://forward?text=" + encodeURIComponent(location.href), "_blank"));
 document.getElementById("shareNativeBtn").addEventListener("click", () => { if (navigator.share) navigator.share({ title: "ВУК", url: location.href }).catch(() => {}); else toast("Меню недоступне"); });
 
+// ========== СТВОРЕННЯ ПОСТІВ ТА ВІДЕО (З ВИДАЛЕННЯМ / ЗАМІНОЮ) ==========
+function clearSelectedMedia() {
+  state.createPhotoFile = null;
+  state.createPhotoData = null;
+  const inp = document.getElementById("createPhotoInput");
+  if (inp) inp.value = "";
+  const pr = document.getElementById("createPhotoPreview");
+  if (pr) { pr.innerHTML = ""; pr.classList.add("hidden"); }
+  document.getElementById("removeMediaBtn")?.classList.add("hidden");
+  const lbl = document.getElementById("pickMediaLabel");
+  if (lbl && lbl.firstChild) lbl.firstChild.textContent = "📷/🎬 Обрати фото або відео з галереї ";
+}
+
+document.getElementById("removeMediaBtn").addEventListener("click", () => {
+  clearSelectedMedia();
+  toast("Файл видалено — можеш обрати інший");
+});
+
 document.getElementById("openCreateBtn").addEventListener("click", () => { fillRegionSelect("createRegion", state.user?.region || "Харків", true); document.getElementById("createModal").classList.remove("hidden"); });
 document.getElementById("typePostBtn").addEventListener("click", () => { state.createType = "post"; document.getElementById("typePostBtn").classList.add("active"); document.getElementById("typeVideoBtn").classList.remove("active"); document.getElementById("createMusic").classList.add("hidden"); });
 document.getElementById("typeVideoBtn").addEventListener("click", () => { state.createType = "video"; document.getElementById("typeVideoBtn").classList.add("active"); document.getElementById("typePostBtn").classList.remove("active"); document.getElementById("createMusic").classList.remove("hidden"); });
@@ -1797,11 +1952,20 @@ document.getElementById("createPhotoInput").addEventListener("change", (e) => {
   state.createPhotoFile = file;
   const isVideo = file.type.startsWith("video/");
   const pr = document.getElementById("createPhotoPreview");
+  const removeBtn = document.getElementById("removeMediaBtn");
+  const lbl = document.getElementById("pickMediaLabel");
+
   if (isVideo) {
     const url = URL.createObjectURL(file);
     state.createPhotoData = null;
-    pr.innerHTML = `<video src="${url}" controls muted style="width:100%;max-height:200px;border-radius:10px;border:1px solid var(--border);background:#000;"></video>`;
+    pr.innerHTML = `
+      <video src="${url}" controls muted style="width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);background:#000;"></video>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:center;">
+        Обрано: <b>${escapeHtml(file.name)}</b> (${(file.size / 1024 / 1024).toFixed(1)} МБ)
+      </div>`;
     pr.classList.remove("hidden");
+    removeBtn.classList.remove("hidden");
+    if (lbl && lbl.firstChild) lbl.firstChild.textContent = "🔄 Замінити відео ";
     state.createType = "video";
     document.getElementById("typeVideoBtn").classList.add("active");
     document.getElementById("typePostBtn").classList.remove("active");
@@ -1811,13 +1975,15 @@ document.getElementById("createPhotoInput").addEventListener("change", (e) => {
       state.createPhotoData = r.result;
       pr.innerHTML = `<img src="${r.result}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">`;
       pr.classList.remove("hidden");
+      removeBtn.classList.remove("hidden");
+      if (lbl && lbl.firstChild) lbl.firstChild.textContent = "🔄 Замінити фото ";
     }; r.readAsDataURL(file);
   }
 });
 document.getElementById("publishPostBtn").addEventListener("click", async () => {
   const text = document.getElementById("createText").value.trim(); if (!text) return toast("Напиши текст!");
   const btn = document.getElementById("publishPostBtn");
-  btn.textContent = "Публікація..."; btn.disabled = true;
+  btn.textContent = "Завантаження..."; btn.disabled = true;
 
   let mediaUrl = state.createPhotoData || null;
   if (state.createPhotoFile) {
@@ -1825,7 +1991,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
     if (uploaded) {
       mediaUrl = uploaded;
     } else if (state.createPhotoFile.type.startsWith("video/")) {
-      btn.textContent = "Опублікувати"; btn.disabled = false;
+      btn.textContent = "⬆️ Завантажити та опублікувати"; btn.disabled = false;
       return;
     }
   }
@@ -1841,10 +2007,14 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
     poll: (o1 && o2) ? { options: [{ text: o1, votes: 0 }, { text: o2, votes: 0 }], votedIndex: null } : null
   };
   state.posts.unshift(newPost);
-  state.createPhotoFile = null; state.createPhotoData = null;
-  document.getElementById("createText").value = ""; document.getElementById("pollOpt1").value = ""; document.getElementById("pollOpt2").value = ""; document.getElementById("createPhotoPreview").classList.add("hidden");
-  btn.textContent = "Опублікувати"; btn.disabled = false;
-  saveAll(); syncPostToSupabase(newPost); closeOverlay("createModal"); switchTab(state.createType === "video" ? "video" : "feed"); toast("Опубліковано!");
+  clearSelectedMedia();
+  document.getElementById("createText").value = "";
+  document.getElementById("pollOpt1").value = "";
+  document.getElementById("pollOpt2").value = "";
+  btn.textContent = "⬆️ Завантажити та опублікувати"; btn.disabled = false;
+  saveAll(); syncPostToSupabase(newPost); closeOverlay("createModal");
+  switchTab(state.createType === "video" ? "video" : "feed");
+  toast("Опубліковано!");
 });
 
 function renderNotifs() {
@@ -2081,11 +2251,87 @@ function renderAll() {
   if (state.tab === "profile") renderProfile();
 }
 
+// ========== PULL-TO-REFRESH (Оновлення стрічки свайпом) ==========
+function initPullToRefresh() {
+  const mainEl = document.getElementById("mainContent");
+  const videoEl = document.getElementById("viewVideo");
+  const indicator = document.getElementById("ptrIndicator");
+  const ptrText = document.getElementById("ptrText");
+  if (!mainEl || !indicator) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let pulling = false;
+  let refreshing = false;
+  const threshold = 65;
+
+  function canPull() {
+    if (refreshing) return false;
+    if (state.tab === "feed") return mainEl.scrollTop <= 0;
+    if (state.tab === "video") return videoEl.scrollTop <= 0;
+    return false;
+  }
+
+  mainEl.addEventListener("touchstart", (e) => {
+    if (!canPull()) return;
+    startY = e.touches[0].clientY;
+    currentY = startY;
+    pulling = true;
+    indicator.style.transition = "none";
+  }, { passive: true });
+
+  mainEl.addEventListener("touchmove", (e) => {
+    if (!pulling || refreshing) return;
+    currentY = e.touches[0].clientY;
+    const diff = currentY - startY;
+
+    if (diff > 0 && canPull()) {
+      const pullDist = Math.min(diff * 0.5, 90);
+      indicator.style.height = pullDist + "px";
+      indicator.style.opacity = Math.min(pullDist / threshold, 1);
+      ptrText.textContent = pullDist >= threshold ? "Відпусти, щоб оновити" : "Потягни вниз для оновлення";
+    } else {
+      pulling = false;
+      indicator.style.height = "0px";
+      indicator.style.opacity = "0";
+    }
+  }, { passive: true });
+
+  mainEl.addEventListener("touchend", async () => {
+    if (!pulling || refreshing) return;
+    pulling = false;
+    const diff = (currentY - startY) * 0.5;
+    indicator.style.transition = "height 0.25s ease, opacity 0.25s ease";
+
+    if (diff >= threshold) {
+      refreshing = true;
+      indicator.classList.add("loading");
+      indicator.style.height = "52px";
+      indicator.style.opacity = "1";
+      ptrText.textContent = "Оновлення стрічки...";
+
+      await loadFromSupabase();
+
+      setTimeout(() => {
+        indicator.classList.remove("loading");
+        indicator.style.height = "0px";
+        indicator.style.opacity = "0";
+        refreshing = false;
+        toast("Стрічку оновлено ✓");
+      }, 450);
+    } else {
+      indicator.style.height = "0px";
+      indicator.style.opacity = "0";
+    }
+  });
+}
+
 document.getElementById("regRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaCitiesList"));
 document.getElementById("editRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaEditCitiesList"));
 updateCityDatalist("Харків", "uaCitiesList");
 updateCityDatalist("Харків", "uaEditCitiesList");
 
+initPullToRefresh();
 initEmojiPicker();
 checkAuthGate();
 renderAll();
