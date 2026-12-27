@@ -1597,10 +1597,11 @@ async function loadFromSupabase() {
   } catch (e) {}
 }
 
-async function syncUserToSupabase(u) {
-  if (!sb || !u) return;
+// ========== ОНОВЛЕНА ФУНКЦІЯ (НЕ СТВОРЮЄ ДУБЛІКАТИ ПРИ ЗМІНІ НІКНЕЙМУ) ==========
+async function syncUserToSupabase(u, oldHandle = null) {
+  if (!sb || !u) return { ok: true };
   try {
-    const { error } = await sb.from("vuk_users").upsert({
+    const payload = {
       handle: u.handle,
       name: u.name,
       city: u.city,
@@ -1611,14 +1612,33 @@ async function syncUserToSupabase(u) {
       verified_phone: !!u.verifiedPhone,
       bio: u.bio || "",
       avatar: u.avatar || null
-    }, { onConflict: "handle" });
+    };
+
+    let error = null;
+
+    if (oldHandle && oldHandle !== u.handle) {
+      // Оновлюємо існуючий рядок за СТАРИМ handle замість створення нового
+      const res = await sb
+        .from("vuk_users")
+        .update(payload)
+        .eq("handle", oldHandle);
+      error = res.error;
+    } else {
+      const res = await sb
+        .from("vuk_users")
+        .upsert(payload, { onConflict: "handle" });
+      error = res.error;
+    }
 
     if (error) {
-      toast("Помилка оновлення профілю в базі");
-      return;
+      toast("Помилка оновлення профілю: " + (error.message || "спробуй інший нікнейм"));
+      return { ok: false, error };
     }
     setDbStatus(true);
-  } catch (e) {}
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e };
+  }
 }
 
 async function syncPostToSupabase(p) {
@@ -2350,22 +2370,67 @@ function openEditProfile() {
   updateEditAvatarPreview();
   document.getElementById("editProfileModal").classList.remove("hidden");
 }
-document.getElementById("saveProfileBtn").addEventListener("click", () => {
+
+// ========== ОНОВЛЕНЕ ЗБЕРЕЖЕННЯ ПРОФІЛЮ ==========
+document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+  const oldHandle = state.user.handle;
   const newHandle = document.getElementById("editHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-  if (newHandle.toLowerCase() === ADMIN_HANDLE && state.user.handle.toLowerCase() !== ADMIN_HANDLE) {
+
+  if (newHandle && newHandle.length < 3) {
+    toast("Нікнейм — мінімум 3 латинські символи.");
+    return;
+  }
+  if (newHandle.toLowerCase() === ADMIN_HANDLE && oldHandle.toLowerCase() !== ADMIN_HANDLE) {
     toast("Цей нікнейм зарезервований адміністратором!");
     return;
   }
-  state.user.name = document.getElementById("editName").value.trim() || state.user.name;
-  state.user.handle = newHandle || state.user.handle;
-  state.user.region = document.getElementById("editRegion").value;
-  state.user.city = document.getElementById("editCityName").value.trim() || state.user.region;
-  state.user.bio = document.getElementById("editBio").value.trim();
+
+  const finalHandle = newHandle || oldHandle;
+
+  // Перевіряємо, чи новий нікнейм не зайнятий іншим користувачем
+  if (finalHandle.toLowerCase() !== oldHandle.toLowerCase()) {
+    const taken = (state.realUsers || []).some(
+      u => (u.handle || "").toLowerCase() === finalHandle.toLowerCase()
+    );
+    if (taken) {
+      toast("Цей нікнейм уже зайнятий іншим користувачем!");
+      return;
+    }
+  }
+
+  const updatedUser = {
+    ...state.user,
+    name: document.getElementById("editName").value.trim() || state.user.name,
+    handle: finalHandle,
+    region: document.getElementById("editRegion").value,
+    city: document.getElementById("editCityName").value.trim() || document.getElementById("editRegion").value,
+    bio: document.getElementById("editBio").value.trim()
+  };
+
+  const res = await syncUserToSupabase(updatedUser, oldHandle);
+  if (!res || !res.ok) return;
+
+  state.user = updatedUser;
   lsSet("vuk_user_auth", state.user);
-  syncUserToSupabase(state.user).then(() => loadFromSupabase());
+
+  // Оновлюємо handle у локальних постах користувача
+  if (finalHandle !== oldHandle) {
+    state.posts.forEach(p => {
+      if ((p.handle || "").toLowerCase() === oldHandle.toLowerCase()) {
+        p.handle = finalHandle;
+        p.author = updatedUser.name;
+      }
+    });
+    saveAll();
+  }
+
+  await loadFromSupabase();
   updateAdminOnlineUI();
-  closeOverlay("editProfileModal"); renderProfile(); toast("Профіль оновлено");
+  closeOverlay("editProfileModal");
+  renderProfile();
+  toast("Профіль оновлено ✓");
 });
+
 function logoutUser() {
   state.user = null; localStorage.removeItem("vuk_user_auth");
   document.getElementById("authModeTabs").classList.remove("hidden");
