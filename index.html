@@ -3506,6 +3506,7 @@ document.getElementById("startCallBtn").addEventListener("click", () => {
   const pair = [state.user.handle.toLowerCase(), f.handle.toLowerCase()].sort().join("_");
   const roomId = "call_" + pair;
   const title = `Дзвінок: ${f.name}`;
+  window._callingPeerHandle = f.handle;
   if (callSignalingChannel) {
     callSignalingChannel.send({
       type: "broadcast",
@@ -3562,6 +3563,8 @@ function createPeerConnection(peerId) {
       remoteAudios[peerId] = audio;
     }
     audio.srcObject = e.streams[0];
+    audio.setAttribute("playsinline", "");
+    audio.volume = speakerLoud ? 1.0 : 0.35;
     audio.play().catch(() => {});
   };
 
@@ -3631,9 +3634,19 @@ async function joinCustomRoom(r, isCaller = false) {
     .on("broadcast", { event: "join" }, async ({ payload }) => {
       if (!payload || payload.from === myVoiceId) return;
       const pc = createPeerConnection(payload.from);
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: offer } });
+      // Offer робить лише один учасник (у кого більший ID), щоб не було конфлікту
+      if (myVoiceId > payload.from) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: offer } });
+      }
+    })
+    .on("broadcast", { event: "leave" }, ({ payload }) => {
+      if (!payload || payload.from === myVoiceId) return;
+      if (state.activeRoom && String(state.activeRoom.id).startsWith("call_")) {
+        toast("Співрозмовник завершив дзвінок");
+        leaveRoom(true);
+      }
     })
     .on("broadcast", { event: "signal" }, async ({ payload }) => {
       if (!payload || payload.to !== myVoiceId || payload.from === myVoiceId) return;
@@ -3680,8 +3693,29 @@ function renderSpeakers() {
 document.getElementById("minimizeRoomBtn").addEventListener("click", () => { document.getElementById("roomPane").classList.add("hidden"); document.getElementById("miniRoomBar").classList.remove("hidden"); });
 document.getElementById("expandRoomBtn").addEventListener("click", () => { document.getElementById("miniRoomBar").classList.add("hidden"); document.getElementById("roomPane").classList.remove("hidden"); });
 
-async function leaveRoom() {
+async function leaveRoom(fromRemote = false) {
   const finishedRoom = state.activeRoom;
+  if (!fromRemote && finishedRoom && String(finishedRoom.id).startsWith("call_")) {
+    if (voiceChannel) {
+      try {
+        voiceChannel.send({
+          type: "broadcast",
+          event: "leave",
+          payload: { from: myVoiceId, roomId: finishedRoom.id }
+        });
+      } catch (e) {}
+    }
+    if (callSignalingChannel && window._callingPeerHandle) {
+      try {
+        callSignalingChannel.send({
+          type: "broadcast",
+          event: "call_cancel",
+          payload: { to: window._callingPeerHandle, roomId: finishedRoom.id }
+        });
+      } catch (e) {}
+    }
+  }
+  window._callingPeerHandle = null;
   cleanupVoice();
   state.activeRoom = null;
   state.micOn = false;
@@ -3701,8 +3735,8 @@ async function leaveRoom() {
     if (state.tab === "messages") renderMessages();
   }
 }
-document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
-document.getElementById("leaveMiniRoomBtn").addEventListener("click", leaveRoom);
+document.getElementById("leaveRoomBtn").addEventListener("click", () => leaveRoom(false));
+document.getElementById("leaveMiniRoomBtn").addEventListener("click", () => leaveRoom(false));
 
 document.getElementById("toggleMicBtn").addEventListener("click", async () => {
   state.micOn = !state.micOn;
@@ -3985,12 +4019,12 @@ let speakerLoud = true;
 function applyAudioOutputMode() {
   const btn = document.getElementById("toggleSpeakerBtn");
   if (btn) {
-    btn.textContent = speakerLoud ? "🔊 Гучний" : "🔈 Динамік";
+    btn.textContent = speakerLoud ? "🔊 Гучний" : "🔈 Тихіше";
     btn.classList.toggle("primary", speakerLoud);
   }
   Object.values(remoteAudios).forEach(audio => {
     try {
-      audio.volume = speakerLoud ? 1.0 : 0.45;
+      audio.volume = speakerLoud ? 1.0 : 0.35;
     } catch (e) {}
   });
 }
@@ -3999,7 +4033,7 @@ document.getElementById("toggleSpeakerBtn")?.addEventListener("click", async () 
   speakerLoud = !speakerLoud;
   applyAudioOutputMode();
   if (!speakerLoud) {
-    toast("Звичайний режим (тихіше). Для вушного динаміка у браузері на телефоні обери аудіовихід у шторці пристрою.");
+    toast("Увімкнено тихий режим (браузер/iOS не дозволяє сайту перемикати вушний динамік — за потреби обери його у шторці телефону)");
   } else {
     toast("Увімкнено гучний зв'язок 🔊");
   }
