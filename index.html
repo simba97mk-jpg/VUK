@@ -334,11 +334,27 @@ button { background: none; border: none; cursor: pointer; }
       </div>
 
       <div id="authModeTabs" class="auth-tabs">
-        <button class="auth-tab active" id="tabAuthTg">✈️ Telegram (+380)</button>
-        <button class="auth-tab" id="tabAuthEmail">✉️ Google / Email</button>
+        <button class="auth-tab active" id="tabAuthLogin">🔑 Вхід</button>
+        <button class="auth-tab" id="tabAuthTg">✈️ Telegram</button>
+        <button class="auth-tab" id="tabAuthEmail">✉️ Email</button>
       </div>
 
-      <div id="authStepTgPhone">
+      <div id="authStepLogin">
+        <p class="auth-desc" style="margin-bottom:10px;">
+          Увійди за номером телефону <b>+380</b>, <b>Email</b> або <b>@нікнеймом</b> та паролем:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input id="loginIdentifier" class="input" type="text" placeholder="+380..., email або @нікнейм">
+          <input id="loginPassword" class="input" type="password" placeholder="Твій пароль">
+          <div id="loginError" class="auth-error hidden"></div>
+          <button id="loginSubmitBtn" class="btn-full yellow">🔑 Увійти у ВУК</button>
+        </div>
+        <p class="auth-note" style="margin-top:10px;">
+          Ще немає акаунта? Обери <b>Telegram</b> або <b>Email</b> вгорі.
+        </p>
+      </div>
+
+      <div id="authStepTgPhone" class="hidden">
         <p class="auth-desc" style="margin-bottom:10px;">
           Щоб отримати код, спочатку відкрий нашого бота <b>@vuk_auth_bot</b>, натисни <b>Start</b> та поділись номером:
         </p>
@@ -396,8 +412,10 @@ button { background: none; border: none; cursor: pointer; }
           <span class="field-label">Твоє місто / селище (у профілі):</span>
           <input id="regCityName" class="input" type="text" list="uaCitiesList" maxlength="32" placeholder="Почни вводити місто...">
           <datalist id="uaCitiesList"></datalist>
+          <span class="field-label">Придумай пароль (для наступного входу):</span>
+          <input id="regPassword" class="input" type="password" minlength="6" placeholder="Мінімум 6 символів">
           <div id="regError" class="auth-error hidden"></div>
-          <button id="finishRegBtn" class="btn-full">Увійти у ВУК</button>
+          <button id="finishRegBtn" class="btn-full">Зареєструватися та увійти</button>
         </div>
       </div>
     </div>
@@ -926,8 +944,11 @@ document.getElementById("saveSecurityBtn").addEventListener("click", async () =>
 
   state.user.phone = phone;
   state.user.email = email;
-  if (newPass && sb) {
-    try { await sb.auth.updateUser({ password: newPass }); } catch (e) {}
+  if (newPass) {
+    state.user.password = newPass;
+    if (sb) {
+      try { await sb.auth.updateUser({ password: newPass }); } catch (e) {}
+    }
   }
   lsSet("vuk_user_auth", state.user);
   await syncUserToSupabase(state.user);
@@ -1708,6 +1729,9 @@ async function syncUserToSupabase(u, oldHandle = null) {
       bio: u.bio || "",
       avatar: u.avatar || null
     };
+    if (u.password) {
+      payload.password = u.password;
+    }
 
     let error = null;
 
@@ -1808,21 +1832,89 @@ function checkAuthGate() {
   }
   updateAdminOnlineUI();
 }
-document.getElementById("tabAuthTg").addEventListener("click", () => {
-  document.getElementById("tabAuthTg").classList.add("active");
-  document.getElementById("tabAuthEmail").classList.remove("active");
-  document.getElementById("authStepTgPhone").classList.remove("hidden");
-  document.getElementById("authStepTgCode").classList.add("hidden");
-  document.getElementById("authStepEmail").classList.add("hidden");
-  document.getElementById("authStepProfile").classList.add("hidden");
-});
-document.getElementById("tabAuthEmail").addEventListener("click", () => {
-  document.getElementById("tabAuthEmail").classList.add("active");
-  document.getElementById("tabAuthTg").classList.remove("active");
-  document.getElementById("authStepEmail").classList.remove("hidden");
-  document.getElementById("authStepTgPhone").classList.add("hidden");
-  document.getElementById("authStepTgCode").classList.add("hidden");
-  document.getElementById("authStepProfile").classList.add("hidden");
+function setAuthTab(mode) {
+  document.getElementById("tabAuthLogin")?.classList.toggle("active", mode === "login");
+  document.getElementById("tabAuthTg")?.classList.toggle("active", mode === "tg");
+  document.getElementById("tabAuthEmail")?.classList.toggle("active", mode === "email");
+  document.getElementById("authStepLogin")?.classList.toggle("hidden", mode !== "login");
+  document.getElementById("authStepTgPhone")?.classList.toggle("hidden", mode !== "tg");
+  document.getElementById("authStepTgCode")?.classList.add("hidden");
+  document.getElementById("authStepEmail")?.classList.toggle("hidden", mode !== "email");
+  document.getElementById("authStepProfile")?.classList.add("hidden");
+}
+document.getElementById("tabAuthLogin")?.addEventListener("click", () => setAuthTab("login"));
+document.getElementById("tabAuthTg")?.addEventListener("click", () => setAuthTab("tg"));
+document.getElementById("tabAuthEmail")?.addEventListener("click", () => setAuthTab("email"));
+
+document.getElementById("loginSubmitBtn")?.addEventListener("click", async () => {
+  const rawIdent = document.getElementById("loginIdentifier").value.trim();
+  const pass = document.getElementById("loginPassword").value;
+  const err = document.getElementById("loginError");
+  err.classList.add("hidden");
+
+  if (!rawIdent) { err.textContent = "Введи номер телефону, Email або @нікнейм."; err.classList.remove("hidden"); return; }
+  if (!pass || pass.length < 4) { err.textContent = "Введи пароль."; err.classList.remove("hidden"); return; }
+
+  const btn = document.getElementById("loginSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Перевірка...";
+
+  try {
+    if (!sb) throw new Error("Немає підключення до бази даних.");
+    let identClean = rawIdent.replace(/^@/, "").trim();
+    const digitsOnly = rawIdent.replace(/\D/g, "");
+    let phoneNorm = "";
+    if (digitsOnly.length === 12 && digitsOnly.startsWith("380")) phoneNorm = "+" + digitsOnly;
+    else if (digitsOnly.length === 10 && digitsOnly.startsWith("0")) phoneNorm = "+38" + digitsOnly;
+    else if (digitsOnly.length === 9 && UA_OP_CODES.has(digitsOnly.slice(0, 2))) phoneNorm = "+380" + digitsOnly;
+
+    let query = sb.from("vuk_users").select("*").limit(5);
+    if (phoneNorm) {
+      query = query.or(`phone.eq.${phoneNorm},handle.ilike.${identClean}`);
+    } else if (identClean.includes("@")) {
+      query = query.or(`email.ilike.${identClean},handle.ilike.${identClean}`);
+    } else {
+      query = query.ilike("handle", identClean);
+    }
+
+    const { data, error } = await query;
+    if (error) throw new Error(error.message || "Помилка запиту до бази.");
+    if (!data || !data.length) throw new Error("Користувача не знайдено. Перевір логін або зареєструйся.");
+
+    const u = data.find(x => (x.password || "") === pass);
+    if (!u) {
+      throw new Error("Невірний пароль.");
+    }
+
+    state.user = {
+      name: u.name || u.handle,
+      handle: u.handle,
+      city: u.city || "Україна",
+      region: u.region || u.city || "Україна",
+      phone: u.phone || "",
+      email: u.email || "",
+      authMethod: u.auth_method || "password",
+      verifiedPhone: !!u.verified_phone,
+      bio: u.bio || "Користувач ВУК — В УКРАЇНІ",
+      avatar: u.avatar || null,
+      password: u.password || pass
+    };
+    lsSet("vuk_user_auth", state.user);
+    document.getElementById("authGate").classList.add("hidden");
+    initRealtimePresence();
+    initRealtimeChat();
+    initCallSignaling();
+    await loadFromSupabase();
+    updateAdminOnlineUI();
+    renderAll();
+    toast(`З поверненням, ${state.user.name}!`);
+  } catch (e) {
+    err.textContent = e.message || "Не вдалося увійти.";
+    err.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔑 Увійти у ВУК";
+  }
 });
 document.getElementById("phoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
 document.getElementById("regPhoneInput").addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
@@ -1939,8 +2031,10 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   const handle = document.getElementById("regHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
   const region = document.getElementById("regRegion").value;
   const city = document.getElementById("regCityName").value.trim() || region;
+  const regPass = (document.getElementById("regPassword")?.value || "").trim();
   const err = document.getElementById("regError"); err.classList.add("hidden");
   if (name.length < 2) { err.textContent = "Вкажи ім'я (мінімум 2 символи)."; err.classList.remove("hidden"); return; }
+  if (regPass.length < 6) { err.textContent = "Придумай пароль (мінімум 6 символів)."; err.classList.remove("hidden"); return; }
   if (handle.length < 3) { err.textContent = "Нікнейм — мінімум 3 латинські символи."; err.classList.remove("hidden"); return; }
   if (handle.toLowerCase() === ADMIN_HANDLE && (!state.user || state.user.handle.toLowerCase() !== ADMIN_HANDLE)) {
     err.textContent = "Цей нікнейм зарезервований адміністратором.";
@@ -1952,7 +2046,7 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
     const raw = document.getElementById("regPhoneInput").value.replace(/\D/g, "");
     if (raw.length === 9 && UA_OP_CODES.has(raw.slice(0,2))) phone = "+380" + raw;
   }
-  state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ", avatar: null };
+  state.user = { name, handle, city, region, phone: phone || "", email: state.pendingEmail || "", password: regPass, authMethod: state.authMethod, verifiedPhone: state.authMethod === "telegram", bio: "Користувач ВУК — В УКРАЇНІ", avatar: null };
   lsSet("vuk_user_auth", state.user);
   syncUserToSupabase(state.user).then(() => loadFromSupabase());
   document.getElementById("authGate").classList.add("hidden");
@@ -2913,9 +3007,7 @@ function logoutUser() {
   document.getElementById("authStepProfile").classList.add("hidden");
   document.getElementById("authStepTgCode").classList.add("hidden");
   document.getElementById("authStepEmail").classList.add("hidden");
-  document.getElementById("authStepTgPhone").classList.remove("hidden");
-  document.getElementById("tabAuthTg").classList.add("active");
-  document.getElementById("tabAuthEmail").classList.remove("active");
+  setAuthTab("login");
   checkAuthGate(); toast("Ви вийшли з акаунта");
 }
 
