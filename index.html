@@ -658,6 +658,151 @@ html, body {
 .post-menu-item:active { transform: scale(0.98); background: var(--elevated); }
 .post-menu-item.danger { color: var(--danger); }
 
+
+/* === ВУК: ПРЕМІУМ ОНОВЛЕННЯ (ВАРІАНТ А + ЗБІЛЬШЕННЯ КНОПОК ТА ШРИФТІВ) === */
+
+/* 1. Збільшена смужка сторіс та чіткіші рамки */
+.story-item {
+  min-width: 78px !important;
+  max-width: 84px !important;
+  gap: 7px !important;
+}
+.story-ring {
+  width: 72px !important;
+  height: 72px !important;
+  padding: 3px !important;
+}
+.story-ring-inner {
+  padding: 2.5px !important;
+}
+.story-name {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+.story-add-badge {
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 18px !important;
+}
+
+/* 2. Збільшення шрифтів усіх кнопок, іконок та хрестиків закриття */
+button,
+.pill-btn,
+.chip,
+.act-btn,
+.post-menu-item {
+  font-size: 15px !important;
+}
+.pill-btn {
+  padding: 9px 16px !important;
+  min-height: 38px !important;
+}
+.sheet-close,
+.modal-close,
+[aria-label="Закрити"],
+button[onclick*="close"],
+.story-header button {
+  font-size: 26px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+.post-more-btn {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 22px !important;
+}
+.act-btn svg,
+.settings-icon-svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* 3. Варіант А: Мінімалістичний профіль (чиста сітка + кнопки вгорі праворуч) */
+.profile-head {
+  position: relative !important;
+  padding: 16px 16px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.profile-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  justify-content: flex-start !important;
+}
+.profile-story-ring {
+  width: 88px !important;
+  height: 88px !important;
+  padding: 3px !important;
+}
+.profile-av {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: 30px !important;
+}
+.profile-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--border) !important;
+  text-align: center !important;
+  font-size: 13.5px !important;
+}
+.profile-stats strong,
+.profile-stats b {
+  display: block;
+  font-size: 17px !important;
+  color: var(--text) !important;
+  font-weight: 700 !important;
+}
+.profile-header-actions {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  display: flex !important;
+  gap: 8px !important;
+  z-index: 5 !important;
+}
+.profile-header-actions button {
+  min-width: 38px !important;
+  height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 4. Індикатор фонового оновлення */
+#bg-refresh-badge {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-60px);
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  z-index: 9999;
+  backdrop-filter: blur(12px);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+#bg-refresh-badge.show {
+  transform: translateX(-50%) translateY(0);
+}
 </style>
 </head>
 <body>
@@ -3550,7 +3695,7 @@ function renderProfile() {
             <button type="button" class="story-add-badge" style="bottom:0;right:0;" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
           </div>`;
         })()}
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <div class="profile-header-actions">
           <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
           <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
@@ -4313,6 +4458,44 @@ function toggleBlockUser(handle) {
   renderAll();
 }
 
+</script>
+
+<script>
+// === ФОНОВЕ ОНОВЛЕННЯ ДАНИХ БЕЗ ПЕРЕЗАВАНТАЖЕННЯ ===
+(function initBackgroundRefresh() {
+  const badge = document.createElement("div");
+  badge.id = "bg-refresh-badge";
+  badge.textContent = "↻ Оновлення...";
+  document.body.appendChild(badge);
+
+  let isRefreshing = false;
+
+  async function runBgRefresh(showIndicator = false) {
+    if (isRefreshing || document.hidden || !window.state?.user) return;
+    isRefreshing = true;
+    if (showIndicator) badge.classList.add("show");
+    try {
+      const tasks = [];
+      if (typeof loadPosts === "function") tasks.push(loadPosts());
+      if (typeof loadStories === "function") tasks.push(loadStories());
+      if (typeof loadChats === "function") tasks.push(loadChats());
+      await Promise.allSettled(tasks);
+    } finally {
+      isRefreshing = false;
+      if (showIndicator) {
+        setTimeout(() => badge.classList.remove("show"), 900);
+      }
+    }
+  }
+
+  // Тихе фонове оновлення кожні 45 секунд
+  setInterval(() => runBgRefresh(false), 45000);
+
+  // Миттєве оновлення при поверненні у застосунок / вкладку
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) runBgRefresh(true);
+  });
+})();
 </script>
 </body>
 </html>
