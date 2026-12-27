@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2449,6 +2452,14 @@ function initCallSignaling() {
       document.getElementById("incCallerHandle").textContent = "@" + (payload.from || "user");
       const av = document.getElementById("incCallerAv");
       if (av) av.innerHTML = avatarInnerHtml(payload.fromName, payload.from);
+      state.notifications.unshift({
+        id: "n" + Date.now(),
+        text: `📞 Вхідний дзвінок від ${payload.fromName || payload.from} (@${payload.from})`,
+        time: "щойно",
+        read: false
+      });
+      saveAll();
+      updateBadges();
       document.getElementById("incomingCallModal").classList.remove("hidden");
       startRingtone();
     })
@@ -2488,12 +2499,15 @@ document.getElementById("acceptCallBtn").addEventListener("click", () => {
 document.getElementById("declineCallBtn").addEventListener("click", () => {
   stopRingtone();
   closeOverlay("incomingCallModal");
-  if (incomingCallData && callSignalingChannel) {
-    callSignalingChannel.send({
-      type: "broadcast",
-      event: "call_decline",
-      payload: { to: incomingCallData.from, roomId: incomingCallData.roomId }
-    });
+  if (incomingCallData) {
+    sendMessageToSupabase(incomingCallData.from, "📞 Відхилено голосовий дзвінок");
+    if (callSignalingChannel) {
+      callSignalingChannel.send({
+        type: "broadcast",
+        event: "call_decline",
+        payload: { to: incomingCallData.from, roomId: incomingCallData.roomId }
+      });
+    }
   }
   incomingCallData = null;
 });
@@ -2519,6 +2533,7 @@ document.getElementById("startCallBtn").addEventListener("click", () => {
       }
     });
   }
+  sendMessageToSupabase(f.handle, "📞 Вихідний голосовий дзвінок");
   joinCustomRoom({ id: roomId, title, city: f.region || f.city || "Україна", listeners: 2, speakers: [state.user.name, f.name] }, true);
 });
 
