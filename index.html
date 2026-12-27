@@ -10,387 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ВУК — В УКРАЇНІ</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-// ========== СТОРІС (STORIES) — 24 ГОДИНИ ==========
-let activeStoryGroupIndex = 0;
-let activeStoryItemIndex = 0;
-let storyGroups = [];
-let storyProgressTimer = null;
-let storyMediaFile = null;
-let storyMediaData = null;
-
-function getSeenStoriesSet() {
-  return new Set(lsGet("vuk_seen_stories", []));
-}
-function markStorySeenLocal(id) {
-  const s = getSeenStoriesSet();
-  s.add(id);
-  lsSet("vuk_seen_stories", [...s]);
-}
-
-async function loadStoriesFromSupabase() {
-  if (!sb) return;
-  try {
-    const nowIso = new Date().toISOString();
-    const { data, error } = await sb
-      .from("vuk_stories")
-      .select("*")
-      .gt("expires_at", nowIso)
-      .order("created_at", { ascending: true })
-      .limit(200);
-    if (!error && Array.isArray(data)) {
-      state.stories = data.map(s => ({
-        id: s.id,
-        handle: s.handle,
-        author: s.author || s.handle,
-        media_url: s.media_url,
-        media_type: s.media_type || "image",
-        caption: s.caption || "",
-        viewers: Array.isArray(s.viewers) ? s.viewers : [],
-        created_at: s.created_at,
-        expires_at: s.expires_at
-      }));
-      lsSet("vuk_stories", state.stories);
-    }
-  } catch (e) {}
-}
-
-function buildStoryGroups() {
-  const now = Date.now();
-  const active = (state.stories || []).filter(s => {
-    if (!s.expires_at) return true;
-    return new Date(s.expires_at).getTime() > now;
-  });
-  const map = new Map();
-  active.forEach(s => {
-    const low = (s.handle || "").toLowerCase();
-    if (!map.has(low)) {
-      map.set(low, { handle: s.handle, author: s.author || s.handle, items: [] });
-    }
-    map.get(low).items.push(s);
-  });
-  const seen = getSeenStoriesSet();
-  const meLow = (state.user?.handle || "").toLowerCase();
-  const groups = [...map.values()].map(g => ({
-    ...g,
-    hasUnseen: g.items.some(i => !seen.has(i.id))
-  }));
-  groups.sort((a, b) => {
-    const aMe = (a.handle || "").toLowerCase() === meLow ? 1 : 0;
-    const bMe = (b.handle || "").toLowerCase() === meLow ? 1 : 0;
-    if (aMe !== bMe) return bMe - aMe;
-    if (a.hasUnseen !== b.hasUnseen) return b.hasUnseen ? 1 : -1;
-    return 0;
-  });
-  return groups;
-}
-
-function getUserStoryStatus(handle) {
-  if (!handle) return { hasStory: false, hasUnseen: false, groupIdx: -1 };
-  const groups = buildStoryGroups();
-  const low = String(handle).toLowerCase();
-  const idx = groups.findIndex(g => (g.handle || "").toLowerCase() === low);
-  if (idx < 0) return { hasStory: false, hasUnseen: false, groupIdx: -1 };
-  return { hasStory: true, hasUnseen: groups[idx].hasUnseen, groupIdx: idx };
-}
-
-function openStoryByHandle(handle, fallbackName) {
-  const st = getUserStoryStatus(handle);
-  if (st.hasStory && st.groupIdx >= 0) {
-    openStoryGroup(st.groupIdx);
-  } else {
-    viewAvatar(handle, fallbackName || handle);
-  }
-}
-
-function renderStoriesBar() {
-  const groups = buildStoryGroups();
-  const meLow = (state.user?.handle || "").toLowerCase();
-  const myGroupIdx = groups.findIndex(g => (g.handle || "").toLowerCase() === meLow);
-
-  let html = `
-    <div class="story-item" onclick="${myGroupIdx >= 0 ? `openStoryGroup(${myGroupIdx})` : 'openCreateStoryModal()'}">
-      <div class="story-ring ${myGroupIdx >= 0 ? (groups[myGroupIdx].hasUnseen ? '' : 'seen') : 'add-ring'}">
-        <div class="story-ring-inner">
-          <div class="avatar" style="background:var(--blue);">${state.user ? avatarInnerHtml(state.user.name, state.user.handle) : '+'}</div>
-        </div>
-        <button type="button" class="story-add-badge" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
-      </div>
-      <div class="story-name">${myGroupIdx >= 0 ? 'Ваша сторіс' : 'Додати'}</div>
-    </div>`;
-
-  groups.forEach((g, idx) => {
-    if ((g.handle || "").toLowerCase() === meLow) return;
-    html += `
-      <div class="story-item" onclick="openStoryGroup(${idx})">
-        <div class="story-ring ${g.hasUnseen ? '' : 'seen'}">
-          <div class="story-ring-inner">
-            <div class="avatar" style="background:#0057B7;">${avatarInnerHtml(g.author, g.handle)}</div>
-          </div>
-        </div>
-        <div class="story-name ${g.hasUnseen ? '' : 'seen'}">${escapeHtml((g.author || g.handle).split(' ')[0])}</div>
-      </div>`;
-  });
-
-  return `<div class="stories-bar">${html}</div>`;
-}
-
-function openCreateStoryModal() {
-  storyMediaFile = null;
-  storyMediaData = null;
-  const inp = document.getElementById("storyMediaInput");
-  if (inp) inp.value = "";
-  const pr = document.getElementById("storyMediaPreview");
-  if (pr) { pr.innerHTML = ""; pr.classList.add("hidden"); }
-  const cap = document.getElementById("storyCaptionInput");
-  if (cap) cap.value = "";
-  document.getElementById("createStoryModal").classList.remove("hidden");
-}
-
-document.getElementById("storyMediaInput")?.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  storyMediaFile = file;
-  const isVid = file.type.startsWith("video/");
-  const pr = document.getElementById("storyMediaPreview");
-  if (isVid) {
-    const url = URL.createObjectURL(file);
-    storyMediaData = null;
-    pr.innerHTML = `<video src="${url}" controls muted style="width:100%;max-height:240px;border-radius:12px;background:#000;"></video>`;
-    pr.classList.remove("hidden");
-  } else {
-    const r = new FileReader();
-    r.onload = () => {
-      storyMediaData = r.result;
-      pr.innerHTML = `<img src="${r.result}" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;">`;
-      pr.classList.remove("hidden");
-    };
-    r.readAsDataURL(file);
-  }
-});
-
-document.getElementById("publishStoryBtn")?.addEventListener("click", async () => {
-  if (!state.user) return;
-  if (!storyMediaFile && !storyMediaData) return toast("Обери фото або відео для сторіс!");
-  const btn = document.getElementById("publishStoryBtn");
-  btn.disabled = true;
-  btn.textContent = "Публікація...";
-
-  const isVid = storyMediaFile && storyMediaFile.type.startsWith("video/");
-  let mediaUrl = storyMediaData || null;
-  if (storyMediaFile && sb) {
-    const uploaded = await uploadPhotoToStorage(storyMediaFile);
-    if (uploaded) mediaUrl = uploaded;
-    else if (isVid) {
-      btn.disabled = false;
-      btn.textContent = "✨ Опублікувати сторіс";
-      return;
-    }
-  }
-  if (!mediaUrl) {
-    btn.disabled = false;
-    btn.textContent = "✨ Опублікувати сторіс";
-    return toast("Не вдалося завантажити файл");
-  }
-
-  const caption = document.getElementById("storyCaptionInput").value.trim();
-  const now = new Date();
-  const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const newStory = {
-    id: "st" + Date.now() + Math.random().toString(36).slice(2, 5),
-    handle: state.user.handle,
-    author: state.user.name,
-    media_url: mediaUrl,
-    media_type: isVid ? "video" : "image",
-    caption,
-    viewers: [],
-    created_at: now.toISOString(),
-    expires_at: expires.toISOString()
-  };
-
-  if (!state.stories) state.stories = [];
-  state.stories.push(newStory);
-  lsSet("vuk_stories", state.stories);
-
-  if (sb) {
-    try {
-      await sb.from("vuk_stories").insert(newStory);
-    } catch (e) {
-      toast("Помилка збереження в базу: перевір таблицю vuk_stories");
-    }
-  }
-
-  btn.disabled = false;
-  btn.textContent = "✨ Опублікувати сторіс";
-  closeOverlay("createStoryModal");
-  renderAll();
-  toast("Сторіс опубліковано на 24 години ✨");
-});
-
-function openStoryGroup(groupIdx) {
-  storyGroups = buildStoryGroups();
-  if (!storyGroups[groupIdx]) return;
-  activeStoryGroupIndex = groupIdx;
-  const seen = getSeenStoriesSet();
-  const firstUnseen = storyGroups[groupIdx].items.findIndex(i => !seen.has(i.id));
-  activeStoryItemIndex = firstUnseen >= 0 ? firstUnseen : 0;
-  document.getElementById("storyViewerModal").classList.remove("hidden");
-  showCurrentStoryItem();
-}
-
-function showCurrentStoryItem() {
-  clearTimeout(storyProgressTimer);
-  const group = storyGroups[activeStoryGroupIndex];
-  if (!group) return closeStoryViewer();
-  const item = group.items[activeStoryItemIndex];
-  if (!item) return closeStoryViewer();
-
-  const progWrap = document.getElementById("storyProgressWrap");
-  progWrap.innerHTML = group.items.map((_, i) => {
-    const w = i < activeStoryItemIndex ? "100%" : "0%";
-    return `<div class="story-progress-bg"><div class="story-progress-fill" id="stProg_${i}" style="width:${w};"></div></div>`;
-  }).join("");
-
-  document.getElementById("storyViewerName").textContent = item.author || item.handle;
-  document.getElementById("storyViewerTime").textContent = formatAgo(item.created_at);
-  document.getElementById("storyViewerAv").innerHTML = avatarInnerHtml(item.author, item.handle);
-  document.getElementById("storyViewerAuthorBtn").onclick = () => {
-    closeStoryViewer();
-    openUserProfile(item.handle);
-  };
-
-  const capEl = document.getElementById("storyViewerCaption");
-  if (item.caption) {
-    capEl.textContent = item.caption;
-    capEl.classList.remove("hidden");
-  } else {
-    capEl.classList.add("hidden");
-  }
-
-  const isMe = state.user && (state.user.handle || "").toLowerCase() === (item.handle || "").toLowerCase();
-  const ownerBar = document.getElementById("storyViewerOwnerBar");
-  if (isMe || isAdminUser()) {
-    ownerBar.classList.remove("hidden");
-    const vc = Array.isArray(item.viewers) ? item.viewers.length : 0;
-    document.getElementById("storyViewersCountBtn").textContent = `👁️ ${vc} переглядів`;
-  } else {
-    ownerBar.classList.add("hidden");
-  }
-
-  markStorySeenLocal(item.id);
-  if (state.user?.handle && !isMe) {
-    if (!Array.isArray(item.viewers)) item.viewers = [];
-    if (!item.viewers.some(v => (v || "").toLowerCase() === state.user.handle.toLowerCase())) {
-      item.viewers.push(state.user.handle);
-      lsSet("vuk_stories", state.stories);
-      if (sb) {
-        sb.from("vuk_stories").update({ viewers: item.viewers }).eq("id", item.id).then(() => {});
-      }
-    }
-  }
-
-  const mediaWrap = document.getElementById("storyMediaWrap");
-  const activeFill = document.getElementById(`stProg_${activeStoryItemIndex}`);
-
-  if (item.media_type === "video") {
-    mediaWrap.innerHTML = `<video id="activeStoryVideo" src="${item.media_url}" autoplay playsinline controls style="width:100%;height:100%;object-fit:cover;"></video>`;
-    const vid = document.getElementById("activeStoryVideo");
-    vid.onended = () => nextStoryItem();
-    vid.ontimeupdate = () => {
-      if (vid.duration && activeFill) {
-        activeFill.style.transition = "none";
-        activeFill.style.width = ((vid.currentTime / vid.duration) * 100) + "%";
-      }
-    };
-  } else {
-    mediaWrap.innerHTML = `<img src="${item.media_url}" alt="">`;
-    requestAnimationFrame(() => {
-      if (activeFill) {
-        activeFill.style.transition = "width 5s linear";
-        activeFill.style.width = "100%";
-      }
-    });
-    storyProgressTimer = setTimeout(() => nextStoryItem(), 5000);
-  }
-}
-
-function nextStoryItem() {
-  clearTimeout(storyProgressTimer);
-  const group = storyGroups[activeStoryGroupIndex];
-  if (!group) return closeStoryViewer();
-  if (activeStoryItemIndex < group.items.length - 1) {
-    activeStoryItemIndex++;
-    showCurrentStoryItem();
-  } else if (activeStoryGroupIndex < storyGroups.length - 1) {
-    activeStoryGroupIndex++;
-    activeStoryItemIndex = 0;
-    showCurrentStoryItem();
-  } else {
-    closeStoryViewer();
-  }
-}
-
-function prevStoryItem() {
-  clearTimeout(storyProgressTimer);
-  if (activeStoryItemIndex > 0) {
-    activeStoryItemIndex--;
-    showCurrentStoryItem();
-  } else if (activeStoryGroupIndex > 0) {
-    activeStoryGroupIndex--;
-    activeStoryItemIndex = Math.max(0, storyGroups[activeStoryGroupIndex].items.length - 1);
-    showCurrentStoryItem();
-  } else {
-    showCurrentStoryItem();
-  }
-}
-
-function closeStoryViewer() {
-  clearTimeout(storyProgressTimer);
-  const mediaWrap = document.getElementById("storyMediaWrap");
-  if (mediaWrap) mediaWrap.innerHTML = "";
-  document.getElementById("storyViewerModal").classList.add("hidden");
-  renderAll();
-}
-
-function openStoryViewersList() {
-  clearTimeout(storyProgressTimer);
-  const group = storyGroups[activeStoryGroupIndex];
-  const item = group?.items[activeStoryItemIndex];
-  const listEl = document.getElementById("storyViewersList");
-  const viewers = Array.isArray(item?.viewers) ? item.viewers : [];
-  if (!viewers.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">Поки що ніхто не подивився.</div>`;
-  } else {
-    listEl.innerHTML = viewers.map(h => {
-      const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === String(h).toLowerCase()) || { handle: h, name: "@" + h };
-      return `
-        <div class="list-item" style="border-radius:10px;cursor:pointer;" onclick="closeOverlay('storyViewersModal');closeStoryViewer();openUserProfile('${escapeHtml(u.handle)}')">
-          <div class="avatar" style="background:#0057B7;width:36px;height:36px;font-size:13px;">${avatarInnerHtml(u.name, u.handle)}</div>
-          <div class="list-main">
-            <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
-            <div class="list-sub">@${escapeHtml(u.handle)}</div>
-          </div>
-        </div>`;
-    }).join("");
-  }
-  document.getElementById("storyViewersModal").classList.remove("hidden");
-}
-
-async function deleteCurrentStory() {
-  const group = storyGroups[activeStoryGroupIndex];
-  const item = group?.items[activeStoryItemIndex];
-  if (!item || !confirm("Видалити цю сторіс?")) return;
-  clearTimeout(storyProgressTimer);
-  state.stories = (state.stories || []).filter(s => s.id !== item.id);
-  lsSet("vuk_stories", state.stories);
-  if (sb) {
-    try { await sb.from("vuk_stories").delete().eq("id", item.id); } catch (e) {}
-  }
-  toast("Сторіс видалено 🗑️");
-  closeStoryViewer();
-}
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #000000;
@@ -3068,4 +2688,1198 @@ function renderMessages() {
     return bTime - aTime;
   });
 
-  c
+  const filterBar = `
+    <div class="city-strip" style="padding:8px 14px;border-bottom:1px solid var(--border);">
+      <button class="chip ${state.chatFilter === "all" ? "active" : ""}" onclick="state.chatFilter='all';renderMessages()">Усі</button>
+      <button class="chip ${state.chatFilter === "pinned" ? "active" : ""}" onclick="state.chatFilter='pinned';renderMessages()">⭐ Обрані</button>
+      <button class="chip ${state.chatFilter === "archived" ? "active" : ""}" onclick="state.chatFilter='archived';renderMessages()">📦 Архів (${archived.size})</button>
+    </div>`;
+
+  const chatsHtml = filterBar + (people.length ? people.map(f => {
+    const low = f.handle.toLowerCase();
+    const isPin = pinned.has(low);
+    const isArch = archived.has(low);
+    const chatKey = getCanonicalChatKey(f.handle);
+    const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
+    const unread = state.unreadChats[low] || 0;
+    const prefix = last && last.from === "me" ? "Ви: " : "";
+    return `
+      <div class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')" style="cursor:pointer;">
+        <div class="avatar profile-clickable" style="background:${f.color}" title="Відкрити профіль" onclick="event.stopPropagation();openUserProfile('${escapeHtml(f.handle)}')">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="list-main">
+          <div class="list-title">
+            <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}</span>
+            <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
+          </div>
+          <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="В обрані" onclick="togglePinChat('${escapeHtml(f.handle)}', event)">${isPin ? "⭐" : "☆"}</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="${isArch ? "З архіву" : "В архів"}" onclick="toggleArchiveChat('${escapeHtml(f.handle)}', event)">📦</button>
+          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)">🗑️</button>
+        </div>
+      </div>`;
+  }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Немає чатів. Знайди людину через пошук 🔍 та підпишись або напиши першим.</div>`);
+
+  const roomsHtml = state.rooms.length ? state.rooms.map(r => `
+    <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
+    <div style="font-size:15px;font-weight:800;margin:8px 0 4px;">${escapeHtml(r.title)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">👥 ${r.listeners} слухають • ${escapeHtml((r.speakers || []).join(", "))}</div>
+    <button class="btn-full" onclick="joinRoom('${r.id}')">Приєднатися</button></div>`).join("") :
+    `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Активних голосових кімнат ще немає. Натисни <b>+ Кімната</b>, щоб створити першу!</div>`;
+
+  document.getElementById("viewMessages").innerHTML = `
+    <div class="section-head"><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
+    <div class="seg-tabs">
+      <button class="seg-btn ${state.msgMode === "chats" ? "active" : ""}" onclick="state.msgMode='chats';renderMessages()">Чати</button>
+      <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Голосові</button>
+    </div>
+    ${state.msgMode === "chats" ? chatsHtml : roomsHtml}`;
+}
+
+function openChat(fid) {
+  const peerKey = getCanonicalChatKey(fid);
+  state.activeChatId = peerKey;
+  markChatAsRead(peerKey);
+  const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
+  document.getElementById("chatFriendName").textContent = `${f.name || f.handle} (@${f.handle})`;
+  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle);
+  document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
+  document.getElementById("chatPane").classList.remove("hidden");
+  renderChatMessages();
+  loadChatHistory(peerKey);
+}
+function renderChatMessages() {
+  const box = document.getElementById("chatMessages");
+  const peerKey = getCanonicalChatKey(state.activeChatId);
+  box.innerHTML = (state.chats[peerKey] || []).map(m => `<div class="msg ${m.from === "me" ? "me" : "them"}"><div>${escapeHtml(m.text)}</div>${m.sharedPost ? `<div class="shared-preview"><b>${escapeHtml(m.sharedPost.author)}:</b> ${escapeHtml(m.sharedPost.text)}...</div>` : ""}<div style="font-size:10px;opacity:0.65;margin-top:3px;text-align:right;">${escapeHtml(m.time)}</div></div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+document.getElementById("closeChatBtn").addEventListener("click", () => {
+  state.activeChatId = null;
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
+  document.getElementById("chatPane").classList.add("hidden");
+  if (state.tab === "messages") renderMessages();
+});
+function submitChatInput() {
+  const inp = document.getElementById("chatInput"), txt = inp.value.trim(); if (!txt || !state.activeChatId) return;
+  inp.value = "";
+  document.getElementById("emojiPicker").classList.add("hidden");
+  document.getElementById("toggleEmojiBtn").classList.remove("active");
+  sendMessageToSupabase(state.activeChatId, txt);
+}
+document.getElementById("sendChatBtn").addEventListener("click", submitChatInput);
+document.getElementById("chatInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); submitChatInput(); }
+});
+// ========== ГЛОБАЛЬНИЙ СИГНАЛІНГ ДЗВІНКІВ + WEBRTC (МЕЛОДІЯ, ICE-ЧЕРГА, ЕМОДЗІ) ==========
+let callSignalingChannel = null;
+let incomingCallData = null;
+let ringtoneTimer = null;
+let ringtoneCtx = null;
+
+function playRingbackOnce() {
+  if (!getSettings().soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!ringtoneCtx) ringtoneCtx = new AudioCtx();
+    const ctx = ringtoneCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(425, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.06, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  } catch (e) {}
+}
+
+function setVoiceStatus(text) {
+  const el = document.getElementById("activeRoomMeta");
+  if (el && state.activeRoom) {
+    el.textContent = `${state.activeRoom.city || "Україна"} • ${text}`;
+  }
+}
+
+function playRingtoneOnce() {
+  if (!getSettings().soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!ringtoneCtx) ringtoneCtx = new AudioCtx();
+    const ctx = ringtoneCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.18);
+    osc.frequency.setValueAtTime(783.99, now + 0.36);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.7);
+  } catch (e) {}
+}
+
+function startRingtone() {
+  stopRingtone();
+  playRingtoneOnce();
+  ringtoneTimer = setInterval(playRingtoneOnce, 1800);
+}
+
+function stopRingtone() {
+  if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+}
+
+function initCallSignaling() {
+  if (!sb || !state.user || !state.user.handle) return;
+  console.log("[VUK Call] Ініціалізація сигналінгу для:", state.user.handle);
+  if (callSignalingChannel) {
+    try { sb.removeChannel(callSignalingChannel); } catch (e) {}
+  }
+  callSignalingChannel = sb.channel("vuk_calls_global");
+  callSignalingChannel
+    .on("broadcast", { event: "call_invite" }, ({ payload }) => {
+      if (!payload || !state.user?.handle) return;
+      if ((payload.to || "").toLowerCase() !== state.user.handle.toLowerCase()) return;
+      if (state.activeRoom) return; // вже у дзвінку
+      incomingCallData = payload;
+      document.getElementById("incCallerName").textContent = payload.fromName || payload.from;
+      document.getElementById("incCallerHandle").textContent = "@" + (payload.from || "user");
+      const av = document.getElementById("incCallerAv");
+      if (av) av.innerHTML = avatarInnerHtml(payload.fromName, payload.from);
+      state.notifications.unshift({
+        id: "n" + Date.now(),
+        text: `📞 Вхідний дзвінок від ${payload.fromName || payload.from} (@${payload.from})`,
+        time: "щойно",
+        read: false
+      });
+      saveAll();
+      updateBadges();
+      document.getElementById("incomingCallModal").classList.remove("hidden");
+      startRingtone();
+    })
+    .on("broadcast", { event: "call_cancel" }, ({ payload }) => {
+      if (!payload || !incomingCallData) return;
+      if (payload.roomId === incomingCallData.roomId) {
+        incomingCallData = null;
+        stopRingtone();
+        closeOverlay("incomingCallModal");
+      }
+    })
+    .on("broadcast", { event: "call_decline" }, ({ payload }) => {
+      if (!payload || !state.user?.handle) return;
+      if ((payload.to || "").toLowerCase() === state.user.handle.toLowerCase()) {
+        toast("Співрозмовник відхилив дзвінок");
+        leaveRoom();
+      }
+    })
+    .subscribe();
+}
+
+document.getElementById("acceptCallBtn").addEventListener("click", () => {
+  stopRingtone();
+  closeOverlay("incomingCallModal");
+  if (!incomingCallData) return;
+  const data = incomingCallData;
+  incomingCallData = null;
+  joinCustomRoom({
+    id: data.roomId,
+    title: data.title || `Дзвінок: ${data.fromName || data.from}`,
+    city: data.city || "Україна",
+    listeners: 2,
+    speakers: [data.fromName || data.from, state.user.name]
+  });
+});
+
+document.getElementById("declineCallBtn").addEventListener("click", () => {
+  stopRingtone();
+  closeOverlay("incomingCallModal");
+  if (incomingCallData) {
+    sendMessageToSupabase(incomingCallData.from, "📞 Відхилено голосовий дзвінок");
+    if (callSignalingChannel) {
+      callSignalingChannel.send({
+        type: "broadcast",
+        event: "call_decline",
+        payload: { to: incomingCallData.from, roomId: incomingCallData.roomId }
+      });
+    }
+  }
+  incomingCallData = null;
+});
+
+document.getElementById("startCallBtn").addEventListener("click", () => {
+  const peerHandle = state.activeChatId;
+  if (!peerHandle) return;
+  const f = getAllPeople().find(x => x.handle.toLowerCase() === peerHandle.toLowerCase()) || { handle: peerHandle, name: "@" + peerHandle, city: "Україна" };
+  const pair = [state.user.handle.toLowerCase(), f.handle.toLowerCase()].sort().join("_");
+  const roomId = "call_" + pair;
+  const title = `Дзвінок: ${f.name}`;
+  if (callSignalingChannel) {
+    callSignalingChannel.send({
+      type: "broadcast",
+      event: "call_invite",
+      payload: {
+        from: state.user.handle,
+        fromName: state.user.name,
+        to: f.handle,
+        roomId,
+        title,
+        city: f.region || f.city || "Україна"
+      }
+    });
+  }
+  sendMessageToSupabase(f.handle, "📞 Вихідний голосовий дзвінок");
+  joinCustomRoom({ id: roomId, title, city: f.region || f.city || "Україна", listeners: 2, speakers: [state.user.name, f.name] }, true);
+});
+
+// ========== WEBRTC ГОЛОСОВІ КІМНАТИ (РЕАЛЬНИЙ ЗВУК) ==========
+let voiceChannel = null;
+const peerConnections = {}; // { peerId: RTCPeerConnection }
+const remoteAudios = {};    // { peerId: HTMLAudioElement }
+const pendingIceQueues = {}; // { peerId: RTCIceCandidateInit[] }
+const myVoiceId = (state.user?.handle || "guest") + "_" + Math.random().toString(36).slice(2, 6);
+
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+function createPeerConnection(peerId) {
+  if (peerConnections[peerId]) return peerConnections[peerId];
+  const pc = new RTCPeerConnection(RTC_CONFIG);
+
+  if (micStream) {
+    micStream.getTracks().forEach(track => pc.addTrack(track, micStream));
+  }
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate && voiceChannel) {
+      voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: peerId, candidate: e.candidate } });
+    }
+  };
+
+  pc.ontrack = (e) => {
+    let audio = remoteAudios[peerId];
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+      remoteAudios[peerId] = audio;
+    }
+    audio.srcObject = e.streams[0];
+    audio.play().catch(() => {});
+  };
+
+  peerConnections[peerId] = pc;
+  return pc;
+}
+
+function cleanupVoice() {
+  Object.values(peerConnections).forEach(pc => { try { pc.close(); } catch (e) {} });
+  Object.keys(peerConnections).forEach(k => delete peerConnections[k]);
+  Object.values(remoteAudios).forEach(a => { try { a.remove(); } catch (e) {} });
+  Object.keys(remoteAudios).forEach(k => delete remoteAudios[k]);
+  Object.keys(pendingIceQueues).forEach(k => delete pendingIceQueues[k]);
+  if (voiceChannel && sb) {
+    try { sb.removeChannel(voiceChannel); } catch (e) {}
+    voiceChannel = null;
+  }
+}
+
+function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region || "Харків", true); document.getElementById("createRoomModal").classList.remove("hidden"); }
+document.getElementById("submitRoomBtn").addEventListener("click", () => {
+  const title = document.getElementById("newRoomTitle").value.trim(); if (!title) return toast("Вкажи назву");
+  const r = { id: "r" + Date.now(), title, city: document.getElementById("newRoomCity").value, listeners: 1, speakers: [state.user.name] };
+  state.rooms.unshift(r); saveAll(); syncRoomToSupabase(r); closeOverlay("createRoomModal"); joinRoom(r.id);
+});
+function joinRoom(rid) { const r = state.rooms.find(x => x.id === rid); if (r) joinCustomRoom(r); }
+
+async function joinCustomRoom(r, isCaller = false) {
+  cleanupVoice();
+  state.activeRoom = r;
+  state.micOn = false;
+  document.getElementById("activeRoomTitle").textContent = r.title;
+  document.getElementById("activeRoomMeta").textContent = `${r.city || "Україна"} • Підключення мікрофона...`;
+  document.getElementById("miniRoomTitle").textContent = r.title;
+  document.getElementById("miniRoomBar").classList.add("hidden");
+  document.getElementById("roomPane").classList.remove("hidden");
+
+  const btn = document.getElementById("toggleMicBtn");
+  btn.textContent = "🎙 Мікрофон";
+  btn.style.background = "var(--blue)";
+
+  // Пробуємо одразу увімкнути мікрофон при вході в кімнату / дзвінок
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.micOn = true;
+    btn.textContent = "🎙 Мікрофон УВІМК";
+    btn.style.background = "var(--success)";
+  } catch (e) {
+    state.micOn = false;
+    toast("Надай доступ до мікрофона, щоб тебе чули!");
+  }
+
+  if (isCaller) {
+    playRingbackOnce();
+    setVoiceStatus("Виклик... очікуємо відповідь");
+  } else {
+    setVoiceStatus(state.micOn ? "Мікрофон активний • Підключення..." : "Без мікрофона • Підключення...");
+  }
+
+  renderSpeakers();
+  clearInterval(roomInterval);
+  roomInterval = setInterval(renderSpeakers, 2200);
+
+  if (!sb) return;
+  voiceChannel = sb.channel("vuk_voice_" + r.id);
+  voiceChannel
+    .on("broadcast", { event: "join" }, async ({ payload }) => {
+      if (!payload || payload.from === myVoiceId) return;
+      const pc = createPeerConnection(payload.from);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: offer } });
+    })
+    .on("broadcast", { event: "signal" }, async ({ payload }) => {
+      if (!payload || payload.to !== myVoiceId || payload.from === myVoiceId) return;
+      const pc = createPeerConnection(payload.from);
+      if (payload.sdp) {
+        await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        if (pendingIceQueues[payload.from]) {
+          for (const cand of pendingIceQueues[payload.from]) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          }
+          delete pendingIceQueues[payload.from];
+        }
+        if (payload.sdp.type === "offer") {
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          voiceChannel.send({ type: "broadcast", event: "signal", payload: { from: myVoiceId, to: payload.from, sdp: answer } });
+        }
+      } else if (payload.candidate) {
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        } else {
+          if (!pendingIceQueues[payload.from]) pendingIceQueues[payload.from] = [];
+          pendingIceQueues[payload.from].push(payload.candidate);
+        }
+      }
+    })
+    .on("broadcast", { event: "emoji" }, ({ payload }) => {
+      if (payload && payload.emoji) spawnEmojiLocal(payload.emoji);
+    })
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        setVoiceStatus(state.micOn ? "У мережі • Мікрофон УВІМК" : "У мережі • Натисни «Мікрофон»");
+        voiceChannel.send({ type: "broadcast", event: "join", payload: { from: myVoiceId } });
+      }
+    });
+}
+
+function renderSpeakers() {
+  if (!state.activeRoom) return;
+  const list = [...new Set([...(state.activeRoom.speakers || []), state.user.name])];
+  const ai = state.micOn ? list.length - 1 : Math.floor(Math.random() * list.length);
+  document.getElementById("roomSpeakersGrid").innerHTML = list.map((n, i) => `<div><div class="speaker-av ${i === ai ? "speaking-ring" : ""}" style="background:${i % 2 === 0 ? "#0057B7" : "#374151"}">${escapeHtml(n[0])}</div><div style="font-size:12px;font-weight:600;">${escapeHtml(n)}</div></div>`).join("");
+}
+document.getElementById("minimizeRoomBtn").addEventListener("click", () => { document.getElementById("roomPane").classList.add("hidden"); document.getElementById("miniRoomBar").classList.remove("hidden"); });
+document.getElementById("expandRoomBtn").addEventListener("click", () => { document.getElementById("miniRoomBar").classList.add("hidden"); document.getElementById("roomPane").classList.remove("hidden"); });
+
+async function leaveRoom() {
+  const finishedRoom = state.activeRoom;
+  cleanupVoice();
+  state.activeRoom = null;
+  state.micOn = false;
+  clearInterval(roomInterval);
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  document.getElementById("roomPane").classList.add("hidden");
+  document.getElementById("miniRoomBar").classList.add("hidden");
+
+  // Автоматично видаляємо голосову кімнату зі списку та бази Supabase по завершенні
+  if (finishedRoom && finishedRoom.id && !String(finishedRoom.id).startsWith("call_")) {
+    const rid = finishedRoom.id;
+    state.rooms = state.rooms.filter(r => r.id !== rid);
+    saveAll();
+    if (sb) {
+      try { await sb.from("vuk_rooms").delete().eq("id", rid); } catch (e) {}
+    }
+    if (state.tab === "messages") renderMessages();
+  }
+}
+document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
+document.getElementById("leaveMiniRoomBtn").addEventListener("click", leaveRoom);
+
+document.getElementById("toggleMicBtn").addEventListener("click", async () => {
+  state.micOn = !state.micOn;
+  const btn = document.getElementById("toggleMicBtn");
+
+  if (state.micOn) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      Object.values(peerConnections).forEach(pc => {
+        const senders = pc.getSenders();
+        micStream.getTracks().forEach(track => {
+          const existing = senders.find(s => s.track && s.track.kind === "audio");
+          if (existing) existing.replaceTrack(track);
+          else pc.addTrack(track, micStream);
+        });
+      });
+      if (voiceChannel) {
+        voiceChannel.send({ type: "broadcast", event: "join", payload: { from: myVoiceId } });
+      }
+      btn.textContent = "🎙 Мікрофон УВІМК";
+      btn.style.background = "var(--success)";
+    } catch (e) {
+      state.micOn = false;
+      toast("Дозволь доступ до мікрофона в браузері!");
+    }
+  } else {
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    btn.textContent = "🎙 Мікрофон";
+    btn.style.background = "var(--blue)";
+  }
+  renderSpeakers();
+});
+function spawnEmojiLocal(e) { const el = document.createElement("div"); el.className = "floating-emoji"; el.textContent = e; el.style.left = (20 + Math.random() * 60) + "%"; document.getElementById("roomPane").appendChild(el); setTimeout(() => el.remove(), 2000); }
+function spawnEmoji(e) {
+  spawnEmojiLocal(e);
+  if (voiceChannel) voiceChannel.send({ type: "broadcast", event: "emoji", payload: { emoji: e } });
+}
+document.getElementById("reactFireBtn").addEventListener("click", () => spawnEmoji("🔥"));
+document.getElementById("reactHeartBtn").addEventListener("click", () => spawnEmoji("💙"));
+document.getElementById("reactClapBtn").addEventListener("click", () => spawnEmoji("👏"));
+
+// ========== ПРОФІЛЬ ==========
+function renderProfile() {
+  if (!state.user) return;
+  const s = getSettings();
+  const archivedSet = new Set(lsGet("vuk_archived_ids", []));
+
+  const myPosts = state.posts.filter(p => p.handle === state.user.handle && !archivedSet.has(p.id));
+  const savedPosts = state.posts.filter(p => p.saved);
+  const archivedPosts = state.posts.filter(p => p.handle === state.user.handle && archivedSet.has(p.id));
+  const likedPosts = state.posts.filter(p => p.liked);
+
+  const listMap = { posts: myPosts, saved: savedPosts, archive: archivedPosts, liked: likedPosts };
+  const emptyMap = {
+    posts: "У тебе ще немає публікацій",
+    saved: "Немає збережених публікацій",
+    archive: "Архів порожній",
+    liked: "Ти ще не лайкнув жодного допису"
+  };
+  const list = listMap[state.profileTab] || myPosts;
+  const loc = state.user.region && state.user.city !== state.user.region ? `${state.user.city} (${state.user.region})` : state.user.city;
+
+  document.getElementById("viewProfile").innerHTML = `
+    <div class="profile-head">
+      <div class="profile-top">
+        ${(() => {
+          const st = getUserStoryStatus(state.user.handle);
+          const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
+          return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(state.user.handle)}','${escapeHtml(state.user.name)}')">
+            <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle)}</div>
+            <button type="button" class="story-add-badge" style="bottom:0;right:0;" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
+          </div>`;
+        })()}
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="pill-btn" onclick="openEditProfile()">Редагувати</button>
+          <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність">⚙️</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:18px;font-weight:800;">${escapeHtml(state.user.name)} ${s.privateAccount ? '<span style="font-size:13px;" title="Закритий акаунт">🔒</span>' : ""}</div>
+        <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
+        ${state.user.phone && !s.hidePhone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
+        ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
+        ${state.user.verifiedPhone ? `<span class="verified-pill">✓ Підтверджено через Telegram</span>` : ""}
+        <div style="font-size:13px;margin-top:8px;">${escapeHtml(state.user.bio || "")}</div>
+      </div>
+      <div class="profile-stats">
+        <span><b>${myPosts.length}</b> публікацій</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(state.user.handle)}','followers')"><b>${getFollowersList(state.user.handle).length}</b> підписників</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(state.user.handle)}','following')"><b>${getFollowingList(state.user.handle).length}</b> підписок</span>
+      </div>
+    </div>
+    <div class="tiktok-tabs">
+      <button class="tt-tab ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()">⊞<span>Пости</span></button>
+      <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()">🔖<span>Збережені</span></button>
+      <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()">🔒<span>Архів</span></button>
+      <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()">❤️<span>Вподобані</span></button>
+    </div>
+    ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
+}
+
+function openEditProfile() {
+  document.getElementById("editName").value = state.user.name;
+  document.getElementById("editHandle").value = state.user.handle;
+  document.getElementById("editCityName").value = state.user.city || "";
+  document.getElementById("editBio").value = state.user.bio || "";
+  const reg = state.user.region || "Харків";
+  fillRegionSelect("editRegion", reg, false);
+  updateCityDatalist(reg, "uaEditCitiesList");
+  updateEditAvatarPreview();
+  document.getElementById("editProfileModal").classList.remove("hidden");
+}
+
+// ========== ОНОВЛЕНЕ ЗБЕРЕЖЕННЯ ПРОФІЛЮ ==========
+document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+  const oldHandle = state.user.handle;
+  const newHandle = document.getElementById("editHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+
+  if (newHandle && newHandle.length < 3) {
+    toast("Нікнейм — мінімум 3 латинські символи.");
+    return;
+  }
+  if (newHandle.toLowerCase() === ADMIN_HANDLE && oldHandle.toLowerCase() !== ADMIN_HANDLE) {
+    toast("Цей нікнейм зарезервований адміністратором!");
+    return;
+  }
+
+  const finalHandle = newHandle || oldHandle;
+
+  if (finalHandle.toLowerCase() !== oldHandle.toLowerCase()) {
+    const taken = (state.realUsers || []).some(
+      u => (u.handle || "").toLowerCase() === finalHandle.toLowerCase()
+    );
+    if (taken) {
+      toast("Цей нікнейм уже зайнятий іншим користувачем!");
+      return;
+    }
+  }
+
+  const updatedUser = {
+    ...state.user,
+    name: document.getElementById("editName").value.trim() || state.user.name,
+    handle: finalHandle,
+    region: document.getElementById("editRegion").value,
+    city: document.getElementById("editCityName").value.trim() || document.getElementById("editRegion").value,
+    bio: document.getElementById("editBio").value.trim()
+  };
+
+  const res = await syncUserToSupabase(updatedUser, oldHandle);
+  if (!res || !res.ok) return;
+
+  state.user = updatedUser;
+  lsSet("vuk_user_auth", state.user);
+
+  if (finalHandle !== oldHandle) {
+    state.posts.forEach(p => {
+      if ((p.handle || "").toLowerCase() === oldHandle.toLowerCase()) {
+        p.handle = finalHandle;
+        p.author = updatedUser.name;
+      }
+    });
+    saveAll();
+  }
+
+  await loadFromSupabase();
+  updateAdminOnlineUI();
+  closeOverlay("editProfileModal");
+  renderProfile();
+  toast("Профіль оновлено ✓");
+});
+
+function logoutUser() {
+  state.user = null; localStorage.removeItem("vuk_user_auth");
+  document.getElementById("authModeTabs").classList.remove("hidden");
+  document.getElementById("authStepProfile").classList.add("hidden");
+  document.getElementById("authStepTgCode").classList.add("hidden");
+  document.getElementById("authStepEmail").classList.add("hidden");
+  setAuthTab("login");
+  checkAuthGate(); toast("Ви вийшли з акаунта");
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.getElementById({ feed:"viewFeed", video:"viewVideo", notif:"viewNotif", messages:"viewMessages", profile:"viewProfile" }[tab]).classList.remove("hidden");
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("cityStrip").classList.toggle("hidden", tab === "messages" || tab === "profile" || tab === "notif");
+  renderAll();
+}
+document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function updateBadges() {
+  const u = state.notifications.filter(n => !n.read).length;
+  const nb = document.getElementById("notifBadge");
+  if (nb) {
+    nb.textContent = u > 9 ? "9+" : u;
+    nb.classList.toggle("hidden", u === 0);
+  }
+
+  const totalMsgUnread = Object.values(state.unreadChats || {}).reduce((sum, n) => sum + n, 0);
+  const mb = document.getElementById("msgBadge");
+  if (mb) {
+    mb.textContent = totalMsgUnread > 9 ? "9+" : totalMsgUnread;
+    mb.classList.toggle("hidden", totalMsgUnread === 0);
+  }
+}
+
+function renderAll() {
+  renderCityStrip(); updateBadges(); updateAdminOnlineUI();
+  if (state.tab === "feed") renderFeed();
+  if (state.tab === "video") renderVideo();
+  if (state.tab === "notif") renderNotifs();
+  if (state.tab === "messages") renderMessages();
+  if (state.tab === "profile") renderProfile();
+}
+
+// ========== PULL-TO-REFRESH ==========
+function initPullToRefresh() {
+  const mainEl = document.getElementById("mainContent");
+  const videoEl = document.getElementById("viewVideo");
+  const indicator = document.getElementById("ptrIndicator");
+  const ptrText = document.getElementById("ptrText");
+  if (!mainEl || !indicator) return;
+
+  let startY = 0, currentY = 0, pulling = false, refreshing = false;
+  const threshold = 65;
+
+  function canPull() {
+    if (refreshing) return false;
+    if (state.tab === "video") return videoEl.scrollTop <= 0;
+    return mainEl.scrollTop <= 0;
+  }
+
+  mainEl.addEventListener("touchstart", (e) => {
+    if (!canPull()) return;
+    startY = e.touches[0].clientY; currentY = startY; pulling = true;
+    indicator.style.transition = "none";
+  }, { passive: true });
+
+  mainEl.addEventListener("touchmove", (e) => {
+    if (!pulling || refreshing) return;
+    currentY = e.touches[0].clientY;
+    const diff = currentY - startY;
+    if (diff > 0 && canPull()) {
+      const pullDist = Math.min(diff * 0.5, 90);
+      indicator.style.height = pullDist + "px";
+      indicator.style.opacity = Math.min(pullDist / threshold, 1);
+      ptrText.textContent = pullDist >= threshold ? "Відпусти, щоб оновити" : "Потягни вниз для оновлення";
+    } else {
+      pulling = false; indicator.style.height = "0px"; indicator.style.opacity = "0";
+    }
+  }, { passive: true });
+
+  mainEl.addEventListener("touchend", async () => {
+    if (!pulling || refreshing) return;
+    pulling = false;
+    const diff = (currentY - startY) * 0.5;
+    indicator.style.transition = "height 0.25s ease, opacity 0.25s ease";
+    if (diff >= threshold) {
+      refreshing = true; indicator.classList.add("loading");
+      indicator.style.height = "52px"; indicator.style.opacity = "1";
+      ptrText.textContent = "Оновлення всього...";
+      await loadFromSupabase();
+      setTimeout(() => {
+        indicator.classList.remove("loading");
+        indicator.style.height = "0px"; indicator.style.opacity = "0";
+        refreshing = false; toast("Оновлено ✓");
+      }, 450);
+    } else {
+      indicator.style.height = "0px"; indicator.style.opacity = "0";
+    }
+  });
+}
+
+// ========== ПЕРЕМИКАННЯ ДИНАМІКА (ГУЧНИЙ / РОЗМОВНИЙ) ==========
+let speakerLoud = true;
+function applyAudioOutputMode() {
+  const btn = document.getElementById("toggleSpeakerBtn");
+  if (btn) {
+    btn.textContent = speakerLoud ? "🔊 Гучний" : "🔈 Динамік";
+    btn.classList.toggle("primary", speakerLoud);
+  }
+  Object.values(remoteAudios).forEach(audio => {
+    try {
+      audio.volume = speakerLoud ? 1.0 : 0.45;
+    } catch (e) {}
+  });
+}
+
+document.getElementById("toggleSpeakerBtn")?.addEventListener("click", async () => {
+  speakerLoud = !speakerLoud;
+  applyAudioOutputMode();
+  if (!speakerLoud) {
+    toast("Звичайний режим (тихіше). Для вушного динаміка у браузері на телефоні обери аудіовихід у шторці пристрою.");
+  } else {
+    toast("Увімкнено гучний зв'язок 🔊");
+  }
+});
+
+// ========== ПЕРЕГЛЯД ПРОФІЛЮ БУДЬ-ЯКОГО КОРИСТУВАЧА ==========
+function openUserProfile(handle) {
+  if (!handle) return;
+  const low = String(handle).toLowerCase();
+  if (state.user && (state.user.handle || "").toLowerCase() === low) {
+    closeOverlay("searchUsersModal");
+    document.getElementById("userProfilePane")?.classList.add("hidden");
+    switchTab("profile");
+    return;
+  }
+
+  closeOverlay("searchUsersModal");
+  const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === low) || {
+    handle: handle,
+    name: "@" + handle,
+    city: "Україна",
+    region: "",
+    bio: ""
+  };
+  const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === low);
+  const loc = u.city && u.region && u.city !== u.region ? `${u.city} (${u.region})` : (u.city || u.region || "Україна");
+  const userPosts = state.posts.filter(p => (p.handle || "").toLowerCase() === low);
+
+  document.getElementById("userProfileHeader").textContent = "@" + u.handle;
+  document.getElementById("userProfileContent").innerHTML = `
+    <div class="profile-head">
+      <div class="profile-top">
+        ${(() => {
+          const st = getUserStoryStatus(u.handle);
+          const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
+          return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(u.handle)}','${escapeHtml(u.name || u.handle)}')">
+            <div class="profile-av">${avatarInnerHtml(u.name, u.handle)}</div>
+            ${isOn ? '<span class="online-dot" style="bottom:2px;right:2px;width:12px;height:12px;"></span>' : ""}
+          </div>`;
+        })()}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="pill-btn ${isFollowing(u.handle) ? '' : 'primary'}" onclick="toggleFollow('${escapeHtml(u.handle)}')">${isFollowing(u.handle) ? '✓ Ви підписані' : '+ Підписатися'}</button>
+          <button class="pill-btn primary" onclick="document.getElementById('userProfilePane').classList.add('hidden');openChat('${escapeHtml(u.handle)}')">💬 Написати</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:18px;font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
+        <div style="font-size:13px;color:var(--muted);">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
+        <div style="font-size:13px;margin-top:8px;">${escapeHtml(u.bio || "Користувач ВУК — В УКРАЇНІ")}</div>
+      </div>
+      <div class="profile-stats">
+        <span><b>${userPosts.length}</b> публікацій</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(u.handle)}','followers')"><b>${getFollowersList(u.handle).length}</b> підписників</span>
+        <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(u.handle)}','following')"><b>${getFollowingList(u.handle).length}</b> підписок</span>
+      </div>
+    </div>
+    ${userPosts.length ? userPosts.map(renderPostCard).join("") : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
+  `;
+  document.getElementById("userProfilePane").classList.remove("hidden");
+}
+
+document.getElementById("closeUserProfileBtn")?.addEventListener("click", () => {
+  document.getElementById("userProfilePane").classList.add("hidden");
+});
+
+// ========== СТОРІС (STORIES) — 24 ГОДИНИ ==========
+let activeStoryGroupIndex = 0;
+let activeStoryItemIndex = 0;
+let storyGroups = [];
+let storyProgressTimer = null;
+let storyMediaFile = null;
+let storyMediaData = null;
+
+function getSeenStoriesSet() {
+  return new Set(lsGet("vuk_seen_stories", []));
+}
+function markStorySeenLocal(id) {
+  const s = getSeenStoriesSet();
+  s.add(id);
+  lsSet("vuk_seen_stories", [...s]);
+}
+
+async function loadStoriesFromSupabase() {
+  if (!sb) return;
+  try {
+    const nowIso = new Date().toISOString();
+    const { data, error } = await sb
+      .from("vuk_stories")
+      .select("*")
+      .gt("expires_at", nowIso)
+      .order("created_at", { ascending: true })
+      .limit(200);
+    if (!error && Array.isArray(data)) {
+      state.stories = data.map(s => ({
+        id: s.id,
+        handle: s.handle,
+        author: s.author || s.handle,
+        media_url: s.media_url,
+        media_type: s.media_type || "image",
+        caption: s.caption || "",
+        viewers: Array.isArray(s.viewers) ? s.viewers : [],
+        created_at: s.created_at,
+        expires_at: s.expires_at
+      }));
+      lsSet("vuk_stories", state.stories);
+    }
+  } catch (e) {}
+}
+
+function buildStoryGroups() {
+  const now = Date.now();
+  const active = (state.stories || []).filter(s => {
+    if (!s.expires_at) return true;
+    return new Date(s.expires_at).getTime() > now;
+  });
+  const map = new Map();
+  active.forEach(s => {
+    const low = (s.handle || "").toLowerCase();
+    if (!map.has(low)) {
+      map.set(low, { handle: s.handle, author: s.author || s.handle, items: [] });
+    }
+    map.get(low).items.push(s);
+  });
+  const seen = getSeenStoriesSet();
+  const meLow = (state.user?.handle || "").toLowerCase();
+  const groups = [...map.values()].map(g => ({
+    ...g,
+    hasUnseen: g.items.some(i => !seen.has(i.id))
+  }));
+  groups.sort((a, b) => {
+    const aMe = (a.handle || "").toLowerCase() === meLow ? 1 : 0;
+    const bMe = (b.handle || "").toLowerCase() === meLow ? 1 : 0;
+    if (aMe !== bMe) return bMe - aMe;
+    if (a.hasUnseen !== b.hasUnseen) return b.hasUnseen ? 1 : -1;
+    return 0;
+  });
+  return groups;
+}
+
+function getUserStoryStatus(handle) {
+  if (!handle) return { hasStory: false, hasUnseen: false, groupIdx: -1 };
+  const groups = buildStoryGroups();
+  const low = String(handle).toLowerCase();
+  const idx = groups.findIndex(g => (g.handle || "").toLowerCase() === low);
+  if (idx < 0) return { hasStory: false, hasUnseen: false, groupIdx: -1 };
+  return { hasStory: true, hasUnseen: groups[idx].hasUnseen, groupIdx: idx };
+}
+
+function openStoryByHandle(handle, fallbackName) {
+  const st = getUserStoryStatus(handle);
+  if (st.hasStory && st.groupIdx >= 0) {
+    openStoryGroup(st.groupIdx);
+  } else {
+    viewAvatar(handle, fallbackName || handle);
+  }
+}
+
+function renderStoriesBar() {
+  const groups = buildStoryGroups();
+  const meLow = (state.user?.handle || "").toLowerCase();
+  const myGroupIdx = groups.findIndex(g => (g.handle || "").toLowerCase() === meLow);
+
+  let html = `
+    <div class="story-item" onclick="${myGroupIdx >= 0 ? `openStoryGroup(${myGroupIdx})` : 'openCreateStoryModal()'}">
+      <div class="story-ring ${myGroupIdx >= 0 ? (groups[myGroupIdx].hasUnseen ? '' : 'seen') : 'add-ring'}">
+        <div class="story-ring-inner">
+          <div class="avatar" style="background:var(--blue);">${state.user ? avatarInnerHtml(state.user.name, state.user.handle) : '+'}</div>
+        </div>
+        <button type="button" class="story-add-badge" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
+      </div>
+      <div class="story-name">${myGroupIdx >= 0 ? 'Ваша сторіс' : 'Додати'}</div>
+    </div>`;
+
+  groups.forEach((g, idx) => {
+    if ((g.handle || "").toLowerCase() === meLow) return;
+    html += `
+      <div class="story-item" onclick="openStoryGroup(${idx})">
+        <div class="story-ring ${g.hasUnseen ? '' : 'seen'}">
+          <div class="story-ring-inner">
+            <div class="avatar" style="background:#0057B7;">${avatarInnerHtml(g.author, g.handle)}</div>
+          </div>
+        </div>
+        <div class="story-name ${g.hasUnseen ? '' : 'seen'}">${escapeHtml((g.author || g.handle).split(' ')[0])}</div>
+      </div>`;
+  });
+
+  return `<div class="stories-bar">${html}</div>`;
+}
+
+function openCreateStoryModal() {
+  storyMediaFile = null;
+  storyMediaData = null;
+  const inp = document.getElementById("storyMediaInput");
+  if (inp) inp.value = "";
+  const pr = document.getElementById("storyMediaPreview");
+  if (pr) { pr.innerHTML = ""; pr.classList.add("hidden"); }
+  const cap = document.getElementById("storyCaptionInput");
+  if (cap) cap.value = "";
+  document.getElementById("createStoryModal").classList.remove("hidden");
+}
+
+document.getElementById("storyMediaInput")?.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  storyMediaFile = file;
+  const isVid = file.type.startsWith("video/");
+  const pr = document.getElementById("storyMediaPreview");
+  if (isVid) {
+    const url = URL.createObjectURL(file);
+    storyMediaData = null;
+    pr.innerHTML = `<video src="${url}" controls muted style="width:100%;max-height:240px;border-radius:12px;background:#000;"></video>`;
+    pr.classList.remove("hidden");
+  } else {
+    const r = new FileReader();
+    r.onload = () => {
+      storyMediaData = r.result;
+      pr.innerHTML = `<img src="${r.result}" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;">`;
+      pr.classList.remove("hidden");
+    };
+    r.readAsDataURL(file);
+  }
+});
+
+document.getElementById("publishStoryBtn")?.addEventListener("click", async () => {
+  if (!state.user) return;
+  if (!storyMediaFile && !storyMediaData) return toast("Обери фото або відео для сторіс!");
+  const btn = document.getElementById("publishStoryBtn");
+  btn.disabled = true;
+  btn.textContent = "Публікація...";
+
+  const isVid = storyMediaFile && storyMediaFile.type.startsWith("video/");
+  let mediaUrl = storyMediaData || null;
+  if (storyMediaFile && sb) {
+    const uploaded = await uploadPhotoToStorage(storyMediaFile);
+    if (uploaded) mediaUrl = uploaded;
+    else if (isVid) {
+      btn.disabled = false;
+      btn.textContent = "✨ Опублікувати сторіс";
+      return;
+    }
+  }
+  if (!mediaUrl) {
+    btn.disabled = false;
+    btn.textContent = "✨ Опублікувати сторіс";
+    return toast("Не вдалося завантажити файл");
+  }
+
+  const caption = document.getElementById("storyCaptionInput").value.trim();
+  const now = new Date();
+  const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const newStory = {
+    id: "st" + Date.now() + Math.random().toString(36).slice(2, 5),
+    handle: state.user.handle,
+    author: state.user.name,
+    media_url: mediaUrl,
+    media_type: isVid ? "video" : "image",
+    caption,
+    viewers: [],
+    created_at: now.toISOString(),
+    expires_at: expires.toISOString()
+  };
+
+  if (!state.stories) state.stories = [];
+  state.stories.push(newStory);
+  lsSet("vuk_stories", state.stories);
+
+  if (sb) {
+    try {
+      await sb.from("vuk_stories").insert(newStory);
+    } catch (e) {
+      toast("Помилка збереження в базу: перевір таблицю vuk_stories");
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = "✨ Опублікувати сторіс";
+  closeOverlay("createStoryModal");
+  renderAll();
+  toast("Сторіс опубліковано на 24 години ✨");
+});
+
+function openStoryGroup(groupIdx) {
+  storyGroups = buildStoryGroups();
+  if (!storyGroups[groupIdx]) return;
+  activeStoryGroupIndex = groupIdx;
+  const seen = getSeenStoriesSet();
+  const firstUnseen = storyGroups[groupIdx].items.findIndex(i => !seen.has(i.id));
+  activeStoryItemIndex = firstUnseen >= 0 ? firstUnseen : 0;
+  document.getElementById("storyViewerModal").classList.remove("hidden");
+  showCurrentStoryItem();
+}
+
+function showCurrentStoryItem() {
+  clearTimeout(storyProgressTimer);
+  const group = storyGroups[activeStoryGroupIndex];
+  if (!group) return closeStoryViewer();
+  const item = group.items[activeStoryItemIndex];
+  if (!item) return closeStoryViewer();
+
+  const progWrap = document.getElementById("storyProgressWrap");
+  progWrap.innerHTML = group.items.map((_, i) => {
+    const w = i < activeStoryItemIndex ? "100%" : "0%";
+    return `<div class="story-progress-bg"><div class="story-progress-fill" id="stProg_${i}" style="width:${w};"></div></div>`;
+  }).join("");
+
+  document.getElementById("storyViewerName").textContent = item.author || item.handle;
+  document.getElementById("storyViewerTime").textContent = formatAgo(item.created_at);
+  document.getElementById("storyViewerAv").innerHTML = avatarInnerHtml(item.author, item.handle);
+  document.getElementById("storyViewerAuthorBtn").onclick = () => {
+    closeStoryViewer();
+    openUserProfile(item.handle);
+  };
+
+  const capEl = document.getElementById("storyViewerCaption");
+  if (item.caption) {
+    capEl.textContent = item.caption;
+    capEl.classList.remove("hidden");
+  } else {
+    capEl.classList.add("hidden");
+  }
+
+  const isMe = state.user && (state.user.handle || "").toLowerCase() === (item.handle || "").toLowerCase();
+  const ownerBar = document.getElementById("storyViewerOwnerBar");
+  if (isMe || isAdminUser()) {
+    ownerBar.classList.remove("hidden");
+    const vc = Array.isArray(item.viewers) ? item.viewers.length : 0;
+    document.getElementById("storyViewersCountBtn").textContent = `👁️ ${vc} переглядів`;
+  } else {
+    ownerBar.classList.add("hidden");
+  }
+
+  markStorySeenLocal(item.id);
+  if (state.user?.handle && !isMe) {
+    if (!Array.isArray(item.viewers)) item.viewers = [];
+    if (!item.viewers.some(v => (v || "").toLowerCase() === state.user.handle.toLowerCase())) {
+      item.viewers.push(state.user.handle);
+      lsSet("vuk_stories", state.stories);
+      if (sb) {
+        sb.from("vuk_stories").update({ viewers: item.viewers }).eq("id", item.id).then(() => {});
+      }
+    }
+  }
+
+  const mediaWrap = document.getElementById("storyMediaWrap");
+  const activeFill = document.getElementById(`stProg_${activeStoryItemIndex}`);
+
+  if (item.media_type === "video") {
+    mediaWrap.innerHTML = `<video id="activeStoryVideo" src="${item.media_url}" autoplay playsinline controls style="width:100%;height:100%;object-fit:cover;"></video>`;
+    const vid = document.getElementById("activeStoryVideo");
+    vid.onended = () => nextStoryItem();
+    vid.ontimeupdate = () => {
+      if (vid.duration && activeFill) {
+        activeFill.style.transition = "none";
+        activeFill.style.width = ((vid.currentTime / vid.duration) * 100) + "%";
+      }
+    };
+  } else {
+    mediaWrap.innerHTML = `<img src="${item.media_url}" alt="">`;
+    requestAnimationFrame(() => {
+      if (activeFill) {
+        activeFill.style.transition = "width 5s linear";
+        activeFill.style.width = "100%";
+      }
+    });
+    storyProgressTimer = setTimeout(() => nextStoryItem(), 5000);
+  }
+}
+
+function nextStoryItem() {
+  clearTimeout(storyProgressTimer);
+  const group = storyGroups[activeStoryGroupIndex];
+  if (!group) return closeStoryViewer();
+  if (activeStoryItemIndex < group.items.length - 1) {
+    activeStoryItemIndex++;
+    showCurrentStoryItem();
+  } else if (activeStoryGroupIndex < storyGroups.length - 1) {
+    activeStoryGroupIndex++;
+    activeStoryItemIndex = 0;
+    showCurrentStoryItem();
+  } else {
+    closeStoryViewer();
+  }
+}
+
+function prevStoryItem() {
+  clearTimeout(storyProgressTimer);
+  if (activeStoryItemIndex > 0) {
+    activeStoryItemIndex--;
+    showCurrentStoryItem();
+  } else if (activeStoryGroupIndex > 0) {
+    activeStoryGroupIndex--;
+    activeStoryItemIndex = Math.max(0, storyGroups[activeStoryGroupIndex].items.length - 1);
+    showCurrentStoryItem();
+  } else {
+    showCurrentStoryItem();
+  }
+}
+
+function closeStoryViewer() {
+  clearTimeout(storyProgressTimer);
+  const mediaWrap = document.getElementById("storyMediaWrap");
+  if (mediaWrap) mediaWrap.innerHTML = "";
+  document.getElementById("storyViewerModal").classList.add("hidden");
+  renderAll();
+}
+
+function openStoryViewersList() {
+  clearTimeout(storyProgressTimer);
+  const group = storyGroups[activeStoryGroupIndex];
+  const item = group?.items[activeStoryItemIndex];
+  const listEl = document.getElementById("storyViewersList");
+  const viewers = Array.isArray(item?.viewers) ? item.viewers : [];
+  if (!viewers.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">Поки що ніхто не подивився.</div>`;
+  } else {
+    listEl.innerHTML = viewers.map(h => {
+      const u = (state.realUsers || []).find(x => (x.handle || "").toLowerCase() === String(h).toLowerCase()) || { handle: h, name: "@" + h };
+      return `
+        <div class="list-item" style="border-radius:10px;cursor:pointer;" onclick="closeOverlay('storyViewersModal');closeStoryViewer();openUserProfile('${escapeHtml(u.handle)}')">
+          <div class="avatar" style="background:#0057B7;width:36px;height:36px;font-size:13px;">${avatarInnerHtml(u.name, u.handle)}</div>
+          <div class="list-main">
+            <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
+            <div class="list-sub">@${escapeHtml(u.handle)}</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+  document.getElementById("storyViewersModal").classList.remove("hidden");
+}
+
+async function deleteCurrentStory() {
+  const group = storyGroups[activeStoryGroupIndex];
+  const item = group?.items[activeStoryItemIndex];
+  if (!item || !confirm("Видалити цю сторіс?")) return;
+  clearTimeout(storyProgressTimer);
+  state.stories = (state.stories || []).filter(s => s.id !== item.id);
+  lsSet("vuk_stories", state.stories);
+  if (sb) {
+    try { await sb.from("vuk_stories").delete().eq("id", item.id); } catch (e) {}
+  }
+  toast("Сторіс видалено 🗑️");
+  closeStoryViewer();
+}
+
+// ========== ЗАПУСК ДОДАТКУ ==========
+document.getElementById("regRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaCitiesList"));
+document.getElementById("editRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaEditCitiesList"));
+updateCityDatalist("Харків", "uaCitiesList");
+updateCityDatalist("Харків", "uaEditCitiesList");
+
+initPullToRefresh();
+initEmojiPicker();
+checkAuthGate();
+renderAll();
+loadFromSupabase();
+initRealtimePresence();
+initRealtimeChat();
+initCallSignaling();
+</script>
+</body>
+</html>
