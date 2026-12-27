@@ -3559,11 +3559,16 @@ function createPeerConnection(peerId) {
       audio = document.createElement("audio");
       audio.autoplay = true;
       audio.playsInline = true;
+      audio.setAttribute("playsinline", "");
+      audio.setAttribute("webkit-playsinline", "");
       document.body.appendChild(audio);
       remoteAudios[peerId] = audio;
     }
-    audio.srcObject = e.streams[0];
-    audio.setAttribute("playsinline", "");
+    const stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+    if (audio.srcObject !== stream) {
+      audio.srcObject = stream;
+    }
+    audio.muted = false;
     audio.volume = speakerLoud ? 1.0 : 0.35;
     audio.play().catch(() => {});
   };
@@ -3766,6 +3771,7 @@ document.getElementById("toggleMicBtn").addEventListener("click", async () => {
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     btn.textContent = "🎙 Мікрофон";
     btn.style.background = "var(--blue)";
+    ensureRemoteAudioPlaying();
   }
   renderSpeakers();
 });
@@ -4014,28 +4020,42 @@ function initPullToRefresh() {
   });
 }
 
-// ========== ПЕРЕМИКАННЯ ДИНАМІКА (ГУЧНИЙ / РОЗМОВНИЙ) ==========
+// ========== ПЕРЕМИКАННЯ ДИНАМІКА (ГУЧНИЙ / РОЗМОВНИЙ) + iOS ФІКС ==========
+const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 let speakerLoud = true;
+
+function ensureRemoteAudioPlaying() {
+  Object.values(remoteAudios).forEach(audio => {
+    try {
+      audio.muted = false;
+      audio.volume = speakerLoud ? 1.0 : 0.35;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      }
+    } catch (e) {}
+  });
+}
+
 function applyAudioOutputMode() {
   const btn = document.getElementById("toggleSpeakerBtn");
   if (btn) {
     btn.textContent = speakerLoud ? "🔊 Гучний" : "🔈 Тихіше";
     btn.classList.toggle("primary", speakerLoud);
   }
-  Object.values(remoteAudios).forEach(audio => {
-    try {
-      audio.volume = speakerLoud ? 1.0 : 0.35;
-    } catch (e) {}
-  });
+  ensureRemoteAudioPlaying();
 }
 
 document.getElementById("toggleSpeakerBtn")?.addEventListener("click", async () => {
   speakerLoud = !speakerLoud;
   applyAudioOutputMode();
-  if (!speakerLoud) {
-    toast("Увімкнено тихий режим (браузер/iOS не дозволяє сайту перемикати вушний динамік — за потреби обери його у шторці телефону)");
+  if (isIOSDevice) {
+    if (!speakerLoud) {
+      toast("Гучність зменшено. На iOS перемикання на вушний динамік доступне тільки в Пункті керування (шторка → вихід звуку).");
+    } else {
+      toast("Гучний зв'язок 🔊 (iOS керує виходом звуку через систему)");
+    }
   } else {
-    toast("Увімкнено гучний зв'язок 🔊");
+    toast(speakerLoud ? "Увімкнено гучний зв'язок 🔊" : "Увімкнено тихіший режим 🔈");
   }
 });
 
