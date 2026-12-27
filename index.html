@@ -81,7 +81,7 @@ button { background: none; border: none; cursor: pointer; }
   background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35);
   padding: 1px 6px; border-radius: 99px; cursor: pointer;
 }
-.top-actions { display: flex; align-items: center; gap: 6px; }
+.top-actions { display: flex; align-items: center; gap: 4px; }
 .icon-btn {
   width: 36px; height: 36px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -176,9 +176,9 @@ button { background: none; border: none; cursor: pointer; }
 .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); width: 100%; text-align: left; }
 .list-item:active { background: var(--surface); }
 .list-main { flex: 1; min-width: 0; }
-.list-title { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
+.list-title { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .list-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.time-sm { font-size: 11px; color: var(--dim); font-weight: 400; }
+.time-sm { font-size: 11px; color: var(--dim); font-weight: 400; flex-shrink: 0; }
 
 .overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; }
 .sheet { background: var(--card); border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); border-top: 1px solid var(--border); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -353,6 +353,9 @@ button { background: none; border: none; cursor: pointer; }
         </div>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="openSearchUsersBtn" title="Пошук людей">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
         <button class="icon-btn" id="openCityModalBtn" title="Обрати обласний центр">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
         </button>
@@ -410,6 +413,16 @@ button { background: none; border: none; cursor: pointer; }
   </nav>
 
   <!-- Модалки -->
+  <div id="searchUsersModal" class="overlay hidden">
+    <div class="sheet">
+      <div class="sheet-head"><span>Пошук людей у ВУК</span><button onclick="closeOverlay('searchUsersModal')">✕</button></div>
+      <div class="sheet-body">
+        <input id="searchUsersInput" class="input" placeholder="Ім'я, @нікнейм або місто (напр. Балаклія)...">
+        <div id="searchUsersResults" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="adminOnlineModal" class="overlay hidden">
     <div class="sheet">
       <div class="sheet-head"><span>Користувачі онлайн (тільки для тебе)</span><button onclick="closeOverlay('adminOnlineModal')">✕</button></div>
@@ -552,8 +565,8 @@ button { background: none; border: none; cursor: pointer; }
 
 <script>
 // ========== НАЛАШТУВАННЯ АДМІНІСТРАТОРА (ТІЛЬКИ ДЛЯ ТЕБЕ) ==========
-// Лічильник онлайн-користувачів бачать ТІЛЬКИ ці нікнейми (без @):
-const ADMIN_HANDLES = new Set(["simba97mk", "simba122", "admin"]);
+const ADMIN_HANDLE = "simba97mk";
+const ADMIN_HANDLES = new Set([ADMIN_HANDLE]);
 
 function isAdminUser() {
   if (!state.user || !state.user.handle) return false;
@@ -754,6 +767,26 @@ function formatAgo(iso) {
   return Math.floor(h / 24) + " дн";
 }
 
+function getAllPeople() {
+  const map = new Map();
+  FRIENDS.forEach(f => map.set(f.handle, f));
+  (state.realUsers || []).forEach(u => {
+    if (!u || !u.handle) return;
+    if (state.user && u.handle === state.user.handle) return;
+    const prev = map.get(u.handle);
+    map.set(u.handle, {
+      id: u.handle,
+      handle: u.handle,
+      name: u.name || (prev && prev.name) || u.handle,
+      city: u.city || (prev && prev.city) || "",
+      region: u.region || (prev && prev.region) || "",
+      color: (prev && prev.color) || "#0057B7",
+      online: onlineUsersList.some(o => o.handle === u.handle) || (prev ? prev.online : false)
+    });
+  });
+  return [...map.values()];
+}
+
 let state = {
   user: lsGet("vuk_user_auth", null),
   region: "Вся Україна",
@@ -761,6 +794,7 @@ let state = {
   msgMode: "chats",
   profileTab: "posts",
   posts: lsGet("vuk_posts", DEFAULT_POSTS),
+  realUsers: [],
   likedIds: new Set(lsGet("vuk_liked_ids", [])),
   savedIds: new Set(lsGet("vuk_saved_ids", [])),
   notifications: lsGet("vuk_notifs", [
@@ -796,6 +830,65 @@ function saveAll() {
   lsSet("vuk_chats", state.chats);
   lsSet("vuk_rooms", state.rooms);
 }
+
+// ========== ПОШУК РЕАЛЬНИХ КОРИСТУВАЧІВ (SUPABASE vuk_users) ==========
+async function loadRealUsers(query = "") {
+  if (!sb) return;
+  try {
+    let q = sb.from("vuk_users").select("handle,name,city,region,bio").limit(50);
+    const trimmed = query.trim();
+    if (trimmed) {
+      const safe = trimmed.replace(/[%,()]/g, "");
+      q = q.or(`name.ilike.%${safe}%,handle.ilike.%${safe}%,city.ilike.%${safe}%,region.ilike.%${safe}%`);
+    }
+    const { data, error } = await q;
+    if (!error && Array.isArray(data)) {
+      if (!trimmed) state.realUsers = data;
+      renderSearchUsersResults(data, trimmed);
+    }
+  } catch (e) {}
+}
+
+function renderSearchUsersResults(list, query = "") {
+  const box = document.getElementById("searchUsersResults");
+  if (!box) return;
+  const filtered = (list || []).filter(u => !state.user || u.handle !== state.user.handle);
+  if (!filtered.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">${query ? "Нікого не знайдено за запитом «" + escapeHtml(query) + "»" : "Ще немає інших зареєстрованих користувачів."}</div>`;
+    return;
+  }
+  box.innerHTML = filtered.map(u => {
+    const loc = u.city && u.region && u.city !== u.region ? `${u.city} • ${u.region}` : (u.city || u.region || "Україна");
+    const isOn = onlineUsersList.some(o => o.handle === u.handle);
+    return `
+      <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;">
+        <div class="avatar" style="background:#0057B7;width:40px;height:40px;">${escapeHtml((u.name || u.handle || "К")[0])}${isOn ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="list-main">
+          <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
+          <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
+        </div>
+        <button class="pill-btn primary" onclick="startChatWithUser('${escapeHtml(u.handle)}')">Написати</button>
+      </div>`;
+  }).join("");
+}
+
+function startChatWithUser(handle) {
+  closeOverlay("searchUsersModal");
+  openChat(handle);
+}
+
+let _searchTimer = null;
+document.getElementById("openSearchUsersBtn").addEventListener("click", () => {
+  document.getElementById("searchUsersModal").classList.remove("hidden");
+  document.getElementById("searchUsersInput").value = "";
+  renderSearchUsersResults(state.realUsers);
+  loadRealUsers("");
+});
+document.getElementById("searchUsersInput").addEventListener("input", (e) => {
+  const val = e.target.value;
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(() => loadRealUsers(val), 250);
+});
 
 // ========== ЗАВАНТАЖЕННЯ ФОТО У SUPABASE STORAGE ==========
 async function uploadPhotoToStorage(file) {
@@ -889,9 +982,10 @@ async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
 async function loadFromSupabase() {
   if (!sb) return;
   try {
-    const [postsRes, roomsRes] = await Promise.all([
+    const [postsRes, roomsRes, usersRes] = await Promise.all([
       sb.from("vuk_posts").select("*").order("created_at", { ascending: false }).limit(100),
-      sb.from("vuk_rooms").select("*").order("created_at", { ascending: false }).limit(50)
+      sb.from("vuk_rooms").select("*").order("created_at", { ascending: false }).limit(50),
+      sb.from("vuk_users").select("handle,name,city,region,bio").limit(100)
     ]);
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
@@ -915,6 +1009,9 @@ async function loadFromSupabase() {
         id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
         speakers: Array.isArray(r.speakers) ? r.speakers : []
       }));
+    }
+    if (!usersRes.error && Array.isArray(usersRes.data)) {
+      state.realUsers = usersRes.data;
     }
     saveAll();
     renderAll();
@@ -1081,6 +1178,11 @@ document.getElementById("finishRegBtn").addEventListener("click", () => {
   const err = document.getElementById("regError"); err.classList.add("hidden");
   if (name.length < 2) { err.textContent = "Вкажи ім'я (мінімум 2 символи)."; err.classList.remove("hidden"); return; }
   if (handle.length < 3) { err.textContent = "Нікнейм — мінімум 3 латинські символи."; err.classList.remove("hidden"); return; }
+  if (handle.toLowerCase() === ADMIN_HANDLE && (!state.user || state.user.handle.toLowerCase() !== ADMIN_HANDLE)) {
+    err.textContent = "Цей нікнейм зарезервований адміністратором.";
+    err.classList.remove("hidden");
+    return;
+  }
   let phone = state.pendingPhone;
   if (!phone) {
     const raw = document.getElementById("regPhoneInput").value.replace(/\D/g, "");
@@ -1206,13 +1308,13 @@ document.getElementById("sendCommentBtn").addEventListener("click", () => {
 
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
 function renderShareFriends(q) {
-  document.getElementById("shareFriendsList").innerHTML = FRIENDS.filter(f => f.name.toLowerCase().includes(q.toLowerCase())).map(f =>
-    `<button class="share-friend" onclick="sendPostToFriend('${f.id}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${escapeHtml(f.name[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml(f.name.split(" ")[0])}</span></button>`
+  document.getElementById("shareFriendsList").innerHTML = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase())).map(f =>
+    `<button class="share-friend" onclick="sendPostToFriend('${f.handle}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
   ).join("");
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
 function sendPostToFriend(fid) {
-  const p = state.posts.find(x => x.id === state.activeShareId), f = FRIENDS.find(x => x.id === fid); if (!p || !f) return;
+  const p = state.posts.find(x => x.id === state.activeShareId), f = getAllPeople().find(x => x.handle === fid); if (!p || !f) return;
   sendMessageToSupabase(fid, "Надіслав публікацію з ВУК", { author: p.author, text: p.text.slice(0, 90) });
   closeOverlay("shareModal"); toast(`Надіслано другу: ${f.name}`);
 }
@@ -1270,15 +1372,16 @@ function markAllNotifsRead() { state.notifications.forEach(n => n.read = true); 
 
 document.getElementById("openMessagesBtn").addEventListener("click", () => switchTab("messages"));
 function renderMessages() {
+  const people = getAllPeople();
   document.getElementById("viewMessages").innerHTML = `
     <div class="section-head"><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
     <div class="seg-tabs">
       <button class="seg-btn ${state.msgMode === "chats" ? "active" : ""}" onclick="state.msgMode='chats';renderMessages()">Чати</button>
       <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Голосові</button>
     </div>
-    ${state.msgMode === "chats" ? FRIENDS.map(f => {
-      const msgs = state.chats[f.id] || [], last = msgs[msgs.length - 1];
-      return `<button class="list-item" onclick="openChat('${f.id}')"><div class="avatar" style="background:${f.color}">${escapeHtml(f.name[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><div class="list-main"><div class="list-title"><span>${escapeHtml(f.name)}</span><span class="time-sm">${last ? last.time : ""}</span></div><div class="list-sub">${last ? escapeHtml(last.text) : "Написати..."}</div></div></button>`;
+    ${state.msgMode === "chats" ? people.map(f => {
+      const msgs = state.chats[f.handle] || [], last = msgs[msgs.length - 1];
+      return `<button class="list-item" onclick="openChat('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color}">${escapeHtml((f.name || f.handle)[0])}${f.online ? '<span class="online-dot"></span>' : ""}</div><div class="list-main"><div class="list-title"><span>${escapeHtml(f.name || f.handle)}</span><span class="time-sm">${last ? last.time : ""}</span></div><div class="list-sub">${last ? escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div></div></button>`;
     }).join("") : state.rooms.map(r => `
       <div class="room-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="live-pill"><span class="live-dot"></span> НАЖИВО</span><span class="city-tag">${escapeHtml(r.city)}</span></div>
       <div style="font-size:15px;font-weight:800;margin:8px 0 4px;">${escapeHtml(r.title)}</div>
@@ -1286,8 +1389,11 @@ function renderMessages() {
       <button class="btn-full" onclick="joinRoom('${r.id}')">Приєднатися</button></div>`).join("")}`;
 }
 function openChat(fid) {
-  state.activeChatId = fid; const f = FRIENDS.find(x => x.id === fid);
-  document.getElementById("chatFriendName").textContent = f.name; document.getElementById("chatFriendAv").textContent = f.name[0]; document.getElementById("chatFriendAv").style.background = f.color;
+  state.activeChatId = fid;
+  const f = getAllPeople().find(x => x.handle === fid) || { handle: fid, name: fid, color: "#0057B7" };
+  document.getElementById("chatFriendName").textContent = f.name || f.handle;
+  document.getElementById("chatFriendAv").textContent = (f.name || f.handle)[0];
+  document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
   document.getElementById("chatPane").classList.remove("hidden");
   renderChatMessages();
   loadChatHistory(fid);
@@ -1303,7 +1409,10 @@ document.getElementById("sendChatBtn").addEventListener("click", () => {
   inp.value = "";
   sendMessageToSupabase(state.activeChatId, txt);
 });
-document.getElementById("startCallBtn").addEventListener("click", () => { const f = FRIENDS.find(x => x.id === state.activeChatId); if (f) joinCustomRoom({ id: "call_" + f.id, title: `Дзвінок: ${f.name}`, city: f.region || f.city, listeners: 2, speakers: [f.name] }); });
+document.getElementById("startCallBtn").addEventListener("click", () => {
+  const f = getAllPeople().find(x => x.handle === state.activeChatId);
+  if (f) joinCustomRoom({ id: "call_" + f.handle, title: `Дзвінок: ${f.name}`, city: f.region || f.city || "Україна", listeners: 2, speakers: [f.name] });
+});
 
 function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region || "Харків", true); document.getElementById("createRoomModal").classList.remove("hidden"); }
 document.getElementById("submitRoomBtn").addEventListener("click", () => {
@@ -1384,8 +1493,13 @@ function openEditProfile() {
   document.getElementById("editProfileModal").classList.remove("hidden");
 }
 document.getElementById("saveProfileBtn").addEventListener("click", () => {
+  const newHandle = document.getElementById("editHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+  if (newHandle.toLowerCase() === ADMIN_HANDLE && state.user.handle.toLowerCase() !== ADMIN_HANDLE) {
+    toast("Цей нікнейм зарезервований адміністратором!");
+    return;
+  }
   state.user.name = document.getElementById("editName").value.trim() || state.user.name;
-  state.user.handle = document.getElementById("editHandle").value.trim() || state.user.handle;
+  state.user.handle = newHandle || state.user.handle;
   state.user.region = document.getElementById("editRegion").value;
   state.user.city = document.getElementById("editCityName").value.trim() || state.user.region;
   state.user.bio = document.getElementById("editBio").value.trim();
