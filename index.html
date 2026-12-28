@@ -1362,7 +1362,74 @@ html[data-theme="light"] .post-card {background:var(--card);}
  .settings-scroll {padding-inline:8px;}
 }
 
+
+/* ===== ВУК 3.1.1 — точне розміщення панелей у встановленому iOS PWA ===== */
+.topbar, .bottom-nav {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html.ios-pwa {
+  /* iOS may report a disproportionately large lower safe-area inset.
+     Keep a modest space for the home gesture rather than lifting the controls. */
+  --vuk-pwa-top-gap:18px;
+  --vuk-pwa-bottom-gap:clamp(12px, calc(var(--sab) - 14px), 22px);
+}
+html.ios-pwa #app {
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  /* The large viewport prevents the installed app from inheriting a
+     transient reduced browser viewport when the system bars settle. */
+  height:100lvh;
+}
+html.ios-pwa .topbar {
+  padding-top:calc(var(--sat) + var(--vuk-pwa-top-gap))!important;
+  background:var(--bar-bg)!important;
+}
+html.ios-pwa .fullscreen-pane .sheet-head {
+  padding-top:calc(var(--sat) + var(--vuk-pwa-top-gap))!important;
+}
+html.ios-pwa .bottom-nav {
+  padding-bottom:var(--vuk-pwa-bottom-gap)!important;
+  padding-top:3px!important;
+  background:var(--bar-bg)!important;
+}
+html.ios-pwa .bottom-nav .nav-btn {
+  min-height:52px;
+}
+/* Keep chat inputs clear of the on-screen keyboard; the standard dynamic
+   viewport is preferable when editing in the installed application. */
+html.ios-pwa.vuk-keyboard-open #app {
+  height:100vh;
+  height:100dvh;
+}
+html.ios-pwa.vuk-keyboard-open .bottom-nav {
+  padding-bottom:3px!important;
+}
+
 </style>
+
+<script>
+(function(){
+  var ua=navigator.userAgent||"";
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var standalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+  if(!ios||!standalone)return;
+  var root=document.documentElement;
+  root.classList.add("ios-pwa");
+  if(window.visualViewport){
+    function syncKeyboard(){
+      var active=document.activeElement;
+      var editing=active && (active.matches("input,textarea,[contenteditable=true]"));
+      root.classList.toggle("vuk-keyboard-open",!!editing && window.innerHeight-window.visualViewport.height>100);
+    }
+    window.visualViewport.addEventListener("resize",syncKeyboard,{passive:true});
+    document.addEventListener("focusin",syncKeyboard);
+    document.addEventListener("focusout",function(){setTimeout(syncKeyboard,150);});
+  }
+})();
+</script>
+
 </head>
 <body>
 <div id="app">
