@@ -1363,24 +1363,22 @@ html[data-theme="light"] .post-card {background:var(--card);}
 }
 
 
-/* ===== ВУК 3.1.1 — точне розміщення панелей у встановленому iOS PWA ===== */
+/* ===== ВУК 3.1.2 — iOS PWA: фактично видима область екрана ===== */
 .topbar, .bottom-nav {
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
 html.ios-pwa {
-  /* iOS may report a disproportionately large lower safe-area inset.
-     Keep a modest space for the home gesture rather than lifting the controls. */
   --vuk-pwa-top-gap:18px;
-  --vuk-pwa-bottom-gap:clamp(12px, calc(var(--sab) - 14px), 22px);
+  --vuk-pwa-bottom-gap:clamp(6px, var(--sab), 12px);
 }
+/* Never expand to the large viewport: iOS can hide a portion of it
+   behind its own interface. Use the smaller, actually available height. */
 html.ios-pwa #app {
   height:100vh;
   height:100dvh;
+  height:min(100dvh, var(--vuk-visible-height, 100dvh));
   max-height:none;
-  /* The large viewport prevents the installed app from inheriting a
-     transient reduced browser viewport when the system bars settle. */
-  height:100lvh;
 }
 html.ios-pwa .topbar {
   padding-top:calc(var(--sat) + var(--vuk-pwa-top-gap))!important;
@@ -1390,22 +1388,19 @@ html.ios-pwa .fullscreen-pane .sheet-head {
   padding-top:calc(var(--sat) + var(--vuk-pwa-top-gap))!important;
 }
 html.ios-pwa .bottom-nav {
-  padding-bottom:var(--vuk-pwa-bottom-gap)!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 auto;
   padding-top:3px!important;
+  padding-bottom:var(--vuk-pwa-bottom-gap)!important;
   background:var(--bar-bg)!important;
+  overflow:visible!important;
 }
-html.ios-pwa .bottom-nav .nav-btn {
-  min-height:52px;
-}
-/* Keep chat inputs clear of the on-screen keyboard; the standard dynamic
-   viewport is preferable when editing in the installed application. */
-html.ios-pwa.vuk-keyboard-open #app {
-  height:100vh;
-  height:100dvh;
-}
-html.ios-pwa.vuk-keyboard-open .bottom-nav {
-  padding-bottom:3px!important;
-}
+html.ios-pwa .bottom-nav .nav-btn {min-height:52px;}
+html.ios-pwa.vuk-keyboard-open .bottom-nav {padding-bottom:3px!important;}
+html.ios-pwa .sheet {max-height:calc(var(--vuk-visible-height, 100dvh) - var(--sat) - 8px);}
+html.ios-pwa #authGate {height:var(--vuk-visible-height, 100dvh);}
 
 </style>
 
@@ -1417,16 +1412,35 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav {
   if(!ios||!standalone)return;
   var root=document.documentElement;
   root.classList.add("ios-pwa");
-  if(window.visualViewport){
-    function syncKeyboard(){
-      var active=document.activeElement;
-      var editing=active && (active.matches("input,textarea,[contenteditable=true]"));
-      root.classList.toggle("vuk-keyboard-open",!!editing && window.innerHeight-window.visualViewport.height>100);
-    }
-    window.visualViewport.addEventListener("resize",syncKeyboard,{passive:true});
-    document.addEventListener("focusin",syncKeyboard);
-    document.addEventListener("focusout",function(){setTimeout(syncKeyboard,150);});
+  var viewport=window.visualViewport;
+  function syncViewport(){
+    // Pinch zoom should continue to work normally; don't resize the app while zoomed.
+    if(viewport && Math.abs(viewport.scale-1)>0.02)return;
+    var heights=[window.innerHeight,root.clientHeight];
+    if(viewport)heights.push(viewport.height);
+    heights=heights.filter(function(h){return Number.isFinite(h)&&h>0;});
+    if(!heights.length)return;
+    var visible=Math.floor(Math.min.apply(null,heights));
+    root.style.setProperty("--vuk-visible-height",visible+"px");
+    var active=document.activeElement;
+    var editing=active && active.matches("input,textarea,[contenteditable=true]");
+    root.classList.toggle("vuk-keyboard-open",!!editing && viewport && window.innerHeight-viewport.height>100);
   }
+  var pending=false;
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    window.requestAnimationFrame(function(){pending=false;syncViewport();});
+  }
+  window.addEventListener("resize",schedule,{passive:true});
+  window.addEventListener("pageshow",schedule);
+  window.addEventListener("orientationchange",function(){schedule();setTimeout(schedule,300);});
+  if(viewport)viewport.addEventListener("resize",schedule,{passive:true});
+  document.addEventListener("DOMContentLoaded",function(){syncViewport();setTimeout(schedule,150);setTimeout(schedule,500);});
+  document.addEventListener("focusin",schedule);
+  document.addEventListener("focusout",function(){setTimeout(schedule,150);});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)schedule();});
+  syncViewport();
 })();
 </script>
 
