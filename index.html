@@ -949,6 +949,94 @@ html, body {
   bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
+
+
+/* ===== ТЕМИ ВУК: СВІТЛА ТА ТЕМНА ===== */
+:root, html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --card: #0d0d0d;
+  --surface: #141414;
+  --elevated: #1c1c1e;
+  --border: #262626;
+  --text: #ffffff;
+  --muted: #9ca3af;
+  --dim: #6b7280;
+  --theme-shadow: 0 8px 28px rgba(0,0,0,.28);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --surface: #eef2f7;
+  --elevated: #e4eaf2;
+  --border: #d7dee8;
+  --text: #172033;
+  --muted: #596579;
+  --dim: #778397;
+  --theme-shadow: 0 8px 28px rgba(24,39,75,.09);
+}
+html[data-theme="light"] body,
+html[data-theme="light"] #app { background: var(--bg); color: var(--text); }
+html[data-theme="light"] #app { border-color: var(--border); }
+html[data-theme="light"] .topbar {
+  background: rgba(255,255,255,.94);
+  border-bottom-color: var(--border);
+}
+html[data-theme="light"] .bottom-nav,
+html[data-theme="light"] .nav-bar,
+html[data-theme="light"] .chat-input-bar,
+html[data-theme="light"] .sheet-head,
+html[data-theme="light"] .settings-group-label {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="light"] .sheet,
+html[data-theme="light"] .fullscreen-pane,
+html[data-theme="light"] .auth-card,
+html[data-theme="light"] .post-card,
+html[data-theme="light"] .comment-item,
+html[data-theme="light"] .settings-row,
+html[data-theme="light"] .profile-card,
+html[data-theme="light"] .chat-bubble {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="light"] .input,
+html[data-theme="light"] .select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] select {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="light"] .pill-btn,
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .auth-tab,
+html[data-theme="light"] .settings-row {
+  color: var(--text);
+}
+html[data-theme="light"] .overlay { background: rgba(18,28,45,.48); }
+html[data-theme="light"] .sheet { box-shadow: var(--theme-shadow); }
+html[data-theme="light"] .reply-banner,
+html[data-theme="light"] #replyBanner { background: var(--surface) !important; }
+html[data-theme="light"] .story-viewer,
+html[data-theme="light"] .video-viewer { color-scheme: dark; }
+.theme-choice-row { display:flex; gap:8px; padding:0 14px 14px; }
+.theme-choice {
+  flex:1; min-height:40px; border:1px solid var(--border); border-radius:12px;
+  background:var(--surface); color:var(--text); font-size:13px; font-weight:700;
+}
+.theme-choice.active { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  body, #app, .topbar, .sheet, .fullscreen-pane, .settings-row, .input, .select {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1299,6 +1387,20 @@ html, body {
       </div>
     </div>
     <div class="settings-scroll">
+      <div class="settings-group-label">Оформлення</div>
+      <div class="settings-row" style="display:block;padding-bottom:0;">
+        <div class="settings-row-left" style="padding-bottom:10px;">
+          <span class="settings-icon-svg" aria-hidden="true">🎨</span>
+          <div>
+            <div class="settings-title">Тема оформлення</div>
+            <div class="settings-sub">Обери світлий або темний вигляд ВУК</div>
+          </div>
+        </div>
+        <div class="theme-choice-row">
+          <button type="button" class="theme-choice" id="themeDarkBtn" aria-pressed="false" onclick="setTheme('dark')">🌙 Темна</button>
+          <button type="button" class="theme-choice" id="themeLightBtn" aria-pressed="false" onclick="setTheme('light')">☀️ Світла</button>
+        </div>
+      </div>
       <div class="settings-group-label">Акаунт</div>
       <button class="settings-row" onclick="closeSettings();openEditProfile()">
         <div class="settings-row-left">
@@ -1649,6 +1751,26 @@ function setDbStatus(ok) {
 }
 
 // ========== НАЛАШТУВАННЯ КОНФІДЕНЦІЙНОСТІ ТА БЕЗПЕКИ ==========
+// ===== КЕРУВАННЯ ТЕМОЮ ІНТЕРФЕЙСУ =====
+function getSavedTheme() {
+  try { return localStorage.getItem("vuk_theme") === "light" ? "light" : "dark"; }
+  catch (e) { return "dark"; }
+}
+
+function setTheme(theme) {
+  const nextTheme = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", nextTheme);
+  try { localStorage.setItem("vuk_theme", nextTheme); } catch (e) {}
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", nextTheme === "light" ? "#f4f6fa" : "#000000");
+  const darkBtn = document.getElementById("themeDarkBtn");
+  const lightBtn = document.getElementById("themeLightBtn");
+  if (darkBtn) { darkBtn.classList.toggle("active", nextTheme === "dark"); darkBtn.setAttribute("aria-pressed", String(nextTheme === "dark")); }
+  if (lightBtn) { lightBtn.classList.toggle("active", nextTheme === "light"); lightBtn.setAttribute("aria-pressed", String(nextTheme === "light")); }
+}
+
+setTheme(getSavedTheme());
+
 const DEFAULT_SETTINGS = {
   privateAccount: false,
   showOnline: true,
@@ -1671,6 +1793,7 @@ function toggleSetting(key, val) {
 }
 
 function openSettings() {
+  setTheme(getSavedTheme());
   const s = getSettings();
   document.getElementById("setPrivateAccount").checked = s.privateAccount;
   document.getElementById("setShowOnline").checked = s.showOnline;
