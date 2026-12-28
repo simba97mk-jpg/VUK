@@ -1402,6 +1402,147 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav {padding-bottom:3px!important;}
 html.ios-pwa .sheet {max-height:calc(var(--vuk-visible-height, 100dvh) - var(--sat) - 8px);}
 html.ios-pwa #authGate {height:var(--vuk-visible-height, 100dvh);}
 
+
+/* ===== ВУК 3.2 — Premium PWA. Existing iOS viewport rules are unchanged. ===== */
+:root,html[data-theme=dark]{
+ --bg:#0b111c;--card:#111b29;--surface:#192638;--elevated:#24354b;
+ --text:#f7f9fd;--muted:#aebed2;--dim:#8296af;--border:#27374b;
+ --accent:#79b4ff;--accent-bg:#173858;--blue:#0875f9;--bar-bg:#0b111c;
+}
+html[data-theme=light]{
+ --bg:#f5f7fb;--card:#fff;--surface:#edf3fb;--elevated:#dfebf9;
+ --text:#142640;--muted:#49617c;--dim:#5e7793;--border:#dbe5f0;
+ --accent:#0754c8;--accent-bg:#e5efff;--blue:#075be7;--bar-bg:#fff;
+}
+.top-actions .icon-btn{background:transparent;border-color:transparent;border-radius:13px;}
+.top-actions .icon-btn:hover,.top-actions .icon-btn:active{background:var(--surface);}
+.chip{border-radius:999px;font-weight:650;}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.brand-title{letter-spacing:-.8px;}
+.brand-badge{background:linear-gradient(180deg,#0768f2 0 55%,#f9d653 55% 100%);}
+.nav-plus{background:linear-gradient(160deg,#087dfb,#0754df);box-shadow:0 4px 14px #075bea32;}
+.nav-btn[data-tab].active>svg{background:var(--accent-bg);}
+.stories-bar{gap:12px!important;padding:12px 12px!important;}
+.story-ring{background:linear-gradient(150deg,#167dff 0 48%,#f9d653 48% 100%);box-shadow:0 1px 4px #0002;}
+.story-ring.seen{background:var(--border);}
+.story-ring.add-ring{background:var(--surface);border:1.5px dashed var(--accent);}
+.story-name{font-weight:600!important;}
+.post-card{padding:14px 12px 5px;border-bottom:1px solid var(--border);background:var(--bg);}
+html[data-theme=light] .post-card{background:var(--card);}
+.post-head{align-items:center;}
+.post-author .avatar{width:46px;height:46px;}
+.author-name{font-size:16px;}
+.author-handle{font-size:12px;}
+.city-tag{border-radius:999px;}
+.post-body{margin:10px 0 6px;line-height:1.55;}
+.post-body:empty{display:none;}
+.post-media{display:block;width:calc(100% + 24px);margin:10px -12px 2px;background:var(--surface);overflow:hidden;line-height:0;position:relative;}
+.post-media-btn{display:block;width:100%;padding:0;border:0;cursor:zoom-in;line-height:0;}
+.post-media>.post-img,.post-media-btn>.post-img{
+ width:100%;max-width:100%;height:auto;max-height:min(66dvh,560px);object-fit:cover;
+ border:0;border-radius:0;margin:0;display:block;background:var(--surface);
+}
+.post-media>video.post-img{object-fit:contain;background:#000;max-height:66dvh;}
+.post-actions{margin:6px 0 0;min-height:50px;}
+.post-actions .act-btn{min-height:48px;min-width:44px;gap:6px;}
+.post-actions .act-btn svg{width:25px!important;height:25px!important;}
+.post-actions span.act-btn svg{width:18px!important;height:18px!important;}
+button.act-btn:active{transform:scale(.91);}
+.act-btn.liked{color:#ff4268;}
+.act-btn.saved{color:var(--accent);}
+.poll-box{margin:10px 0;}
+/* Profile: real cover when available, branded fallback, and a gallery of actual posts. */
+.profile-head{position:relative!important;margin:0!important;padding:0 14px 14px!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;box-shadow:none!important;background:var(--bg);}
+html[data-theme=light] .profile-head{background:var(--card);}
+.vuk-profile-cover{height:140px;margin:0 -14px;position:relative;overflow:hidden;background:linear-gradient(125deg,#0b336d,#1369c9 54%,#f1cb42);border-radius:0 0 15px 15px;}
+.vuk-profile-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#0003);}
+.vuk-profile-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 43%;}
+.vuk-profile-cover:not(:has(img))::before{content:"";position:absolute;inset:-30px -20%;background:linear-gradient(135deg,transparent 35%,#ffffff15 35% 49%,transparent 49% 60%,#ffffff12 60% 73%,transparent 73%);transform:rotate(-9deg);}
+.profile-top{position:relative;align-items:flex-end!important;min-height:60px;margin-top:-45px;gap:8px!important;}
+.profile-top .profile-story-ring{width:96px!important;height:96px!important;flex:0 0 96px;position:relative;z-index:1;border:3px solid var(--bg);}
+.profile-top .profile-av{font-size:32px!important;}
+.profile-header-actions{position:static!important;gap:6px!important;margin-bottom:7px;flex:1;justify-content:flex-end;align-items:center;}
+.profile-header-actions button{min-height:44px!important;min-width:44px!important;padding:0 12px!important;}
+.profile-header-actions svg{width:22px!important;height:22px!important;}
+.profile-top>div:not(.profile-story-ring):not(.profile-header-actions){margin-bottom:6px;max-width:calc(100% - 100px);gap:5px!important;}
+.profile-top>div:not(.profile-story-ring):not(.profile-header-actions) .pill-btn{min-height:44px!important;}
+.profile-head>.vuk-profile-info{margin-top:11px;overflow-wrap:anywhere;}
+.vuk-profile-name{font-size:23px!important;letter-spacing:-.5px;line-height:1.2;}
+.vuk-profile-info .verified-pill{margin-top:7px;}
+.profile-stats{margin-top:16px!important;padding:11px 0 0!important;gap:0!important;}
+.profile-stats>span{padding:2px 5px;font-size:12px;line-height:1.4;}
+.profile-stats>span+span{border-left:1px solid var(--border);}
+.profile-stats b{font-size:20px!important;letter-spacing:-.4px;}
+.tiktok-tabs{background:var(--bar-bg);border-bottom:1px solid var(--border);}
+.tt-tab{min-height:58px;gap:5px;border-bottom-width:3px;}
+.tt-tab svg{width:22px!important;height:22px!important;}
+.tt-tab span{font-size:10.5px!important;}
+.tt-tab.active{color:var(--accent);border-bottom-color:var(--blue);}
+.vuk-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px 0;}
+.vuk-grid-item{position:relative;aspect-ratio:1;min-width:0;overflow:hidden;border-radius:5px;background:var(--surface);color:var(--text);text-align:left;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.vuk-grid-item img,.vuk-grid-item video{display:block;width:100%;height:100%;object-fit:cover;}
+.vuk-grid-item .vuk-grid-text{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding:10px;word-break:break-word;}
+.vuk-grid-marker{position:absolute;top:6px;right:6px;background:#0b111cbb;color:#fff;border-radius:8px;padding:3px 5px;font-size:12px;line-height:1;}
+.vuk-grid-marker svg{width:16px;height:16px;display:block;}
+#vukPostPane{z-index:39;}
+#vukPostPane .vuk-post-detail{overflow:auto;flex:1;min-height:0;padding-bottom:calc(12px + var(--sab));}
+#vukPostPane .sheet-head{justify-content:flex-start;gap:10px;}
+/* Messages: keep chat management available in a single actions sheet. */
+#viewMessages .section-head{display:flex;gap:8px;justify-content:flex-start;border:0;padding:12px 12px 6px;background:var(--bg);}
+#viewMessages .section-title{flex:1;font-size:20px;}
+#viewMessages .vuk-chat-back{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:transparent!important;}
+#viewMessages .vuk-message-search{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:8px 12px;width:calc(100% - 24px);min-height:46px;color:var(--muted);border-radius:13px;background:var(--surface);text-align:left;border:1px solid var(--border);font-size:14px!important;}
+.vuk-message-search svg{width:21px;height:21px;}
+#viewMessages .seg-tabs{margin:10px 12px 5px;padding:4px;border-radius:13px;background:var(--surface);border:0;gap:4px;}
+#viewMessages .seg-btn{min-height:42px;border:0;border-radius:10px;}
+#viewMessages .seg-btn.active{background:var(--blue);}
+#viewMessages .city-strip{background:transparent;border:0!important;}
+#viewMessages .list-item{gap:10px;min-height:76px;padding:12px;border-bottom:1px solid var(--border);background:var(--bg);}
+#viewMessages .list-item.unread{background:var(--accent-bg);}
+#viewMessages .list-item .avatar{width:52px;height:52px;}
+#viewMessages .list-title{font-size:15px;}
+#viewMessages .list-sub{font-size:13px;}
+#viewMessages .time-sm{font-size:11px;}
+.vuk-chat-options{display:flex;gap:4px;align-items:center;flex-shrink:0;}
+.vuk-chat-options .chat-unread-pill{background:var(--blue);}
+.vuk-chat-menu-btn{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.vuk-chat-menu-btn svg{width:24px;height:24px;}
+.room-card{border-radius:16px;background:var(--card);box-shadow:none;}
+.chat-messages{padding:14px 12px;gap:8px;}
+.msg{max-width:83%;font-size:15px;overflow-wrap:anywhere;}
+.msg.me{background:var(--blue);color:#fff;}
+.msg.them{background:var(--card);border-color:var(--border);}
+.chat-input-bar{border-top-color:var(--border);}
+.video-card{isolation:isolate;}
+.video-card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 50%,#000b 100%);}
+.video-rail .rail-btn{color:#fff;min-height:48px;}
+.video-rail .rail-btn svg{width:27px;height:27px;filter:drop-shadow(0 1px 3px #0008);}
+.video-rail .rail-btn.is-liked{color:#ff4268;}
+.video-rail .rail-btn.is-saved{color:#f9d653;}
+.video-overlay{color:#fff;}
+/* Image viewer: original image, real pinch zoom, drag, keyboard/buttons. */
+#vukImageViewer{position:absolute;inset:0;z-index:195;display:flex;flex-direction:column;background:#05080d;color:#fff;}
+.vuk-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(var(--sat) + 8px) 12px 8px;flex-shrink:0;}
+.vuk-viewer-head span{font-size:15px;font-weight:700;}
+.vuk-viewer-head button,.vuk-viewer-tools button{width:48px;height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#1c2636;color:#fff;}
+.vuk-viewer-head button svg,.vuk-viewer-tools button svg{width:25px;height:25px;}
+#vukImageStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;position:relative;}
+#vukFullImage{max-width:100%;max-height:100%;object-fit:contain;width:auto;height:auto;display:block;transform-origin:center;will-change:transform;pointer-events:none;}
+.vuk-viewer-tools{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 12px calc(10px + var(--sab));flex-shrink:0;}
+.vuk-viewer-tools span{min-width:54px;text-align:center;font-size:13px;color:#b9c8dd;}
+@media(max-width:360px){
+ .post-card{padding-inline:8px;}
+ .post-media{margin-inline:-8px;width:calc(100% + 16px);}
+ .profile-top .profile-story-ring{width:85px!important;height:85px!important;flex-basis:85px;}
+ #viewMessages .section-title{font-size:17px;}
+ #viewMessages .section-head .pill-btn{padding-inline:7px!important;}
+ #viewMessages .list-item .avatar{width:44px;height:44px;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .vuk-grid-item,.act-btn,.nav-btn,.vuk-chat-menu-btn{transition:transform .13s ease,background-color .13s ease,color .13s ease;}
+ .vuk-grid-item:active,.vuk-chat-menu-btn:active{transform:scale(.97);}
+}
+
 </style>
 
 <script>
@@ -2095,6 +2236,27 @@ html.ios-pwa #authGate {height:var(--vuk-visible-height, 100dvh);}
         <button onclick="closeOverlay('legalModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="sheet-body" id="legalModalBody" style="font-size:13.5px;line-height:1.5;color:var(--muted);"></div>
+    </div>
+  </div>
+
+
+  <div id="vukPostPane" class="fullscreen-pane hidden">
+    <div class="sheet-head"><button type="button" id="vukPostBack" class="vuk-icon-control" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><span>Публікація</span></div>
+    <div id="vukPostDetail" class="vuk-post-detail"></div>
+  </div>
+  <div id="vukImageViewer" class="hidden" role="dialog" aria-modal="true" aria-label="Перегляд фотографії">
+    <div class="vuk-viewer-head"><span>Фотографія</span><button type="button" id="vukClosePhoto" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div id="vukImageStage"><img id="vukFullImage" alt=""></div>
+    <div class="vuk-viewer-tools"><button id="vukZoomOut" aria-label="Зменшити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><span id="vukZoomLabel">100%</span><button id="vukZoomIn" aria-label="Збільшити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button><button id="vukZoomReset" aria-label="Відновити масштаб" style="font-size:13px!important;">1:1</button></div>
+  </div>
+  <div id="vukChatActionsModal" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this)closeOverlay('vukChatActionsModal')">
+    <div class="sheet">
+      <div class="sheet-head"><span id="vukChatActionTitle">Чат</span><button class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vukChatActionsModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="sheet-body">
+        <button class="post-menu-item" onclick="vukDoChatAction('pin')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg><span id="vukPinLabel">Додати в обрані</span></button>
+        <button class="post-menu-item" onclick="vukDoChatAction('archive')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg><span id="vukArchiveLabel">До архіву</span></button>
+        <button class="post-menu-item danger" onclick="vukDoChatAction('delete')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M5 6l1 14h12l1-14M9 6V3h6v3M10 10v6M14 10v6"/></svg><span>Видалити чат</span></button>
+      </div>
     </div>
   </div>
 
@@ -3591,6 +3753,155 @@ const VUK_ICONS = {
   flag: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>`
 };
 
+
+/* ===== ВУК 3.2 — gallery, photo viewer, chat actions ===== */
+function vukIsVideo(p){
+  return !!(p && typeof p.image==="string" && (/\.(mp4|webm|mov|m4v)([?#]|$)/i.test(p.image) || p.image.includes("/videos/") || p.image.startsWith("data:video/")));
+}
+function vukProfileCover(posts){
+  const p=posts.find(x=>x.image&&!vukIsVideo(x));
+  return '<div class="vuk-profile-cover">'+(p?'<img src="'+escapeHtml(p.image)+'" alt="" loading="lazy">':'')+'</div>';
+}
+function renderVukProfileGrid(posts){
+  return '<div class="vuk-profile-grid">'+posts.map(p=>{
+    const id=escapeHtml(p.id), media=escapeHtml(p.image||"");
+    const video=vukIsVideo(p);
+    const play='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 12 7-12 7z"/></svg>';
+    return '<button type="button" class="vuk-grid-item" data-vuk-post="'+id+'" aria-label="Відкрити публікацію">'+
+      (media?(video?'<video src="'+media+'" muted playsinline preload="metadata" aria-hidden="true"></video><span class="vuk-grid-marker">'+play+'</span>':'<img src="'+media+'" alt="" loading="lazy" decoding="async">'):'<span class="vuk-grid-text">'+escapeHtml(p.text||"Опитування")+'</span>')+
+      '</button>';
+  }).join("")+'</div>';
+}
+let vukOpenPostId=null;
+function renderVukPostDetail(){
+  const pane=document.getElementById("vukPostPane");
+  if(pane.classList.contains("hidden"))return;
+  const p=state.posts.find(x=>String(x.id)===vukOpenPostId);
+  if(!p){closeVukPost();return;}
+  document.getElementById("vukPostDetail").innerHTML=renderPostCard(p);
+}
+function openVukPost(id){
+  const p=state.posts.find(x=>String(x.id)===String(id));if(!p)return;
+  vukOpenPostId=String(id);
+  document.getElementById("vukPostPane").classList.remove("hidden");
+  renderVukPostDetail();
+  document.getElementById("vukPostDetail").scrollTop=0;
+  trackPostView(p.id);
+}
+function closeVukPost(){
+  document.getElementById("vukPostPane").classList.add("hidden");
+  vukOpenPostId=null;
+}
+let vukZoom=1,vukPanX=0,vukPanY=0,vukLastFocus=null;
+const vukPointers=new Map();
+let vukGesture=null;
+function updateVukZoom(){
+  const img=document.getElementById("vukFullImage"),stage=document.getElementById("vukImageStage");
+  const mx=Math.max(0,(img.clientWidth*vukZoom-stage.clientWidth)/2);
+  const my=Math.max(0,(img.clientHeight*vukZoom-stage.clientHeight)/2);
+  vukPanX=Math.max(-mx,Math.min(mx,vukPanX));vukPanY=Math.max(-my,Math.min(my,vukPanY));
+  img.style.transform="translate3d("+vukPanX+"px,"+vukPanY+"px,0) scale("+vukZoom+")";
+  document.getElementById("vukZoomLabel").textContent=Math.round(vukZoom*100)+"%";
+}
+function setVukZoom(n){
+  vukZoom=Math.max(1,Math.min(5,n));
+  if(vukZoom===1){vukPanX=0;vukPanY=0;}updateVukZoom();
+}
+function openVukImage(id){
+  const p=state.posts.find(x=>String(x.id)===String(id));if(!p||!p.image||vukIsVideo(p))return;
+  vukLastFocus=document.activeElement;
+  const img=document.getElementById("vukFullImage");
+  img.src=p.image;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
+  vukZoom=1;vukPanX=0;vukPanY=0;vukPointers.clear();vukGesture=null;
+  const modal=document.getElementById("vukImageViewer");modal.classList.remove("hidden");
+  updateVukZoom();
+  document.getElementById("vukClosePhoto").focus({preventScroll:true});
+}
+function closeVukImage(){
+  document.getElementById("vukImageViewer").classList.add("hidden");
+  document.getElementById("vukFullImage").removeAttribute("src");
+  vukPointers.clear();vukGesture=null;
+  if(vukLastFocus&&vukLastFocus.isConnected)vukLastFocus.focus({preventScroll:true});
+}
+function vukStartGesture(){
+  const pts=[...vukPointers.values()];
+  if(pts.length>=2){
+    vukGesture={dist:Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),zoom:vukZoom,x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2,panX:vukPanX,panY:vukPanY};
+  }else if(pts.length===1)vukGesture={x:pts[0].x,y:pts[0].y,panX:vukPanX,panY:vukPanY};
+  else vukGesture=null;
+}
+const vukStage=document.getElementById("vukImageStage");
+vukStage.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  vukPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{vukStage.setPointerCapture(e.pointerId);}catch(_){}
+  vukStartGesture();
+});
+vukStage.addEventListener("pointermove",e=>{
+  if(!vukPointers.has(e.pointerId)||!vukGesture)return;
+  vukPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...vukPointers.values()];
+  if(pts.length>=2&&vukGesture.dist){
+    vukZoom=Math.max(1,Math.min(5,vukGesture.zoom*Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)/vukGesture.dist));
+    vukPanX=vukGesture.panX+(pts[0].x+pts[1].x)/2-vukGesture.x;
+    vukPanY=vukGesture.panY+(pts[0].y+pts[1].y)/2-vukGesture.y;
+  }else if(pts.length===1){vukPanX=vukGesture.panX+pts[0].x-vukGesture.x;vukPanY=vukGesture.panY+pts[0].y-vukGesture.y;}
+  updateVukZoom();
+});
+for(const evt of ["pointerup","pointercancel","lostpointercapture"])vukStage.addEventListener(evt,e=>{vukPointers.delete(e.pointerId);vukStartGesture();});
+vukStage.addEventListener("dblclick",()=>setVukZoom(vukZoom>1?1:2.5));
+vukStage.addEventListener("wheel",e=>{e.preventDefault();setVukZoom(vukZoom*(e.deltaY>0?.9:1.1));},{passive:false});
+document.getElementById("vukFullImage").addEventListener("load",updateVukZoom);
+document.getElementById("vukClosePhoto").addEventListener("click",closeVukImage);
+document.getElementById("vukZoomOut").addEventListener("click",()=>setVukZoom(vukZoom-.5));
+document.getElementById("vukZoomIn").addEventListener("click",()=>setVukZoom(vukZoom+.5));
+document.getElementById("vukZoomReset").addEventListener("click",()=>setVukZoom(1));
+document.getElementById("vukPostBack").addEventListener("click",closeVukPost);
+document.addEventListener("click",e=>{
+  const media=e.target.closest("[data-vuk-image]"),tile=e.target.closest("[data-vuk-post]");
+  if(media){e.preventDefault();openVukImage(media.dataset.vukImage);}
+  else if(tile){e.preventDefault();openVukPost(tile.dataset.vukPost);}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(!document.getElementById("vukImageViewer").classList.contains("hidden"))closeVukImage();
+  else if(!document.getElementById("vukPostPane").classList.contains("hidden"))closeVukPost();
+});
+let vukChatActionHandle=null;
+function openVukChatActions(handle){
+  vukChatActionHandle=handle;
+  const low=handle.toLowerCase();
+  document.getElementById("vukChatActionTitle").textContent="@"+handle;
+  document.getElementById("vukPinLabel").textContent=getPinnedChats().has(low)?"Прибрати з обраних":"Додати в обрані";
+  document.getElementById("vukArchiveLabel").textContent=getArchivedChats().has(low)?"Повернути з архіву":"До архіву";
+  document.getElementById("vukChatActionsModal").classList.remove("hidden");
+}
+function vukDoChatAction(action){
+  const h=vukChatActionHandle;closeOverlay("vukChatActionsModal");if(!h)return;
+  if(action==="pin")togglePinChat(h);
+  if(action==="archive")toggleArchiveChat(h);
+  if(action==="delete")deleteChatHistory(h);
+}
+let vukVideoObserver=null;
+function stopVukVideoPlayback(){
+  if(vukVideoObserver){vukVideoObserver.disconnect();vukVideoObserver=null;}
+  document.querySelectorAll("#viewVideo video").forEach(v=>v.pause());
+}
+function watchVukVideos(){
+  stopVukVideoPlayback();
+  if(state.tab!=="video")return;
+  const videos=document.querySelectorAll("#viewVideo video");
+  if(!("IntersectionObserver" in window)){videos[0]?.play().catch(()=>{});return;}
+  vukVideoObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting&&entry.intersectionRatio>=.65&&state.tab==="video"&&!document.hidden)entry.target.play().catch(()=>{});
+      else entry.target.pause();
+    }
+  },{root:document.getElementById("viewVideo"),threshold:[0,.65]});
+  videos.forEach(v=>vukVideoObserver.observe(v));
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopVukVideoPlayback();else if(state.tab==="video")watchVukVideos();});
+
 function openPostMenu(postId) {
   const p = state.posts.find(x => x.id === postId);
   if (!p) return;
@@ -3613,11 +3924,11 @@ function openPostMenu(postId) {
 }
 
 function renderPostCard(p) {
-  const isVidUrl = p.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.image) || p.image.includes("/videos/"));
+  const isVidUrl = vukIsVideo(p);
   return `
     <article class="post-card">
       <div class="post-head">
-        <div class="post-author profile-clickable" onclick="openUserProfile('${escapeHtml(p.handle)}')">
+        <div class="post-author profile-clickable" onclick="closeVukPost();openUserProfile('${escapeHtml(p.handle)}')">
           <div class="avatar" style="background:${p.color || '#2563eb'}">${avatarInnerHtml(p.author, p.handle)}</div>
           <div>
             <div class="author-name">${escapeHtml(p.author)}</div>
@@ -3629,16 +3940,18 @@ function renderPostCard(p) {
           <button class="post-more-btn" onclick="openPostMenu('${p.id}')" title="Меню">${VUK_ICONS.more}</button>
         </div>
       </div>
-      <div class="post-body">${formatText(p.text)}${p.image ? (isVidUrl ? `<video class="post-img" src="${p.image}" controls playsinline muted style="background:#000;"></video>` : `<img class="post-img" src="${p.image}" alt="">`) : ""}${p.poll ? renderPoll(p) : ""}</div>
+      <div class="post-body">${formatText(p.text)}</div>
+      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" src="${escapeHtml(p.image)}" controls playsinline muted preload="metadata"></video>` : `<button type="button" class="post-media-btn" data-vuk-image="${escapeHtml(p.id)}" aria-label="Відкрити фотографію"><img class="post-img" src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async"></button>`}</div>` : ""}
+      ${p.poll ? `<div class="post-body">${renderPoll(p)}</div>` : ""}
       <div class="post-actions">
         <div class="act-group" style="gap:18px;">
-          <button class="act-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${VUK_ICONS.heart(p.liked)}<span>${p.likes}</span></button>
-          <button class="act-btn" onclick="openComments('${p.id}')">${VUK_ICONS.comment}<span>${(p.comments || []).length}</span></button>
-          <button class="act-btn" onclick="openShare('${p.id}')">${VUK_ICONS.share}</button>
+          <button class="act-btn ${p.liked ? "liked" : ""}" aria-label="Вподобати" aria-pressed="${!!p.liked}" onclick="toggleLike('${p.id}')">${VUK_ICONS.heart(p.liked)}<span>${p.likes}</span></button>
+          <button class="act-btn" aria-label="Коментарі" onclick="openComments('${p.id}')">${VUK_ICONS.comment}<span>${(p.comments || []).length}</span></button>
+          <button class="act-btn" aria-label="Поділитися" onclick="openShare('${p.id}')">${VUK_ICONS.share}</button>
         </div>
         <div class="act-group" style="gap:12px;">
           <span class="act-btn" style="cursor:default;font-size:12.5px;color:var(--dim);" title="Перегляди">${VUK_ICONS.eye}<span>${p.views || 0}</span></span>
-          <button class="act-btn ${p.saved ? "saved" : ""}" onclick="toggleSave('${p.id}')">${VUK_ICONS.bookmark(p.saved)}</button>
+          <button class="act-btn ${p.saved ? "saved" : ""}" aria-label="Зберегти" aria-pressed="${!!p.saved}" onclick="toggleSave('${p.id}')">${VUK_ICONS.bookmark(p.saved)}</button>
         </div>
       </div>
     </article>`;
@@ -3667,7 +3980,7 @@ function renderVideo() {
     const isVidUrl = v.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(v.image) || v.image.includes("/videos/"));
     return `
     <section class="video-card" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
-      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted autoplay controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
+      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted preload="metadata" controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
       <div class="video-overlay">
         <div class="profile-clickable" onclick="openUserProfile('${escapeHtml(v.handle)}')" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <div class="avatar" style="background:${v.color || '#0057B7'}">${avatarInnerHtml(v.author, v.handle)}</div>
@@ -3677,11 +3990,11 @@ function renderVideo() {
         <div class="music-pill">🎵 ${escapeHtml(v.music || "Оригінальний звук ВУК")}</div>
       </div>
       <div class="video-rail">
-        <button class="rail-btn" onclick="toggleLike('${v.id}')"><span style="font-size:24px;">${v.liked ? "❤️" : "🤍"}</span><span>${v.likes}</span></button>
-        <button class="rail-btn" onclick="openComments('${v.id}')"><span style="font-size:24px;">💬</span><span>${(v.comments || []).length}</span></button>
-        <div class="rail-btn" style="cursor:default;"><span style="font-size:20px;">👁️</span><span>${v.views || 0}</span></div>
-        <button class="rail-btn" onclick="openShare('${v.id}')"><span style="font-size:24px;">↗️</span><span>Поділ.</span></button>
-        <button class="rail-btn" onclick="toggleSave('${v.id}')"><span style="font-size:22px;">${v.saved ? "🔖" : "📑"}</span></button>
+        <button class="rail-btn ${v.liked ? "is-liked" : ""}" aria-label="Вподобати" onclick="toggleLike('${v.id}')">${VUK_ICONS.heart(v.liked)}<span>${v.likes}</span></button>
+        <button class="rail-btn" onclick="openComments('${v.id}')">${VUK_ICONS.comment}<span>${(v.comments || []).length}</span></button>
+        <div class="rail-btn" style="cursor:default;">${VUK_ICONS.eye}<span>${v.views || 0}</span></div>
+        <button class="rail-btn" onclick="openShare('${v.id}')">${VUK_ICONS.share}<span>Поділ.</span></button>
+        <button class="rail-btn" onclick="toggleSave('${v.id}')">${VUK_ICONS.bookmark(v.saved)}</button>
         ${canManagePost(v) ? `
           <button class="rail-btn" onclick="openEditPost('${v.id}')"><span style="font-size:20px;">✏️</span><span>Ред.</span></button>
           <button class="rail-btn" onclick="deletePost('${v.id}')"><span style="font-size:20px;">🗑️</span><span>Вид.</span></button>
@@ -3690,6 +4003,7 @@ function renderVideo() {
     </section>`;
   }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео${state.region !== "Вся Україна" ? ` для області <b>${escapeHtml(state.region)}</b>` : ""}.</div>`;
   list.forEach(v => trackPostView(v.id));
+  watchVukVideos();
 }
 function toggleLike(id) {
   const p = state.posts.find(x => x.id === id); if (!p) return;
@@ -3707,7 +4021,7 @@ function toggleSave(id) {
 function votePoll(id, i) {
   const p = state.posts.find(x => x.id === id); if (!p || !p.poll || p.poll.votedIndex !== null) return;
   p.poll.votedIndex = i; p.poll.options[i].votes += 1;
-  saveAll(); syncPostToSupabase(p); renderFeed();
+  saveAll(); syncPostToSupabase(p); renderFeed(); renderVukPostDetail();
 }
 
 let _replyToComment = null;
@@ -4004,11 +4318,9 @@ function renderMessages() {
           </div>
           <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+        <div class="vuk-chat-options">
           ${unread > 0 ? `<span class="chat-unread-pill">${unread > 9 ? "9+" : unread}</span>` : ""}
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="В обрані" style="color:var(--muted);" onclick="togglePinChat('${escapeHtml(f.handle)}', event)">${isPin ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#facc15" stroke="#facc15"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'}</button>
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="${isArch ? "З архіву" : "В архів"}" style="color:var(--muted);" onclick="toggleArchiveChat('${escapeHtml(f.handle)}', event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
-          <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger);" title="Видалити чат" onclick="deleteChatHistory('${escapeHtml(f.handle)}', event)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+          <button type="button" class="vuk-chat-menu-btn" data-chat-handle="${escapeHtml(f.handle)}" aria-label="Дії з чатом" onclick="event.stopPropagation();openVukChatActions(this.dataset.chatHandle)">${VUK_ICONS.more}</button>
         </div>
       </div>`;
   }).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Немає чатів. Знайди людину через пошук 🔍 та підпишись або напиши першим.</div>`);
@@ -4021,10 +4333,11 @@ function renderMessages() {
     `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Активних голосових кімнат ще немає. Натисни <b>+ Кімната</b>, щоб створити першу!</div>`;
 
   document.getElementById("viewMessages").innerHTML = `
-    <div class="section-head"><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
+    <div class="section-head"><button type="button" class="vuk-icon-control vuk-chat-back" aria-label="Назад" onclick="switchTab('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="section-title">Повідомлення</div><button class="pill-btn primary" onclick="openCreateRoom()">+ Кімната</button></div>
+    <button type="button" class="vuk-message-search" onclick="document.getElementById('openSearchUsersBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span>Пошук людей</span></button>
     <div class="seg-tabs">
       <button class="seg-btn ${state.msgMode === "chats" ? "active" : ""}" onclick="state.msgMode='chats';renderMessages()">Чати</button>
-      <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Голосові</button>
+      <button class="seg-btn ${state.msgMode === "voice" ? "active" : ""}" onclick="state.msgMode='voice';renderMessages()">Кімнати</button>
     </div>
     ${state.msgMode === "chats" ? chatsHtml : roomsHtml}`;
 }
@@ -4717,6 +5030,7 @@ function renderProfile() {
 
   document.getElementById("viewProfile").innerHTML = `
     <div class="profile-head">
+      ${vukProfileCover(myPosts)}
       <div class="profile-top">
         ${(() => {
           const st = getUserStoryStatus(state.user.handle);
@@ -4731,8 +5045,8 @@ function renderProfile() {
           <button class="pill-btn" onclick="openSettings()" title="Налаштування та конфіденційність" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
-      <div style="margin-top:10px;">
-        <div style="font-size:18px;font-weight:800;">${escapeHtml(state.user.name)} ${s.privateAccount ? '<span style="font-size:13px;" title="Закритий акаунт">🔒</span>' : ""}</div>
+      <div class="vuk-profile-info">
+        <div class="vuk-profile-name" style="font-weight:800;">${escapeHtml(state.user.name)} ${s.privateAccount ? '<span style="font-size:13px;" title="Закритий акаунт">🔒</span>' : ""}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
         ${state.user.phone && !s.hidePhone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
         ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
@@ -4751,7 +5065,7 @@ function renderProfile() {
       <button class="tt-tab ${state.profileTab === "archive" ? "active" : ""}" onclick="state.profileTab='archive';renderProfile()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Архів</span></button>
       <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Вподобані</span></button>
     </div>
-    ${list.length ? list.map(renderPostCard).join("") : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
+    ${list.length ? renderVukProfileGrid(list) : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
 }
 
 function openEditProfile() {
@@ -4838,6 +5152,8 @@ function logoutUser() {
 }
 
 function switchTab(tab) {
+  const previousTab=state.tab;
+  if(previousTab==="video"&&tab!=="video")stopVukVideoPlayback();
   state.tab = tab;
   document.getElementById("mainContent").dataset.tab = tab;
   ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
@@ -4845,6 +5161,7 @@ function switchTab(tab) {
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.getElementById("cityStrip").classList.toggle("hidden", tab === "messages" || tab === "profile" || tab === "notif");
   renderAll();
+  if(previousTab!==tab)document.getElementById("mainContent").scrollTop=0;
 }
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
@@ -4871,6 +5188,7 @@ function renderAll() {
   if (state.tab === "notif") renderNotifs();
   if (state.tab === "messages") renderMessages();
   if (state.tab === "profile") renderProfile();
+  renderVukPostDetail();
 }
 
 // ========== PULL-TO-REFRESH ==========
@@ -4996,6 +5314,7 @@ function openUserProfile(handle) {
   document.getElementById("userProfileHeader").textContent = "@" + u.handle;
   document.getElementById("userProfileContent").innerHTML = `
     <div class="profile-head">
+      ${vukProfileCover(userPosts)}
       <div class="profile-top">
         ${(() => {
           const st = getUserStoryStatus(u.handle);
@@ -5010,8 +5329,8 @@ function openUserProfile(handle) {
           <button class="pill-btn primary" onclick="document.getElementById('userProfilePane').classList.add('hidden');openChat('${escapeHtml(u.handle)}')">💬 Написати</button>
         </div>
       </div>
-      <div style="margin-top:10px;">
-        <div style="font-size:18px;font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
+      <div class="vuk-profile-info">
+        <div class="vuk-profile-name" style="font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(u.bio || "Користувач ВУК — В УКРАЇНІ")}</div>
       </div>
@@ -5021,7 +5340,7 @@ function openUserProfile(handle) {
         <span style="cursor:pointer;" onclick="openFollowsModal('${escapeHtml(u.handle)}','following')"><b>${getFollowingList(u.handle).length}</b> підписок</span>
       </div>
     </div>
-    ${userPosts.length ? userPosts.map(renderPostCard).join("") : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
+    ${userPosts.length ? renderVukProfileGrid(userPosts) : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
   `;
   document.getElementById("userProfilePane").classList.remove("hidden");
 }
