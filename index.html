@@ -14,6 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://kiltyqfpoyhfdbahexfv.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1543,6 +1544,28 @@ html[data-theme=light] .profile-head{background:var(--card);}
  .vuk-grid-item:active,.vuk-chat-menu-btn:active{transform:scale(.97);}
 }
 
+
+/* ===== ВУК 3.2.1 — повна фотографія, швидкі результати пошуку ===== */
+/* Keep every pixel of photos; a tall photo scrolls naturally rather than being cropped. */
+.post-media-btn>.post-img {
+  width:100%;height:auto;max-height:none!important;object-fit:contain!important;
+  background:transparent;display:block;
+}
+.post-media-btn {overflow:visible;}
+#searchUsersResults .vuk-search-result {
+  display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px 10px;
+  align-items:center;padding:11px 12px;border-radius:14px;
+  border:1px solid var(--border);margin-bottom:7px;background:var(--card);
+}
+#searchUsersResults .vuk-search-result .avatar {width:46px;height:46px;}
+#searchUsersResults .vuk-search-actions {
+  grid-column:2;display:flex;gap:6px;flex-wrap:wrap;
+}
+#searchUsersResults .vuk-search-actions button {flex:1;min-height:44px!important;min-width:90px;padding:7px 9px!important;font-size:12px!important;}
+#searchUsersResults .vuk-search-actions .is-following {background:var(--surface);border-color:var(--accent);color:var(--accent);}
+.vuk-search-name {cursor:pointer;text-align:left;min-width:0;}
+.vuk-search-loading {padding:12px;color:var(--muted);text-align:center;font-size:13px;}
+
 </style>
 
 <script>
@@ -2836,47 +2859,41 @@ async function loadFollowsFromSupabase() {
   try {
     const { data, error } = await sb.from("vuk_follows").select("follower_handle,following_handle").limit(1000);
     if (!error && Array.isArray(data)) {
-      state.follows = data;
+      const pending=typeof vukPendingFollows!=="undefined"?vukPendingFollows:new Set();
+      const me=(state.user?.handle||"").toLowerCase();
+      const inFlight=f=>(f.follower_handle||"").toLowerCase()===me&&pending.has((f.following_handle||"").toLowerCase());
+      state.follows = data.filter(f=>!inFlight(f)).concat((state.follows||[]).filter(inFlight));
       lsSet("vuk_follows", state.follows);
     }
   } catch (e) {}
 }
 
-async function toggleFollow(targetHandle) {
-  if (!state.user?.handle || !targetHandle) return;
-  const me = state.user.handle;
-  const meLow = me.toLowerCase();
-  const targetLow = targetHandle.toLowerCase();
-  if (meLow === targetLow) return;
 
-  const already = isFollowing(targetHandle);
-  if (already) {
-    state.follows = (state.follows || []).filter(
-      f => !((f.follower_handle || "").toLowerCase() === meLow && (f.following_handle || "").toLowerCase() === targetLow)
-    );
-    saveAll();
-    if (sb) {
-      try {
-        await sb.from("vuk_follows").delete().ilike("follower_handle", me).ilike("following_handle", targetHandle);
-      } catch (e) {}
+async function toggleFollow(targetHandle){
+  if(!state.user?.handle||!targetHandle)return;
+  const me=state.user.handle,meLow=me.toLowerCase(),targetLow=targetHandle.toLowerCase();
+  if(meLow===targetLow)return;
+  const matches=f=>(f.follower_handle||"").toLowerCase()===meLow&&(f.following_handle||"").toLowerCase()===targetLow;
+  const already=isFollowing(targetHandle);
+  const original=(state.follows||[]).filter(matches);
+  state.follows=(state.follows||[]).filter(f=>!matches(f));
+  if(!already)state.follows.push({follower_handle:me,following_handle:targetHandle});
+  lsSet("vuk_follows",state.follows);
+  try{
+    if(sb){
+      const res=already?await sb.from("vuk_follows").delete().ilike("follower_handle",me).ilike("following_handle",targetHandle):await sb.from("vuk_follows").insert({follower_handle:me,following_handle:targetHandle});
+      if(res?.error)throw res.error;
     }
-    toast(`Ви відписалися від @${targetHandle}`);
-  } else {
-    state.follows.push({ follower_handle: me, following_handle: targetHandle });
-    saveAll();
-    if (sb) {
-      try {
-        await sb.from("vuk_follows").insert({ follower_handle: me, following_handle: targetHandle });
-      } catch (e) {}
-    }
-    toast(`Ви підписалися на @${targetHandle} ✓`);
+    toast(already?`Ви відписалися від @${targetHandle}`:`Ви підписалися на @${targetHandle} ✓`);
+  }catch(e){
+    state.follows=(state.follows||[]).filter(f=>!matches(f)).concat(original);
+    lsSet("vuk_follows",state.follows);
+    toast("Не вдалося змінити підписку. Спробуй ще раз.");
   }
-
-  const pane = document.getElementById("userProfilePane");
-  if (pane && !pane.classList.contains("hidden")) {
-    openUserProfile(targetHandle);
-  }
-  renderAll();
+  const pane=document.getElementById("userProfilePane");
+  const search=document.getElementById("searchUsersModal");
+  if(pane&&!pane.classList.contains("hidden")&&search.classList.contains("hidden"))openUserProfile(targetHandle);
+  renderAll();refreshVukSearchButtons();
 }
 
 function openFollowsModal(handle, mode) {
@@ -3009,69 +3026,133 @@ function saveAll() {
 }
 
 // ========== ПОШУК РЕАЛЬНИХ КОРИСТУВАЧІВ ==========
-async function loadRealUsers(query = "") {
-  if (!sb) return;
-  try {
-    let q = sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(50);
-    const trimmed = query.trim();
-    if (trimmed) {
-      const safe = trimmed.replace(/[%,()]/g, "");
-      q = q.or(`name.ilike.%${safe}%,handle.ilike.%${safe}%,city.ilike.%${safe}%,region.ilike.%${safe}%`);
-    }
-    const { data, error } = await q;
-    if (!error && Array.isArray(data)) {
-      if (!trimmed) state.realUsers = data;
-      renderSearchUsersResults(data, trimmed);
-    }
-  } catch (e) {}
-}
 
-function renderSearchUsersResults(list, query = "") {
-  const box = document.getElementById("searchUsersResults");
-  if (!box) return;
-  const meLow = (state.user?.handle || "").toLowerCase();
-  const filtered = (list || []).filter(u => !meLow || (u.handle || "").toLowerCase() !== meLow);
-  if (!filtered.length) {
-    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">${query ? "Нікого не знайдено за запитом «" + escapeHtml(query) + "»" : "Ще немає інших зареєстрованих користувачів."}</div>`;
-    return;
+let vukSearchSeq=0;
+let vukSearchResults=[];
+const vukPendingFollows=new Set();
+function filterVukUsers(list,query){
+  const q=query.trim().toLowerCase().replace(/^@/,"");
+  return (list||[]).filter(u=>!q||[u.name,u.handle,u.city,u.region].some(x=>String(x||"").toLowerCase().includes(q)));
+}
+function mergeVukUsers(users){
+  const map=new Map((state.realUsers||[]).map(u=>[String(u.handle||"").toLowerCase(),u]));
+  for(const u of users||[])if(u.handle)map.set(u.handle.toLowerCase(),u);
+  state.realUsers=[...map.values()];
+}
+function refreshVukSearchButtons(){
+  document.querySelectorAll("#searchUsersResults [data-vuk-follow]").forEach(btn=>{
+    const h=btn.dataset.vukFollow,following=isFollowing(h);
+    btn.textContent=following?"✓ Підписані":"Підписатися";
+    btn.classList.toggle("primary",!following);btn.classList.toggle("is-following",following);
+    btn.disabled=vukPendingFollows.has(h.toLowerCase());
+    btn.setAttribute("aria-pressed",String(following));
+  });
+}
+async function toggleVukSearchFollow(btn){
+  const h=btn.dataset.vukFollow;if(!h||!state.user)return;
+  const k=h.toLowerCase();if(vukPendingFollows.has(k))return;
+  vukPendingFollows.add(k);
+  try{
+    const pending=toggleFollow(h);
+    refreshVukSearchButtons();
+    await pending;
+  }finally{vukPendingFollows.delete(k);refreshVukSearchButtons();}
+}
+async function loadRealUsers(query = ""){
+  const trimmed=query.trim(),seq=++vukSearchSeq;
+  if(!sb)return;
+  try{
+    let q=sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(50);
+    if(trimmed){
+      const safe=trimmed.replace(/^@/,"").replace(/[%,()]/g,"");
+      if(safe)q=q.or(`name.ilike.%${safe}%,handle.ilike.%${safe}%,city.ilike.%${safe}%,region.ilike.%${safe}%`);
+    }
+    const {data,error}=await q;
+    if(!error&&Array.isArray(data)){
+      mergeVukUsers(data);
+      if(seq===vukSearchSeq&&document.getElementById("searchUsersInput").value.trim()===trimmed)
+        renderSearchUsersResults(data,trimmed);
+    }else if(seq===vukSearchSeq&&!vukSearchResults.length)renderSearchUsersResults(filterVukUsers(state.realUsers,trimmed),trimmed);
+  }catch(e){
+    if(seq===vukSearchSeq&&!vukSearchResults.length)renderSearchUsersResults(filterVukUsers(state.realUsers,trimmed),trimmed);
   }
-  box.innerHTML = filtered.map(u => {
-    const loc = u.city && u.region && u.city !== u.region ? `${u.city} • ${u.region}` : (u.city || u.region || "Україна");
-    const isOn = onlineUsersList.some(o => (o.handle || "").toLowerCase() === (u.handle || "").toLowerCase());
-    return `
-      <div class="list-item" style="border-radius:10px;border:1px solid var(--border);margin-bottom:4px;">
-        <div class="avatar profile-clickable" style="background:#0057B7;width:40px;height:40px;" onclick="openUserProfile('${escapeHtml(u.handle)}')">${avatarInnerHtml(u.name, u.handle)}${isOn ? '<span class="online-dot"></span>' : ""}</div>
-        <div class="list-main">
-          <div class="list-title"><span>${escapeHtml(u.name || u.handle)}</span></div>
-          <div class="list-sub">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
-        </div>
-        <button class="pill-btn primary" onclick="startChatWithUser('${escapeHtml(u.handle)}')">Написати</button>
+}
+function renderSearchUsersResults(list,query="",loading=false){
+  const box=document.getElementById("searchUsersResults");if(!box)return;
+  const me=(state.user?.handle||"").toLowerCase();
+  const filtered=(list||[]).filter(u=>u.handle&&u.handle.toLowerCase()!==me);
+  vukSearchResults=filtered;
+  if(!filtered.length){
+    box.innerHTML='<div class="vuk-search-loading">'+(loading?"Шукаємо…":query?"Нікого не знайдено за запитом «"+escapeHtml(query)+"»":"Поки немає інших користувачів.")+'</div>';return;
+  }
+  box.innerHTML=filtered.map(u=>{
+    const loc=u.city&&u.region&&u.city!==u.region?`${u.city} • ${u.region}`:(u.city||u.region||"Україна");
+    const on=onlineUsersList.some(o=>(o.handle||"").toLowerCase()===u.handle.toLowerCase());
+    const h=escapeHtml(u.handle),following=isFollowing(u.handle);
+    return `<div class="vuk-search-result">
+      <div class="avatar profile-clickable" style="background:#0057B7;" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)">${avatarInnerHtml(u.name,u.handle)}${on?'<span class="online-dot"></span>':""}</div>
+      <button type="button" class="list-main vuk-search-name" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)"><div class="list-title"><span>${escapeHtml(u.name||u.handle)}</span></div><div class="list-sub">@${h} • ${escapeHtml(loc)}</div></button>
+      <div class="vuk-search-actions"><button type="button" class="pill-btn ${following?"is-following":"primary"}" data-vuk-follow="${h}" aria-pressed="${following}" onclick="toggleVukSearchFollow(this)">${following?"✓ Підписані":"Підписатися"}</button><button type="button" class="pill-btn" data-vuk-user="${h}" onclick="startChatWithUser(this.dataset.vukUser)">Написати</button></div>
       </div>`;
   }).join("");
+  refreshVukSearchButtons();
 }
-
-function startChatWithUser(handle) {
-  closeOverlay("searchUsersModal");
-  openChat(handle);
-}
-
-let _searchTimer = null;
-document.getElementById("openSearchUsersBtn").addEventListener("click", () => {
+function startChatWithUser(handle){closeOverlay("searchUsersModal");openChat(handle);}
+let _searchTimer=null;
+document.getElementById("openSearchUsersBtn").addEventListener("click",()=>{
   document.getElementById("searchUsersModal").classList.remove("hidden");
-  document.getElementById("searchUsersInput").value = "";
-  renderSearchUsersResults(state.realUsers);
+  document.getElementById("searchUsersInput").value="";
+  clearTimeout(_searchTimer);
+  renderSearchUsersResults(state.realUsers,"",!!sb);
   loadRealUsers("");
 });
-document.getElementById("searchUsersInput").addEventListener("input", (e) => {
-  const val = e.target.value;
+document.getElementById("searchUsersInput").addEventListener("input",e=>{
+  const val=e.target.value;++vukSearchSeq;
   clearTimeout(_searchTimer);
-  _searchTimer = setTimeout(() => loadRealUsers(val), 250);
+  renderSearchUsersResults(filterVukUsers(state.realUsers,val),val,!!sb);
+  _searchTimer=setTimeout(()=>loadRealUsers(val),250);
 });
 
 // ========== ЗАВАНТАЖЕННЯ ФОТО ТА ВІДЕО У STORAGE ==========
+
+async function prepareVukPhoto(file){
+  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<350*1024)return file;
+  let url="";
+  try{
+    if(file.type!=="image/jpeg"){
+      const bytes=new Uint8Array(await file.slice(0,65536).arrayBuffer());
+      if(file.type==="image/webp"&&bytes.length>20&&String.fromCharCode(...bytes.slice(12,16))==="VP8X"&&(bytes[20]&2))return file;
+      if(file.type==="image/png"){
+        let off=8;
+        while(off+12<=bytes.length){
+          const len=new DataView(bytes.buffer,off,4).getUint32(0);
+          const type=String.fromCharCode(...bytes.slice(off+4,off+8));
+          if(type==="acTL")return file;if(type==="IDAT"||len>bytes.length)break;off+=12+len;
+        }
+      }
+    }
+    url=URL.createObjectURL(file);
+    const img=new Image();
+    await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
+    const w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h)return file;
+    const ratio=Math.min(1,2048/Math.max(w,h));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+    const ctx=canvas.getContext("2d");if(!ctx)return file;
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const mime=file.type==="image/jpeg"?"image/jpeg":"image/webp";
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.83));
+    if(!blob||blob.type!==mime||blob.size>=file.size)return file;
+    const ext=mime==="image/webp"?"webp":"jpg";
+    return new File([blob],file.name.replace(/\.[^.]+$/,"")+"."+ext,{type:mime,lastModified:file.lastModified});
+  }catch(e){return file;}finally{if(url)URL.revokeObjectURL(url);}
+}
+
 async function uploadPhotoToStorage(file) {
   if (!sb || !file) return null;
   try {
+    file=await prepareVukPhoto(file);
     const ext = (file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "jpg")).replace(/[^a-zA-Z0-9]/g, "");
     const folder = file.type.startsWith("video/") ? "videos" : "posts";
     const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
@@ -3133,7 +3214,8 @@ async function loadAllMyMessages() {
     });
 
     state.unreadChats = newUnread;
-    saveAll();
+    lsSet("vuk_chats",state.chats);
+    lsSet("vuk_unread_chats",state.unreadChats);
     updateBadges();
     if (state.tab === "messages") renderMessages();
     if (state.activeChatId) renderChatMessages();
@@ -3246,14 +3328,13 @@ async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
 }
 
 // ========== СИНХРОНІЗАЦІЯ З SUPABASE ==========
-async function loadFromSupabase() {
-  if (!sb) return;
-  try {
-    const [postsRes, roomsRes, usersRes] = await Promise.all([
-      sb.from("vuk_posts").select("*").order("created_at", { ascending: false }).limit(100),
-      sb.from("vuk_rooms").select("*").order("created_at", { ascending: false }).limit(50),
-      sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)
-    ]);
+let vukRefreshInFlight=null;
+async function loadFromSupabase(){
+  if(!sb)return;
+  if(vukRefreshInFlight)return vukRefreshInFlight;
+  const task=async()=>{
+    const refreshVisible=()=>{if(state.user)renderAll();};
+    const postsTask=Promise.resolve(sb.from("vuk_posts").select("*").order("created_at",{ascending:false}).limit(100)).then(postsRes=>{
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
       state.posts = postsRes.data.map(r => ({
@@ -3270,38 +3351,56 @@ async function loadFromSupabase() {
         poll: r.poll || null
       }));
     }
+
+      refreshVisible();
+      setTimeout(()=>lsSet("vuk_posts",state.posts),0);
+    });
+    const roomsTask=Promise.resolve(sb.from("vuk_rooms").select("*").order("created_at",{ascending:false}).limit(50)).then(roomsRes=>{
     if (!roomsRes.error && Array.isArray(roomsRes.data)) {
       state.rooms = roomsRes.data.map(r => ({
         id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
         speakers: Array.isArray(r.speakers) ? r.speakers : []
       }));
     }
-    if (!usersRes.error && Array.isArray(usersRes.data)) {
-      state.realUsers = usersRes.data;
 
-      if (state.user && state.user.handle) {
-        const me = usersRes.data.find(
-          u => (u.handle || "").toLowerCase() === state.user.handle.toLowerCase()
-        );
-        if (!me) {
-          localStorage.removeItem("vuk_user_auth");
-          state.user = null;
-          checkAuthGate();
-          toast("Твій акаунт було видалено адміністратором");
-          return;
+      lsSet("vuk_rooms",state.rooms);
+      if(state.tab==="messages"&&state.msgMode==="voice")renderMessages();
+    });
+    const usersTask=Promise.resolve(sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)).then(async usersRes=>{
+
+    if(!usersRes.error&&Array.isArray(usersRes.data)){
+      state.realUsers=usersRes.data;
+      if(state.user?.handle){
+        const handle=state.user.handle;
+        let me=usersRes.data.find(u=>(u.handle||"").toLowerCase()===handle.toLowerCase());
+        // An account can be outside the first 100 results; verify that one directly.
+        if(!me){
+          const direct=await sb.from("vuk_users").select("handle,name,city,region,bio,avatar").ilike("handle",handle).limit(1);
+          if(!direct.error&&Array.isArray(direct.data)&&!direct.data.length&&state.user?.handle===handle){
+            localStorage.removeItem("vuk_user_auth");state.user=null;checkAuthGate();
+            toast("Твій акаунт було видалено адміністратором");return;
+          }
+          if(!direct.error&&direct.data?.length){me=direct.data[0];mergeVukUsers([me]);}
         }
-        if (me.avatar !== undefined) {
-          state.user.avatar = me.avatar || null;
-          lsSet("vuk_user_auth", state.user);
+        if(me&&me.avatar!==undefined&&state.user?.handle===handle&&state.user.avatar!==me.avatar){
+          state.user.avatar=me.avatar||null;lsSet("vuk_user_auth",state.user);
         }
       }
+      if(!document.getElementById("searchUsersModal").classList.contains("hidden")){
+        const text=document.getElementById("searchUsersInput").value.trim();
+        if(!text)renderSearchUsersResults(state.realUsers);
+      }
     }
-    saveAll();
-    await loadFollowsFromSupabase();
-    await loadStoriesFromSupabase();
-    renderAll();
-    await loadAllMyMessages();
-  } catch (e) {}
+
+      refreshVisible();
+    });
+    const followsTask=loadFollowsFromSupabase().then(()=>{refreshVukSearchButtons();if(state.tab==="profile"||state.tab==="messages")refreshVisible();});
+    const storiesTask=loadStoriesFromSupabase().then(()=>{if(state.tab==="feed"||state.tab==="profile")refreshVisible();});
+    const messagesTask=loadAllMyMessages();
+    await Promise.allSettled([postsTask,roomsTask,usersTask,followsTask,storiesTask,messagesTask]);
+  };
+  vukRefreshInFlight=task();
+  try{await vukRefreshInFlight;}finally{vukRefreshInFlight=null;}
 }
 
 // ========== ОНОВЛЕНА ФУНКЦІЯ (НЕ СТВОРЮЄ ДУБЛІКАТИ ПРИ ЗМІНІ НІКНЕЙМУ) ==========
@@ -3967,13 +4066,71 @@ function renderPoll(p) {
     </button>`;
   }).join("")}<div class="poll-foot">${total} голосів ${voted ? "• Ви проголосували" : "• Натисни, щоб обрати"}</div></div>`;
 }
-function renderFeed() {
-  const list = filteredPosts("post");
-  const storiesHtml = renderStoriesBar();
-  document.getElementById("viewFeed").innerHTML = storiesHtml + (list.length ? list.map(renderPostCard).join("") :
-    `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Поки що немає постів${state.region !== "Вся Україна" ? ` в області <b>${escapeHtml(state.region)}</b>` : ""}. Натисни <b>+</b>, щоб додати перший!</div>`);
-  list.forEach(p => trackPostView(p.id));
+
+let vukFeedRecords=new Map(),vukStoriesMarkup="",vukFeedObserver=null;
+function vukFeedSignature(p){
+  return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle)];
 }
+function renderFeed(){
+  const list=filteredPosts("post"),box=document.getElementById("viewFeed");
+  const stories=renderStoriesBar();
+  let storyNode=box.querySelector(":scope > .stories-bar");
+  if(!storyNode||stories!==vukStoriesMarkup){
+    const tmp=document.createElement("template");tmp.innerHTML=stories;
+    const next=tmp.content.firstElementChild;
+    if(storyNode){next.scrollLeft=storyNode.scrollLeft;storyNode.replaceWith(next);}else box.prepend(next);
+    storyNode=next;vukStoriesMarkup=stories;
+  }
+  const desired=new Set(list.map(p=>String(p.id)));
+  for(const [id,record] of vukFeedRecords){if(!desired.has(id)){record.node.remove();vukFeedRecords.delete(id);}}
+  let empty=box.querySelector(":scope > .vuk-feed-empty");
+  if(!list.length){
+    if(!empty){empty=document.createElement("div");empty.className="vuk-feed-empty";empty.style.cssText="padding:40px 20px;text-align:center;color:var(--muted)";box.append(empty);}
+    empty.textContent="Поки що немає постів"+(state.region!=="Вся Україна"?" в області "+state.region:"")+". Натисни +, щоб додати перший!";
+  }else if(empty)empty.remove();
+  let previous=storyNode;
+  list.forEach((p,index)=>{
+    const id=String(p.id),sig=vukFeedSignature(p);let record=vukFeedRecords.get(id);
+    const same=record&&sig.every((v,i)=>v===record.sig[i]);
+    if(!same){
+      const tmp=document.createElement("template");
+      tmp.innerHTML=renderPostCard(p).trim();
+      const fresh=tmp.content.firstElementChild;
+      fresh.dataset.vukFeedId=id;
+      const img=fresh.querySelector(".post-media-btn img");
+      if(img&&index<2){img.loading="eager";img.setAttribute("fetchpriority",index===0?"high":"auto");}
+      if(record){
+        const oldMedia=record.node.querySelector(".post-media"),newMedia=fresh.querySelector(".post-media");
+        if(oldMedia&&newMedia&&record.sig[7]===sig[7]){
+          // Preserve the already-decoded photo/video and its layout; update text and actions only.
+          for(const child of [...record.node.children])if(child!==oldMedia)child.remove();
+          let before=true;
+          for(const child of [...fresh.children]){
+            if(child===newMedia){before=false;continue;}
+            if(before)record.node.insertBefore(child,oldMedia);
+            else record.node.append(child);
+          }
+          fresh.remove();
+        }else{record.node.replaceWith(fresh);record.node=fresh;}
+        record.sig=sig;
+      }else{record={node:fresh,sig};vukFeedRecords.set(id,record);}
+    }
+    if(previous.nextElementSibling!==record.node)previous.after(record.node);
+    previous=record.node;
+  });
+  if(vukFeedObserver)vukFeedObserver.disconnect();
+  if(state.tab==="feed"){
+    if("IntersectionObserver" in window){
+      vukFeedObserver=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{if(!e.isIntersecting||e.intersectionRatio<.12)return;
+          const p=state.posts.find(x=>String(x.id)===e.target.dataset.vukFeedId);
+          if(p)trackPostView(p.id);vukFeedObserver.unobserve(e.target);});
+      },{root:document.getElementById("mainContent"),threshold:[.12]});
+      for(const rec of vukFeedRecords.values())vukFeedObserver.observe(rec.node);
+    }else list.slice(0,2).forEach(p=>trackPostView(p.id));
+  }
+}
+
 function renderVideo() {
   const list = filteredPosts("video");
   document.getElementById("viewVideo").innerHTML = list.length ? list.map(v => {
@@ -5862,10 +6019,12 @@ function toggleBlockUser(handle) {
   document.body.appendChild(badge);
 
   let isRefreshing = false;
+  let lastRefresh=0;
 
   async function runBgRefresh(showIndicator = false) {
-    if (isRefreshing || document.hidden || !window.state?.user) return;
+    if (isRefreshing || document.hidden || !state?.user || navigator.onLine===false || Date.now()-lastRefresh<30000) return;
     isRefreshing = true;
+    lastRefresh=Date.now();
     if (showIndicator) badge.classList.add("show");
     try {
       if (typeof loadFromSupabase === "function") {
@@ -5879,8 +6038,8 @@ function toggleBlockUser(handle) {
     }
   }
 
-  // Тихе фонове оновлення кожні 45 секунд
-  setInterval(() => runBgRefresh(false), 45000);
+  // Тихе фонове оновлення кожні 120 секунд
+  setInterval(() => runBgRefresh(false), 120000);
 
   // Миттєве оновлення при поверненні у застосунок / вкладку
   document.addEventListener("visibilitychange", () => {
