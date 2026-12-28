@@ -1566,6 +1566,49 @@ html[data-theme=light] .profile-head{background:var(--card);}
 .vuk-search-name {cursor:pointer;text-align:left;min-width:0;}
 .vuk-search-loading {padding:12px;color:var(--muted);text-align:center;font-size:13px;}
 
+/* Media Lite: placeholders do not force the original download. */
+.vuk-grid-item>.vuk-grid-text{color:var(--text);}
+.video-card video{background:#05080d;}
+
+/* ===== ВУК 3.4 — one-post swipe feed; only the feed is paginated ===== */
+#mainContent[data-tab="feed"] {
+  padding:0!important;scroll-snap-type:y mandatory;scroll-padding:0;
+}
+#mainContent[data-tab="feed"]:has(#ptrIndicator.loading){scroll-snap-type:none;}
+#viewFeed > .stories-bar {scroll-snap-align:start;scroll-snap-stop:always;}
+#viewFeed > .post-card {
+  box-sizing:border-box;height:var(--vuk-feed-page, 65vh);min-height:0;
+  display:flex;flex-direction:column;overflow:hidden;
+  scroll-snap-align:start;scroll-snap-stop:always;
+  margin:0;padding:8px 12px 3px;
+}
+#viewFeed > .stories-bar + .post-card {
+  height:calc(var(--vuk-feed-page, 65vh) - var(--vuk-feed-stories, 100px));
+  scroll-snap-align:none;
+}
+#viewFeed > .post-card .post-head {flex:0 0 auto;}
+#viewFeed > .post-card .post-body {flex:0 0 auto;margin:5px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;line-height:1.4;}
+#viewFeed > .post-card:has(.post-media) .post-body {-webkit-line-clamp:2;}
+#viewFeed > .post-card .post-body:empty,#viewFeed > .post-card .vuk-poll-body {display:none;}
+#viewFeed > .post-card .post-media {
+  flex:1 1 0;min-height:0;width:calc(100% + 24px);margin:5px -12px 0;
+  display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden;
+}
+#viewFeed > .post-card .post-media-btn {
+  width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+#viewFeed > .post-card .post-media .post-img {
+  width:100%;height:100%;max-height:100%!important;object-fit:contain!important;background:transparent;
+}
+#viewFeed > .post-card .post-actions {flex:0 0 auto;margin-top:auto;padding-top:3px;}
+.vuk-feed-more {display:none;}
+#viewFeed > .post-card .vuk-feed-more {display:block;align-self:flex-start;flex:0 0 auto;min-height:44px;padding:5px 8px;border:0;background:transparent;color:var(--accent);font-weight:650;font-size:13px;}
+/* Short screens: allow normal scrolling rather than hide controls or content. */
+#mainContent[data-tab="feed"].vuk-feed-short {scroll-snap-type:y proximity;}
+.vuk-feed-short #viewFeed > .post-card {height:auto;min-height:var(--vuk-feed-page, 240px);scroll-snap-align:start;}
+.vuk-feed-short #viewFeed > .post-card .post-media {flex:0 0 auto;height:240px;}
+.vuk-feed-short #viewFeed > .post-card .post-body {-webkit-line-clamp:3;}
+
 </style>
 
 <script>
@@ -3115,8 +3158,8 @@ document.getElementById("searchUsersInput").addEventListener("input",e=>{
 
 // ========== ЗАВАНТАЖЕННЯ ФОТО ТА ВІДЕО У STORAGE ==========
 
-async function prepareVukPhoto(file){
-  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<350*1024)return file;
+async function prepareVukPhoto(file,maxEdge=2048,quality=.83,minBytes=350*1024){
+  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<minBytes)return file;
   let url="";
   try{
     if(file.type!=="image/jpeg"){
@@ -3136,36 +3179,95 @@ async function prepareVukPhoto(file){
     await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url;});
     const w=img.naturalWidth,h=img.naturalHeight;
     if(!w||!h)return file;
-    const ratio=Math.min(1,2048/Math.max(w,h));
+    const ratio=Math.min(1,maxEdge/Math.max(w,h));
     const canvas=document.createElement("canvas");
     canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
     const ctx=canvas.getContext("2d");if(!ctx)return file;
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
     const mime=file.type==="image/jpeg"?"image/jpeg":"image/webp";
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.83));
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,quality));
     if(!blob||blob.type!==mime||blob.size>=file.size)return file;
     const ext=mime==="image/webp"?"webp":"jpg";
     return new File([blob],file.name.replace(/\.[^.]+$/,"")+"."+ext,{type:mime,lastModified:file.lastModified});
   }catch(e){return file;}finally{if(url)URL.revokeObjectURL(url);}
 }
 
-async function uploadPhotoToStorage(file) {
-  if (!sb || !file) return null;
-  try {
-    file=await prepareVukPhoto(file);
-    const ext = (file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "jpg")).replace(/[^a-zA-Z0-9]/g, "");
-    const folder = file.type.startsWith("video/") ? "videos" : "posts";
-    const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
-    if (error) {
-      toast("Помилка завантаження файлу: " + (error.message || "перевір бакет vuk_media"));
-      return null;
-    }
-    const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-    return data?.publicUrl || null;
-  } catch (e) {
-    return null;
+
+/* Preview files coexist with original media in the existing public storage bucket.
+   The unique full filename identifies a successfully uploaded companion preview. */
+function vukPreviewUrl(url){
+  if(typeof url!=="string")return null;
+  try{
+    const u=new URL(url);
+    if(u.origin!==new URL(SUPABASE_URL).origin)return null;
+    if(!/\/storage\/v1\/object\/public\/[^/]+\/(posts|videos)\/vuk33_[a-z0-9_]+_full\.[a-z0-9]+$/i.test(u.pathname))return null;
+    u.pathname=u.pathname.replace(/_full\.[a-z0-9]+$/i,"_preview");
+    u.search="";u.hash="";return u.href;
+  }catch(e){return null;}
+}
+function vukPreviewImageAttrs(url){
+  const preview=vukPreviewUrl(url);
+  return 'src="'+escapeHtml(preview||url)+'"'+(preview?' data-original="'+escapeHtml(url)+'" onerror="this.onerror=null;this.src=this.dataset.original"':'');
+}
+async function createVukVideoPoster(file){
+  let url="",video=null,timer=null;
+  try{
+    url=URL.createObjectURL(file);
+    video=document.createElement("video");
+    video.muted=true;video.playsInline=true;video.preload="metadata";
+    await new Promise((resolve,reject)=>{
+      const done=()=>{clearTimeout(timer);resolve();};
+      video.onloadeddata=done;video.onerror=()=>{clearTimeout(timer);reject(new Error("video"));};
+      timer=setTimeout(()=>reject(new Error("poster timeout")),4000);
+      video.preload="auto";video.src=url;
+    });
+    if(!video.videoWidth||!video.videoHeight)return null;
+    const scale=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+    const ctx=canvas.getContext("2d");if(!ctx)return null;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    return await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.72));
+  }catch(e){return null;}finally{
+    clearTimeout(timer);
+    if(video){video.removeAttribute("src");video.load();}
+    if(url)URL.revokeObjectURL(url);
   }
+}
+async function uploadPhotoToStorage(file,makePreview=false){
+  if(!sb||!file)return null;
+  try{
+    const original=file;
+    const isVideo=file.type.startsWith("video/");
+    file=await prepareVukPhoto(file);
+    const ext=(file.name.split(".").pop()||(isVideo?"mp4":"jpg")).replace(/[^a-zA-Z0-9]/g,"")||(isVideo?"mp4":"jpg");
+    const folder=isVideo?"videos":"posts",token=Date.now()+"_"+Math.random().toString(36).slice(2,7);
+    const bucket=sb.storage.from(STORAGE_BUCKET);
+    let preview=null;
+    if(makePreview){
+      if(isVideo)preview=await createVukVideoPoster(original);
+      else if(file.size>140*1024){
+        const smaller=await prepareVukPhoto(file,1152,.72,0);
+        if(smaller!==file&&smaller.size<file.size*.75)preview=smaller;
+      }
+    }
+    let previewPath=null;
+    if(preview){
+      const path=folder+"/vuk33_"+token+"_preview";
+      try{
+        const res=await bucket.upload(path,preview,{upsert:false,contentType:preview.type,cacheControl:"31536000"});
+        if(!res.error)previewPath=path;
+      }catch(e){}
+    }
+    const path=folder+"/"+(previewPath?"vuk33_"+token+"_full":token)+"."+ext;
+    const {error}=await bucket.upload(path,file,{upsert:false,contentType:file.type||undefined,cacheControl:"31536000"});
+    if(error){
+      if(previewPath){try{await bucket.remove([previewPath]);}catch(e){}}
+      toast("Помилка завантаження файлу: "+(error.message||"перевір бакет vuk_media"));return null;
+    }
+    const {data}=bucket.getPublicUrl(path);
+    return data?.publicUrl||null;
+  }catch(e){return null;}
 }
 
 // ========== ПОВІДОМЛЕННЯ ==========
@@ -3825,7 +3927,7 @@ function renderCityStrip() {
     `<button class="chip ${state.region === c ? "active" : ""}" onclick="selectRegion('${c}')">${c}</button>`
   ).join("") + `<button class="chip" onclick="openCityModal()">Усі області...</button>`;
 }
-function selectRegion(r) { state.region = r; renderAll(); }
+function selectRegion(r) { const changed=state.region!==r;state.region = r; renderAll(); if(changed&&state.tab==="feed")document.getElementById("mainContent").scrollTop=0; }
 function openCityModal() { document.getElementById("cityModal").classList.remove("hidden"); renderCityModalList(""); }
 function renderCityModalList(q) {
   document.getElementById("cityModalList").innerHTML = REGIONAL_CENTERS.filter(c => c.toLowerCase().includes(q.toLowerCase())).map(c =>
@@ -3859,7 +3961,7 @@ function vukIsVideo(p){
 }
 function vukProfileCover(posts){
   const p=posts.find(x=>x.image&&!vukIsVideo(x));
-  return '<div class="vuk-profile-cover">'+(p?'<img src="'+escapeHtml(p.image)+'" alt="" loading="lazy">':'')+'</div>';
+  return '<div class="vuk-profile-cover">'+(p?'<img '+vukPreviewImageAttrs(p.image)+' alt="" loading="lazy">':'')+'</div>';
 }
 function renderVukProfileGrid(posts){
   return '<div class="vuk-profile-grid">'+posts.map(p=>{
@@ -3867,7 +3969,7 @@ function renderVukProfileGrid(posts){
     const video=vukIsVideo(p);
     const play='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 12 7-12 7z"/></svg>';
     return '<button type="button" class="vuk-grid-item" data-vuk-post="'+id+'" aria-label="Відкрити публікацію">'+
-      (media?(video?'<video src="'+media+'" muted playsinline preload="metadata" aria-hidden="true"></video><span class="vuk-grid-marker">'+play+'</span>':'<img src="'+media+'" alt="" loading="lazy" decoding="async">'):'<span class="vuk-grid-text">'+escapeHtml(p.text||"Опитування")+'</span>')+
+      (media?(video?((vukPreviewUrl(p.image)?'<img src="'+escapeHtml(vukPreviewUrl(p.image))+'" alt="" loading="lazy">':'<span class="vuk-grid-text">Відео</span>')+'<span class="vuk-grid-marker">'+play+'</span>'):'<img '+vukPreviewImageAttrs(p.image)+' alt="" loading="lazy" decoding="async">'):'<span class="vuk-grid-text">'+escapeHtml(p.text||"Опитування")+'</span>')+
       '</button>';
   }).join("")+'</div>';
 }
@@ -3910,7 +4012,12 @@ function openVukImage(id){
   const p=state.posts.find(x=>String(x.id)===String(id));if(!p||!p.image||vukIsVideo(p))return;
   vukLastFocus=document.activeElement;
   const img=document.getElementById("vukFullImage");
-  img.src=p.image;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
+  const preview=vukPreviewUrl(p.image);
+  img.src=preview||p.image;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
+  if(preview){
+    const full=new Image();full.onload=()=>{if(!document.getElementById("vukImageViewer").classList.contains("hidden")&&img.dataset.vukOriginal===p.image){img.src=p.image;}};
+    img.dataset.vukOriginal=p.image;full.src=p.image;
+  }else img.dataset.vukOriginal=p.image;
   vukZoom=1;vukPanX=0;vukPanY=0;vukPointers.clear();vukGesture=null;
   const modal=document.getElementById("vukImageViewer");modal.classList.remove("hidden");
   updateVukZoom();
@@ -3919,6 +4026,7 @@ function openVukImage(id){
 function closeVukImage(){
   document.getElementById("vukImageViewer").classList.add("hidden");
   document.getElementById("vukFullImage").removeAttribute("src");
+  delete document.getElementById("vukFullImage").dataset.vukOriginal;
   vukPointers.clear();vukGesture=null;
   if(vukLastFocus&&vukLastFocus.isConnected)vukLastFocus.focus({preventScroll:true});
 }
@@ -3986,19 +4094,33 @@ function stopVukVideoPlayback(){
   if(vukVideoObserver){vukVideoObserver.disconnect();vukVideoObserver=null;}
   document.querySelectorAll("#viewVideo video").forEach(v=>v.pause());
 }
+
+function vukStartVisibleVideo(video){
+  if(!video)return;
+  if(!video.getAttribute("poster")&&video.dataset.vukVideoPoster)video.poster=video.dataset.vukVideoPoster;
+  if(!video.getAttribute("src")&&video.dataset.vukVideoSrc){video.src=video.dataset.vukVideoSrc;video.preload="auto";}
+  video.play().catch(()=>{});
+}
 function watchVukVideos(){
   stopVukVideoPlayback();
   if(state.tab!=="video")return;
   const videos=document.querySelectorAll("#viewVideo video");
-  if(!("IntersectionObserver" in window)){videos[0]?.play().catch(()=>{});return;}
+  const cards=document.querySelectorAll("#viewVideo .video-card");
+  if(!("IntersectionObserver" in window)){
+    vukStartVisibleVideo(videos[0]);if(cards[0]){const p=state.posts.find(x=>String(x.id)===cards[0].dataset.vukVideoId);if(p)trackPostView(p.id);}return;
+  }
   vukVideoObserver=new IntersectionObserver(entries=>{
     for(const entry of entries){
-      if(entry.isIntersecting&&entry.intersectionRatio>=.65&&state.tab==="video"&&!document.hidden)entry.target.play().catch(()=>{});
-      else entry.target.pause();
+      const vid=entry.target.querySelector("video");
+      if(entry.isIntersecting&&entry.intersectionRatio>=.65&&state.tab==="video"&&!document.hidden){
+        vukStartVisibleVideo(vid);
+        const p=state.posts.find(x=>String(x.id)===entry.target.dataset.vukVideoId);if(p)trackPostView(p.id);
+      }else if(vid)vid.pause();
     }
   },{root:document.getElementById("viewVideo"),threshold:[0,.65]});
-  videos.forEach(v=>vukVideoObserver.observe(v));
+  cards.forEach(card=>vukVideoObserver.observe(card));
 }
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopVukVideoPlayback();else if(state.tab==="video")watchVukVideos();});
 
 function openPostMenu(postId) {
@@ -4040,8 +4162,9 @@ function renderPostCard(p) {
         </div>
       </div>
       <div class="post-body">${formatText(p.text)}</div>
-      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" src="${escapeHtml(p.image)}" controls playsinline muted preload="metadata"></video>` : `<button type="button" class="post-media-btn" data-vuk-image="${escapeHtml(p.id)}" aria-label="Відкрити фотографію"><img class="post-img" src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async"></button>`}</div>` : ""}
-      ${p.poll ? `<div class="post-body">${renderPoll(p)}</div>` : ""}
+      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" src="${escapeHtml(p.image)}" ${vukPreviewUrl(p.image)?'poster="'+escapeHtml(vukPreviewUrl(p.image))+'"':""} controls playsinline muted preload="none"></video>` : `<button type="button" class="post-media-btn" data-vuk-image="${escapeHtml(p.id)}" aria-label="Відкрити фотографію"><img class="post-img" ${vukPreviewImageAttrs(p.image)} alt="" loading="lazy" decoding="async"></button>`}</div>` : ""}
+      ${p.poll ? `<div class="post-body vuk-poll-body">${renderPoll(p)}</div>` : ""}
+      ${p.poll || String(p.text || "").length>55 || String(p.text || "").split("\n").length>2 ? `<button type="button" class="vuk-feed-more" data-vuk-post="${escapeHtml(p.id)}">${p.poll ? "Відкрити опитування" : "Читати далі"} ›</button>` : ""}
       <div class="post-actions">
         <div class="act-group" style="gap:18px;">
           <button class="act-btn ${p.liked ? "liked" : ""}" aria-label="Вподобати" aria-pressed="${!!p.liked}" onclick="toggleLike('${p.id}')">${VUK_ICONS.heart(p.liked)}<span>${p.likes}</span></button>
@@ -4071,6 +4194,25 @@ let vukFeedRecords=new Map(),vukStoriesMarkup="",vukFeedObserver=null;
 function vukFeedSignature(p){
   return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle)];
 }
+let vukFeedResizeObserver=null,vukFeedStoryObserved=null;
+function syncVukFeedPages(){
+  const main=document.getElementById("mainContent"),feed=document.getElementById("viewFeed");
+  if(!main||!feed||main.dataset.tab!=="feed"||!main.clientHeight)return;
+  const story=feed.querySelector(":scope > .stories-bar");
+  const height=main.clientHeight,storyHeight=story?story.offsetHeight:0;
+  feed.style.setProperty("--vuk-feed-page",height+"px");
+  feed.style.setProperty("--vuk-feed-stories",storyHeight+"px");
+  main.classList.toggle("vuk-feed-short",height-storyHeight<260);
+  if("ResizeObserver" in window){
+    if(!vukFeedResizeObserver){vukFeedResizeObserver=new ResizeObserver(syncVukFeedPages);vukFeedResizeObserver.observe(main);}
+    if(story!==vukFeedStoryObserved){
+      if(vukFeedStoryObserved)vukFeedResizeObserver.unobserve(vukFeedStoryObserved);
+      if(story)vukFeedResizeObserver.observe(story);
+      vukFeedStoryObserved=story;
+    }
+  }
+}
+window.addEventListener("resize",syncVukFeedPages,{passive:true});
 function renderFeed(){
   const list=filteredPosts("post"),box=document.getElementById("viewFeed");
   const stories=renderStoriesBar();
@@ -4118,14 +4260,15 @@ function renderFeed(){
     if(previous.nextElementSibling!==record.node)previous.after(record.node);
     previous=record.node;
   });
+  syncVukFeedPages();
   if(vukFeedObserver)vukFeedObserver.disconnect();
   if(state.tab==="feed"){
     if("IntersectionObserver" in window){
       vukFeedObserver=new IntersectionObserver(entries=>{
-        entries.forEach(e=>{if(!e.isIntersecting||e.intersectionRatio<.12)return;
+        entries.forEach(e=>{if(!e.isIntersecting||e.intersectionRatio<.55)return;
           const p=state.posts.find(x=>String(x.id)===e.target.dataset.vukFeedId);
           if(p)trackPostView(p.id);vukFeedObserver.unobserve(e.target);});
-      },{root:document.getElementById("mainContent"),threshold:[.12]});
+      },{root:document.getElementById("mainContent"),threshold:[.55]});
       for(const rec of vukFeedRecords.values())vukFeedObserver.observe(rec.node);
     }else list.slice(0,2).forEach(p=>trackPostView(p.id));
   }
@@ -4134,10 +4277,10 @@ function renderFeed(){
 function renderVideo() {
   const list = filteredPosts("video");
   document.getElementById("viewVideo").innerHTML = list.length ? list.map(v => {
-    const isVidUrl = v.image && (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(v.image) || v.image.includes("/videos/"));
+    const isVidUrl = vukIsVideo(v);
     return `
-    <section class="video-card" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
-      ${isVidUrl ? `<video src="${v.image}" playsinline loop muted preload="metadata" controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
+    <section class="video-card" data-vuk-video-id="${escapeHtml(v.id)}" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
+      ${isVidUrl ? `<video data-vuk-video-src="${escapeHtml(v.image)}" ${vukPreviewUrl(v.image)?'data-vuk-video-poster="'+escapeHtml(vukPreviewUrl(v.image))+'"':""} playsinline loop muted preload="none" controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
       <div class="video-overlay">
         <div class="profile-clickable" onclick="openUserProfile('${escapeHtml(v.handle)}')" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <div class="avatar" style="background:${v.color || '#0057B7'}">${avatarInnerHtml(v.author, v.handle)}</div>
@@ -4159,7 +4302,6 @@ function renderVideo() {
       </div>
     </section>`;
   }).join("") : `<div style="padding:40px 20px;text-align:center;color:var(--muted);">Немає відео${state.region !== "Вся Україна" ? ` для області <b>${escapeHtml(state.region)}</b>` : ""}.</div>`;
-  list.forEach(v => trackPostView(v.id));
   watchVukVideos();
 }
 function toggleLike(id) {
@@ -4376,7 +4518,7 @@ document.getElementById("publishPostBtn").addEventListener("click", async () => 
 
   let mediaUrl = state.createPhotoData || null;
   if (state.createPhotoFile) {
-    const uploaded = await uploadPhotoToStorage(state.createPhotoFile);
+    const uploaded = await uploadPhotoToStorage(state.createPhotoFile,true);
     if (uploaded) {
       mediaUrl = uploaded;
     } else if (state.createPhotoFile.type.startsWith("video/")) {
@@ -5308,8 +5450,11 @@ function logoutUser() {
   toast("Ви вийшли з акаунта");
 }
 
+const vukTabHistory=[];
+let vukGoingBack=false;
 function switchTab(tab) {
   const previousTab=state.tab;
+  if(!vukGoingBack&&previousTab!==tab){vukTabHistory.push(previousTab);if(vukTabHistory.length>30)vukTabHistory.shift();}
   if(previousTab==="video"&&tab!=="video")stopVukVideoPlayback();
   state.tab = tab;
   document.getElementById("mainContent").dataset.tab = tab;
@@ -5321,6 +5466,57 @@ function switchTab(tab) {
   if(previousTab!==tab)document.getElementById("mainContent").scrollTop=0;
 }
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+
+// Swipe right from the left edge: use the existing close/back controls.
+// Never call browser history.back(): this is navigation within the PWA.
+function vukBackTarget(){
+  const nodes=[...document.querySelectorAll(".fullscreen-pane:not(.hidden),.overlay:not(.hidden),#storyViewerModal:not(.hidden),#vukImageViewer:not(.hidden)")];
+  const visible=nodes.filter(n=>n.getClientRects().length);
+  visible.sort((a,b)=>(parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0));
+  return visible.at(-1)||null;
+}
+function vukGoBack(){
+  const top=vukBackTarget();
+  if(top){
+    const buttons={chatPane:"closeChatBtn",settingsPane:"closeSettingsBtn",userProfilePane:"closeUserProfileBtn",roomPane:"minimizeRoomBtn",vukPostPane:"vukPostBack",vukImageViewer:"vukClosePhoto"};
+    if(top.id==="storyViewerModal"){closeStoryViewer();return true;}
+    const btn=buttons[top.id]?document.getElementById(buttons[top.id]):top.querySelector('.sheet-head button[aria-label="Закрити"],.sheet-head button[aria-label="Назад"],.sheet-head button[onclick*="closeOverlay"]');
+    if(btn){btn.click();return true;}
+    if(top.classList.contains("overlay")){closeOverlay(top.id);return true;}
+    return false;
+  }
+  const tab=vukTabHistory.pop()||(state.tab!=="feed"?"feed":null);
+  if(!tab||tab===state.tab)return false;
+  vukGoingBack=true;try{switchTab(tab);}finally{vukGoingBack=false;}return true;
+}
+(function initVukBackGesture(){
+  let start=null;
+  document.addEventListener("touchstart",e=>{
+    start=null;
+    if(e.touches.length!==1||!state.user)return;
+    if(e.target.closest(".city-strip,.stories-bar,input,textarea,select,video")|| (e.target.closest("#vukImageStage")&&vukZoom>1))return;
+    const t=e.touches[0],root=document.getElementById("mainContent");
+    if(!root)return;
+    const left=root.getBoundingClientRect().left;
+    if(t.clientX-left<0||t.clientX-left>34)return;
+    if(!vukBackTarget()&&state.tab==="feed"&&!vukTabHistory.length)return;
+    start={x:t.clientX,y:t.clientY,id:t.identifier,active:false};
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!start||e.touches.length!==1){start=null;return;}
+    const t=e.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+    if(!start.active&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)){start=null;return;}
+    if(dx>14&&dx>Math.abs(dy)*1.6)start.active=true;
+    if(start.active&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  document.addEventListener("touchend",e=>{
+    if(!start)return;
+    const t=[...e.changedTouches].find(t=>t.identifier===start.id),g=start;start=null;
+    if(t&&g.active&&t.clientX-g.x>=65&&t.clientX-g.x>Math.abs(t.clientY-g.y)*1.7)vukGoBack();
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{start=null;},{passive:true});
+})();
 
 function updateBadges() {
   const u = state.notifications.filter(n => !n.read).length;
@@ -5356,7 +5552,7 @@ function initPullToRefresh() {
   const ptrText = document.getElementById("ptrText");
   if (!mainEl || !indicator) return;
 
-  let startY = 0, currentY = 0, pulling = false, refreshing = false;
+  let startX = 0, startY = 0, currentY = 0, pulling = false, refreshing = false;
   const threshold = 65;
 
   function canPull() {
@@ -5367,7 +5563,7 @@ function initPullToRefresh() {
 
   mainEl.addEventListener("touchstart", (e) => {
     if (!canPull()) return;
-    startY = e.touches[0].clientY; currentY = startY; pulling = true;
+    startX=e.touches[0].clientX; startY = e.touches[0].clientY; currentY = startY; pulling = true;
     indicator.style.transition = "none";
   }, { passive: true });
 
@@ -5375,6 +5571,7 @@ function initPullToRefresh() {
     if (!pulling || refreshing) return;
     currentY = e.touches[0].clientY;
     const diff = currentY - startY;
+    if(Math.abs(e.touches[0].clientX-startX)>Math.max(16,Math.abs(diff)*1.4)){pulling=false;indicator.style.height="0px";indicator.style.opacity="0";return;}
     if (diff > 0 && canPull()) {
       const pullDist = Math.min(diff * 0.5, 90);
       indicator.style.height = pullDist + "px";
