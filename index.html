@@ -6,9 +6,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="theme-color" content="#141c29">
+<meta name="theme-color" content="#0b111c">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ВУК">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
@@ -768,7 +768,6 @@ button,
 .sheet-close,
 .modal-close,
 [aria-label="Закрити"],
-button[onclick*="close"],
 .story-header button {
   font-size: 26px !important;
   min-width: 40px !important;
@@ -1177,6 +1176,192 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;}
 }
 
+
+/* ===== ВУК 3.1 — PWA FIRST / дизайн за погодженим макетом ===== */
+/* The app owns exactly one viewport. Header, scroll area and navigation
+   participate in flex layout; system insets belong to the edge controls. */
+:root, html[data-theme="dark"] {
+  --shell:#0b111c; --bg:#0b111c; --card:#101926; --surface:#172334;
+  --elevated:#22334a; --border:#29384c; --text:#f5f7fb;
+  --muted:#b5c4d7; --dim:#92a5bd; --accent:#8bbdff;
+  --accent-bg:#173858; --blue:#075bea; --yellow:#f9d653;
+  --bar-bg:#0b111c;
+}
+html[data-theme="light"] {
+  --shell:#f7f9fd; --bg:#f4f7fb; --card:#fff; --surface:#edf3fb;
+  --elevated:#deebf8; --border:#d9e3f0; --text:#10223c;
+  --muted:#48607b; --dim:#5c718a; --accent:#0753cf; --accent-bg:#e3eeff;
+  --blue:#075bea; --yellow:#8d6200; --bar-bg:#fff;
+}
+html, body {width:100%;height:100%;overflow:hidden;background:var(--shell);}
+html[data-theme="light"] body {background:var(--shell);}
+#app {
+  width:100%;height:100vh;height:100dvh;
+  margin:0 auto;overflow:hidden;
+  border:none;display:flex;flex-direction:column;
+}
+@media (min-width:481px) {#app {border-inline:1px solid var(--border);}}
+/* This is an actual in-flow edge bar, not an overlapping fixed overlay. */
+.topbar {
+  flex:0 0 auto;
+  padding-top:calc(var(--sat) + 4px)!important;
+  padding-bottom:7px!important;
+  padding-left:calc(12px + var(--sal))!important;
+  padding-right:calc(12px + var(--sar))!important;
+  background:var(--bar-bg)!important;
+  box-shadow:none;
+}
+.topbar-row {margin-bottom:8px;min-height:44px;gap:6px;}
+.topbar:has(.city-strip.hidden) .topbar-row {margin-bottom:0;}
+.brand {gap:8px;min-width:0}
+.brand-badge {width:41px;height:41px;border-radius:13px;background:linear-gradient(#075bea 0 56%,#f9d653 56%);box-shadow:none;}
+.brand-title {font-size:21px;font-weight:850;}
+.brand-sub {font-size:10px;letter-spacing:.55px;white-space:nowrap;}
+.top-actions {gap:5px;flex-shrink:0;}
+.top-actions .icon-btn {
+  width:44px!important;height:44px!important;min-width:44px;
+  border-radius:14px;background:var(--surface);border:1px solid var(--border);
+}
+.top-actions .icon-btn svg {width:25px;height:25px;stroke-width:2;}
+.city-strip {gap:7px;padding-bottom:0;}
+.chip {min-height:35px;padding:5px 12px;font-size:13px!important;border-radius:11px;}
+.chip.active {background:var(--accent-bg);color:var(--accent);border-color:var(--accent);}
+html[data-theme="light"] .chip.active {background:var(--blue);color:#fff;border-color:var(--blue);}
+#mainContent {
+  flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:0 0 4px!important;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#mainContent[data-tab="video"] {display:flex;flex-direction:column;overflow:hidden;padding:0!important;}
+#mainContent[data-tab="video"] .video-feed {flex:1 1 0;min-height:0;height:auto;overscroll-behavior-y:contain;}
+#mainContent[data-tab="video"] .ptr-indicator {flex-shrink:0;}
+.bottom-nav,html[data-theme="light"] .bottom-nav {
+  position:relative!important;inset:auto!important;transform:none!important;
+  flex:0 0 auto;width:100%!important;max-width:none!important;
+  height:auto!important;min-height:0!important;
+  padding-top:3px!important;padding-bottom:calc(var(--sab) + 3px)!important;
+  padding-left:var(--sal)!important;padding-right:var(--sar)!important;
+  background:var(--bar-bg)!important;box-shadow:none;
+  border-top:1px solid var(--border);gap:0;
+}
+.nav-btn {min-height:52px;justify-content:center;gap:3px;font-size:11px!important;flex:1;min-width:0;}
+.nav-btn svg {width:25px;height:25px;stroke-width:1.9;}
+.nav-btn[data-tab].active>svg {padding:3px 12px;border-radius:10px;}
+.nav-plus {width:50px;height:46px;border-radius:14px;background:var(--blue);box-shadow:0 4px 12px #075bea33;}
+.nav-plus svg {width:25px;height:25px;stroke-width:2.5;}
+.mini-room-bar {position:relative;inset:auto!important;flex:0 0 auto;margin:5px 10px;box-shadow:none;}
+/* The safe area is handled once, including in screens that replace navigation. */
+.fullscreen-pane {background:var(--bg);min-height:0;}
+.fullscreen-pane .sheet-head {flex:0 0 auto;min-height:56px;padding:calc(var(--sat) + 5px) 12px 5px!important;background:var(--bar-bg);}
+.fullscreen-pane .sheet-head>div {min-width:0;flex:1;}
+.fullscreen-pane .sheet-head>div>span {font-size:17px;line-height:1.25;overflow-wrap:anywhere;}
+#userProfileContent {min-height:0;padding-bottom:calc(12px + var(--sab))!important;}
+.chat-input-bar {padding:7px 8px calc(var(--sab) + 7px)!important;gap:5px;}
+.chat-messages,.settings-scroll {min-height:0;}
+#chatInput {flex:1;min-width:0;padding:10px 10px;min-height:44px;}
+#roomPane>div:last-child {padding:10px 12px calc(var(--sab) + 10px)!important;flex-wrap:wrap;gap:6px;}
+.sheet {max-height:calc(100dvh - var(--sat) - 8px);border-radius:22px 22px 0 0;}
+.sheet-body {padding-bottom:calc(14px + var(--sab));}
+#authGate {padding-top:calc(10px + var(--sat))!important;padding-bottom:calc(10px + var(--sab))!important;}
+/* iOS standalone mode draws the status bar over the document.
+   Keep white status indicators readable in the light theme, without adding height. */
+@media (display-mode:standalone) {
+  html[data-theme="light"] #app::after {
+    content:"";position:absolute;top:0;left:0;right:0;height:var(--sat);
+    background:#0b111c;z-index:10000;pointer-events:none;
+  }
+}
+/* Clean, media-first feed, using only the actual content from the database. */
+.stories-bar {
+  border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;
+  padding:11px 12px!important;gap:12px!important;box-shadow:none;background:var(--bar-bg);
+}
+.story-item {min-width:68px!important;max-width:74px!important;gap:5px!important;}
+.story-ring {width:65px!important;height:65px!important;background:linear-gradient(145deg,#1b70ff 0 55%,#f9d653 55% 100%);padding:2.5px!important;}
+.story-ring.add-ring {background:var(--surface);border:2px solid var(--accent);}
+.story-ring.seen {background:var(--border);}
+.story-name {font-size:12px!important;}
+.post-card {
+  margin:0;padding:13px 12px 6px;
+  border:0;border-bottom:1px solid var(--border);border-radius:0;
+  box-shadow:none;background:var(--bg);
+}
+html[data-theme="light"] .post-card {background:var(--card);}
+.post-head {gap:5px;}
+.post-author .avatar {width:44px;height:44px;}
+.author-name {font-size:15.5px;line-height:1.3;}
+.author-handle {font-size:12px;}
+.city-tag {max-width:92px;font-size:11px;padding:4px 7px;}
+.post-body {font-size:15px;margin:11px 0 8px;line-height:1.55;}
+.post-img {width:100%;height:auto;max-height: min(59dvh, 540px);object-fit:contain;border-radius:13px;background:var(--surface);border:0;}
+.post-actions {margin:6px 0 0;padding:0;border:0;gap:3px;flex-wrap:wrap;}
+.post-actions .act-group {gap:3px!important;}
+.post-actions .act-btn {gap:5px;min-height:48px;min-width:44px;justify-content:center;padding:4px 3px;font-size:13px!important;}
+.post-actions .act-btn svg {width:25px!important;height:25px!important;}
+.post-actions span.act-btn {min-width:28px;font-size:11px!important;gap:3px;}
+.post-actions span.act-btn svg {width:17px!important;height:17px!important;}
+.post-more-btn {width:44px!important;height:44px!important;min-width:44px;flex-shrink:0;}
+.post-more-btn svg {width:25px;height:25px;}
+.rail-btn {min-width:48px;min-height:44px;justify-content:center;}
+.video-rail {bottom:18px;gap:6px;}
+.video-overlay {padding-right:62px;}
+/* Consistent touch targets for real navigation, close controls and settings. */
+.vuk-icon-control {
+  display:inline-flex!important;align-items:center;justify-content:center;
+  flex:0 0 auto;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+  border-radius:13px!important;background:var(--surface)!important;color:var(--text)!important;
+  padding:0!important;font-size:24px!important;line-height:1!important;
+}
+.vuk-icon-control svg {width:26px;height:26px;display:block;flex-shrink:0;}
+.vuk-icon-control:hover {background:var(--elevated)!important;}
+.story-header .vuk-icon-control,#avatarViewerModal .vuk-icon-control {color:#fff!important;background:#111827b3!important;}
+.settings-scroll {padding:5px 12px calc(16px + var(--sab));}
+.settings-group-label,html[data-theme="light"] .settings-group-label {
+  background:transparent;color:var(--text);font-size:14px;letter-spacing:0;text-transform:none;
+  padding:18px 8px 7px;font-weight:750;
+}
+.settings-row,html[data-theme="light"] .settings-row {
+  display:flex!important;align-items:center;justify-content:space-between!important;
+  min-height:64px;padding:12px 13px!important;gap:12px;line-height:1.4!important;
+  background:var(--card);border:1px solid var(--border);border-top:0;
+  text-align:left;
+}
+.settings-row:has(.theme-choice-row) {display:block!important;padding-bottom:0!important;}
+.settings-scroll .settings-group-label+.settings-row {border-top:1px solid var(--border);border-radius:15px 15px 0 0;}
+.settings-row:has(+.settings-group-label),.settings-row:last-child {border-radius:0 0 15px 15px;}
+.settings-scroll .settings-group-label+.settings-row:has(+.settings-group-label) {border-radius:15px;}
+.settings-title {font-size:15px;line-height:1.35;letter-spacing:-.1px;}
+.settings-sub {font-size:12px;line-height:1.35;}
+.settings-icon-svg {width:28px!important;height:28px!important;font-size:24px;color:var(--accent);}
+.settings-icon-svg svg {width:25px!important;height:25px!important;display:block!important;}
+.settings-chevron {width:25px;height:25px;flex-shrink:0;color:var(--muted);}
+.settings-row-left {gap:12px;}
+.switch {width:48px;height:48px;display:flex;align-items:center;}
+.switch input {position:absolute;width:100%;height:100%;margin:0;opacity:0;}
+.switch .slider {inset:10px 0;height:28px;background:var(--elevated);border:1px solid var(--border);}
+.switch .slider:before {left:3px;bottom:3px;width:20px;height:20px;}
+.switch input:checked+.slider {border-color:var(--blue);background:var(--blue);}
+.switch input:checked+.slider:before {transform:translateX(20px);}
+.switch input:focus-visible+.slider {outline:2px solid var(--accent);outline-offset:3px;}
+.theme-choice {min-height:48px;}
+.profile-header-actions button {min-height:44px!important;}
+.chat-media-btn,.emoji-toggle-btn {width:44px;height:44px;min-width:44px;}
+.chat-media-btn svg,.emoji-toggle-btn svg {width:23px!important;height:23px!important;}
+#sendChatBtn {min-height:44px;min-width:44px;padding:0!important;font-size:23px!important;}
+.comment-item .profile-clickable {min-height:24px;}
+.list-item .icon-btn {min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;}
+#avatarViewerModal>.vuk-icon-control {top:calc(var(--sat) + 8px)!important;}
+/* Compact phones: retain usable targets without horizontal overflow. */
+@media(max-width:360px) {
+ .top-actions {gap:3px;} .topbar {padding-left:calc(8px + var(--sal))!important;padding-right:calc(8px + var(--sar))!important;}
+ .brand-badge {width:34px;height:34px;} .brand-title {font-size:18px;} .brand-sub {font-size:9px;}
+ .post-card {margin:0;padding:12px 8px 5px;} .post-actions .act-group {gap:1px!important;}
+ .post-actions .act-btn {padding-inline:1px;}
+ .city-tag {max-width:66px;} .chat-input-bar {gap:3px;padding-inline:5px;}
+ .chat-media-btn,.emoji-toggle-btn {width:42px;min-width:42px;}
+ .settings-scroll {padding-inline:8px;}
+}
+
 </style>
 </head>
 <body>
@@ -1273,13 +1458,13 @@ button:disabled {opacity:.55;cursor:not-allowed;}
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="openSearchUsersBtn" title="Пошук людей">
+        <button class="icon-btn" id="openSearchUsersBtn" aria-label="Пошук людей" title="Пошук людей">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
-        <button class="icon-btn" id="openCityModalBtn" title="Обрати обласний центр">
+        <button class="icon-btn" id="openCityModalBtn" aria-label="Обрати область" title="Обрати обласний центр">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
         </button>
-        <button class="icon-btn" id="openMessagesBtn" title="Повідомлення та голосові">
+        <button class="icon-btn" id="openMessagesBtn" aria-label="Повідомлення" title="Повідомлення та голосові">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
           <span id="msgBadge" class="badge-dot hidden">0</span>
         </button>
@@ -1288,7 +1473,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
     <div class="city-strip" id="cityStrip"></div>
   </header>
 
-  <main class="main-content" id="mainContent">
+  <main class="main-content" id="mainContent" data-tab="feed">
     <div id="ptrIndicator" class="ptr-indicator">
       <div class="ptr-spinner"></div>
       <span id="ptrText">Потягни вниз для оновлення</span>
@@ -1340,20 +1525,20 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="followsModal" class="overlay hidden" style="z-index:45;">
     <div class="sheet">
-      <div class="sheet-head"><span id="followsModalTitle">Підписники</span><button onclick="closeOverlay('followsModal')">✕</button></div>
+      <div class="sheet-head"><span id="followsModalTitle">Підписники</span><button onclick="closeOverlay('followsModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body" id="followsModalList" style="display:flex;flex-direction:column;gap:4px;"></div>
     </div>
   </div>
 
 
   <div id="avatarViewerModal" class="overlay hidden" style="z-index:130;justify-content:center;align-items:center;background:rgba(0,0,0,0.92);" onclick="closeOverlay('avatarViewerModal')">
-    <button onclick="closeOverlay('avatarViewerModal')" style="position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;">✕</button>
+    <button onclick="closeOverlay('avatarViewerModal')" style="position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <img id="avatarViewerImg" src="" alt="" style="max-width:90vw;max-height:80vh;border-radius:16px;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,0.8);" onclick="event.stopPropagation()">
   </div>
 
   <div id="searchUsersModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Пошук людей у ВУК</span><button onclick="closeOverlay('searchUsersModal')">✕</button></div>
+      <div class="sheet-head"><span>Пошук людей у ВУК</span><button onclick="closeOverlay('searchUsersModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <input id="searchUsersInput" class="input" placeholder="Ім'я, @нікнейм або місто (напр. Балаклія)...">
         <div id="searchUsersResults" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -1363,14 +1548,14 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="adminOnlineModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Користувачі онлайн (тільки для тебе)</span><button onclick="closeOverlay('adminOnlineModal')">✕</button></div>
+      <div class="sheet-head"><span>Користувачі онлайн (тільки для тебе)</span><button onclick="closeOverlay('adminOnlineModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body" id="adminOnlineList"></div>
     </div>
   </div>
 
   <div id="cityModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Обласні центри (фільтр стрічки)</span><button onclick="closeOverlay('cityModal')">✕</button></div>
+      <div class="sheet-head"><span>Обласні центри (фільтр стрічки)</span><button onclick="closeOverlay('cityModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <input id="citySearchInput" class="input" placeholder="Пошук обласного центру...">
         <div id="cityModalList" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -1380,7 +1565,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="createModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Нова публікація</span><button onclick="closeOverlay('createModal')">✕</button></div>
+      <div class="sheet-head"><span>Нова публікація</span><button onclick="closeOverlay('createModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <div style="display:flex;gap:8px;">
           <button class="seg-btn active" id="typePostBtn">Пост</button>
@@ -1414,7 +1599,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="editPostModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Редагувати допис</span><button onclick="closeOverlay('editPostModal')">✕</button></div>
+      <div class="sheet-head"><span>Редагувати допис</span><button onclick="closeOverlay('editPostModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <textarea id="editPostText" class="textarea" placeholder="Новий текст..."></textarea>
         <input id="editPostMusic" class="input hidden" placeholder="Назва треку (для відео)">
@@ -1427,7 +1612,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="commentsModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Коментарі</span><button onclick="closeOverlay('commentsModal')">✕</button></div>
+      <div class="sheet-head"><span>Коментарі</span><button onclick="closeOverlay('commentsModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body" id="commentsList"></div>
       <div id="replyBanner" class="hidden" style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--surface);border-top:1px solid var(--border);font-size:13px;color:var(--muted);">
         <span>Відповідь для <b id="replyTargetHandle" style="color:var(--yellow);">@user</b></span>
@@ -1442,7 +1627,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="shareModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Поділитися з друзями</span><button onclick="closeOverlay('shareModal')">✕</button></div>
+      <div class="sheet-head"><span>Поділитися з друзями</span><button onclick="closeOverlay('shareModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <input id="shareSearch" class="input" placeholder="Пошук друга...">
         <div id="shareFriendsList" class="share-friends-row"></div>
@@ -1458,7 +1643,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="createRoomModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Нова голосова кімната</span><button onclick="closeOverlay('createRoomModal')">✕</button></div>
+      <div class="sheet-head"><span>Нова голосова кімната</span><button onclick="closeOverlay('createRoomModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <input id="newRoomTitle" class="input" placeholder="Назва кімнати (напр. Нічний Харків)">
         <select id="newRoomCity" class="select"></select>
@@ -1470,7 +1655,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <div id="chatPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
       <div style="display:flex;align-items:center;gap:10px;">
-        <button id="closeChatBtn" style="font-size:18px;">←</button>
+        <button type="button" id="closeChatBtn" class="vuk-icon-control" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <div class="avatar profile-clickable" id="chatFriendAv" style="width:32px;height:32px;font-size:12px;" title="Відкрити профіль" onclick="if(state.activeChatId)openUserProfile(state.activeChatId)">Д</div>
         <div>
           <div id="chatFriendName" style="font-size:14px;font-weight:700;">Друг</div>
@@ -1522,7 +1707,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <div id="settingsPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
       <div style="display:flex;align-items:center;gap:10px;">
-        <button id="closeSettingsBtn" style="font-size:18px;">←</button>
+        <button type="button" id="closeSettingsBtn" class="vuk-icon-control" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <span>Налаштування та конфіденційність</span>
       </div>
     </div>
@@ -1550,7 +1735,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
             <div class="settings-sub">Ім'я, @нікнейм, місто, аватарка, опис</div>
           </div>
         </div>
-        <span style="color:var(--dim);">›</span>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
       <button class="settings-row" onclick="closeSettings();openSecurityModal()">
         <div class="settings-row-left">
@@ -1560,7 +1745,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
             <div class="settings-sub">Змінити пароль або прив'язані контакти входу</div>
           </div>
         </div>
-        <span style="color:var(--dim);">›</span>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
       <div class="settings-row">
         <div class="settings-row-left">
@@ -1626,7 +1811,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
             <div class="settings-sub">Поточний пристрій • Вхід активний</div>
           </div>
         </div>
-        <span style="color:var(--dim);">›</span>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
 
       <div class="settings-group-label">Сповіщення та звук</div>
@@ -1662,7 +1847,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
             <div class="settings-sub">Як ми зберігаємо та захищаємо твої дані</div>
           </div>
         </div>
-        <span style="color:var(--dim);">›</span>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
       <button class="settings-row" onclick="openLegalModal('terms')">
         <div class="settings-row-left">
@@ -1672,7 +1857,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
             <div class="settings-sub">Правила спільноти ВУК</div>
           </div>
         </div>
-        <span style="color:var(--dim);">›</span>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
       <button class="settings-row" onclick="deleteMyAccount()">
         <div class="settings-row-left">
@@ -1697,7 +1882,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <!-- ========== МОДАЛКА ЗМІНИ ПАРОЛЯ, ТЕЛЕФОНУ ТА GMAIL ========== -->
   <div id="securityModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Пароль, телефон і Gmail</span><button onclick="closeOverlay('securityModal')">✕</button></div>
+      <div class="sheet-head"><span>Пароль, телефон і Gmail</span><button onclick="closeOverlay('securityModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <span class="field-label">Номер телефону (+380...):</span>
         <input id="secPhone" class="input" type="tel" placeholder="+380671234567">
@@ -1715,7 +1900,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <div id="userProfilePane" class="fullscreen-pane hidden" style="z-index:38;">
     <div class="sheet-head">
       <div style="display:flex;align-items:center;gap:10px;">
-        <button id="closeUserProfileBtn" style="font-size:18px;">←</button>
+        <button type="button" id="closeUserProfileBtn" class="vuk-icon-control" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <span id="userProfileHeader">Профіль</span>
       </div>
     </div>
@@ -1744,7 +1929,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
 
   <div id="editProfileModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Редагувати профіль</span><button onclick="closeOverlay('editProfileModal')">✕</button></div>
+      <div class="sheet-head"><span>Редагувати профіль</span><button onclick="closeOverlay('editProfileModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <div style="display:flex;align-items:center;gap:12px;">
           <div id="editProfileAvPreview" class="profile-av" style="width:54px;height:54px;font-size:20px;"></div>
@@ -1775,7 +1960,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <!-- ========== СТВОРЕННЯ СТОРІС ========== -->
   <div id="createStoryModal" class="overlay hidden" style="z-index:135;">
     <div class="sheet">
-      <div class="sheet-head"><span>Нова сторіс (на 24 год)</span><button onclick="closeOverlay('createStoryModal')">✕</button></div>
+      <div class="sheet-head"><span>Нова сторіс (на 24 год)</span><button onclick="closeOverlay('createStoryModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
         <label class="pill-btn primary" style="text-align:center;cursor:pointer;">
           📷 / 🎬 Обрати фото або відео
@@ -1799,7 +1984,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
           <div id="storyViewerTime" style="font-size:10px;opacity:0.8;"></div>
         </div>
       </div>
-      <button onclick="closeStoryViewer()" style="width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.45);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;">✕</button>
+      <button onclick="closeStoryViewer()" style="width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.45);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="story-media-wrap" id="storyMediaWrap"></div>
     <div class="story-tap-left" onclick="prevStoryItem()"></div>
@@ -1816,7 +2001,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
   <!-- ========== ХТО ПОДИВИВСЯ СТОРІС ========== -->
   <div id="storyViewersModal" class="overlay hidden" style="z-index:150;">
     <div class="sheet">
-      <div class="sheet-head"><span>Перегляди сторіс</span><button onclick="closeOverlay('storyViewersModal')">✕</button></div>
+      <div class="sheet-head"><span>Перегляди сторіс</span><button onclick="closeOverlay('storyViewersModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body" id="storyViewersList"></div>
     </div>
   </div>
@@ -1826,7 +2011,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
     <div class="sheet">
       <div class="sheet-head">
         <span id="legalModalTitle">Політика конфіденційності</span>
-        <button onclick="closeOverlay('legalModal')">✕</button>
+        <button onclick="closeOverlay('legalModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="sheet-body" id="legalModalBody" style="font-size:13.5px;line-height:1.5;color:var(--muted);"></div>
     </div>
@@ -1837,7 +2022,7 @@ button:disabled {opacity:.55;cursor:not-allowed;}
     <div class="sheet">
       <div class="sheet-head">
         <span>Дії з дописом</span>
-        <button onclick="closeOverlay('postMenuModal')" style="color:var(--muted);">✕</button>
+        <button onclick="closeOverlay('postMenuModal')" style="color:var(--muted);" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="sheet-body" id="postMenuBody" style="gap:8px;"></div>
     </div>
@@ -1902,7 +2087,7 @@ function setTheme(theme) {
   document.documentElement.setAttribute("data-theme", nextTheme);
   try { localStorage.setItem("vuk_theme", nextTheme); } catch (e) {}
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", nextTheme === "light" ? "#ffffff" : "#141c29");
+  if (metaTheme) metaTheme.setAttribute("content", nextTheme === "light" ? "#ffffff" : "#0b111c");
   const darkBtn = document.getElementById("themeDarkBtn");
   const lightBtn = document.getElementById("themeLightBtn");
   if (darkBtn) { darkBtn.classList.toggle("active", nextTheme === "dark"); darkBtn.setAttribute("aria-pressed", String(nextTheme === "dark")); }
@@ -4573,6 +4758,7 @@ function logoutUser() {
 
 function switchTab(tab) {
   state.tab = tab;
+  document.getElementById("mainContent").dataset.tab = tab;
   ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById({ feed:"viewFeed", video:"viewVideo", notif:"viewNotif", messages:"viewMessages", profile:"viewProfile" }[tab]).classList.remove("hidden");
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
