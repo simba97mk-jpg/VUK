@@ -4486,7 +4486,8 @@ function vukAuthNotice(id,message,ok=false){
 function vukAuthError(e){
   const msg=String(e?.message||"");
   if(/PGRST202|function.*not found|could not find.*function/i.test(String(e?.code||"")+" "+msg))return "Потрібно виконати SQL міграцію ВУК 3.8 у Supabase.";
-  if(/email not confirmed/i.test(msg))return "Підтвердь пошту через лист.";
+  if(/email not confirmed/i.test(msg))return "Підтвердь пошту через лист. Перевір також папку «Спам».";
+  if(/error sending (recovery|confirmation|signup|email)|smtp|email.*send.*failed/i.test(msg))return "Поштовий сервіс тимчасово не зміг надіслати лист. Спробуй пізніше. Не створюй повторні профілі.";
   if(/invalid login credentials/i.test(msg))return "Невірна пошта або пароль. Якщо ти старий користувач, створи новий пароль через «Реєстрація».";
   if(/rate limit/i.test(msg))return "Ліміт листів або запитів. Спробуй пізніше.";
   if(e?.code==="23505")return "Цей нікнейм уже зайнятий.";
@@ -7392,61 +7393,47 @@ document.getElementById("storyMediaInput")?.addEventListener("change", (e) => {
 });
 
 document.getElementById("publishStoryBtn")?.addEventListener("click", async () => {
-  if (!state.user) return;
-  if (!storyMediaFile && !storyMediaData) return toast("Обери фото або відео для сторіс!");
+  const owner = state.user?.handle;
+  if (!owner || !sb) return toast("Потрібне з'єднання з ВУК");
+  const file = storyMediaFile;
+  if (!file) return toast("Обери фото або відео для сторіс!");
   const btn = document.getElementById("publishStoryBtn");
+  if (btn.disabled) return;
   btn.disabled = true;
   btn.textContent = "Публікація...";
-
-  const isVid = storyMediaFile && !!vukVideoMime(storyMediaFile);
-  let mediaUrl = storyMediaData || null;
-  if (storyMediaFile && sb) {
-    const uploaded = await uploadPhotoToStorage(storyMediaFile);
-    if (uploaded) mediaUrl = uploaded;
-    else if (isVid) {
-      btn.disabled = false;
-      btn.textContent = "✨ Опублікувати сторіс";
-      return;
-    }
-  }
-  if (!mediaUrl) {
+  try {
+    const isVid = !!vukVideoMime(file);
+    const mediaUrl = await uploadPhotoToStorage(file);
+    if (!mediaUrl) throw new Error("Не вдалося завантажити файл");
+    if (state.user?.handle !== owner) return;
+    const now = new Date();
+    const newStory = {
+      id: "st" + Date.now() + Math.random().toString(36).slice(2, 5),
+      handle: owner,
+      author: state.user.name,
+      media_url: mediaUrl,
+      media_type: isVid ? "video" : "image",
+      caption: document.getElementById("storyCaptionInput").value.trim(),
+      viewers: [],
+      created_at: now.toISOString(),
+      expires_at: new Date(now.getTime() + 86400000).toISOString()
+    };
+    const { data, error } = await sb.from("vuk_stories").insert(newStory).select("*").single();
+    if (error || !data?.id) throw error || new Error("Сервер не підтвердив публікацію");
+    if (state.user?.handle !== owner) return;
+    state.stories = (state.stories || []).filter(x => x.id !== data.id);
+    state.stories.push(data);
+    lsSet("vuk_stories", state.stories);
+    closeOverlay("createStoryModal");
+    renderAll();
+    toast("Сторіс опубліковано на 24 години ✨");
+  } catch (e) {
+    console.warn("Story publish failed", e?.code || e?.message);
+    if (state.user?.handle === owner) toast("Не вдалося опублікувати сторіс. Спробуй ще раз.");
+  } finally {
     btn.disabled = false;
     btn.textContent = "✨ Опублікувати сторіс";
-    return toast("Не вдалося завантажити файл");
   }
-
-  const caption = document.getElementById("storyCaptionInput").value.trim();
-  const now = new Date();
-  const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const newStory = {
-    id: "st" + Date.now() + Math.random().toString(36).slice(2, 5),
-    handle: state.user.handle,
-    author: state.user.name,
-    media_url: mediaUrl,
-    media_type: isVid ? "video" : "image",
-    caption,
-    viewers: [],
-    created_at: now.toISOString(),
-    expires_at: expires.toISOString()
-  };
-
-  if (!state.stories) state.stories = [];
-  state.stories.push(newStory);
-  lsSet("vuk_stories", state.stories);
-
-  if (sb) {
-    try {
-      await sb.from("vuk_stories").insert(newStory);
-    } catch (e) {
-      toast("Помилка збереження в базу: перевір таблицю vuk_stories");
-    }
-  }
-
-  btn.disabled = false;
-  btn.textContent = "✨ Опублікувати сторіс";
-  closeOverlay("createStoryModal");
-  renderAll();
-  toast("Сторіс опубліковано на 24 години ✨");
 });
 
 function openStoryGroup(handle) {
@@ -7507,7 +7494,16 @@ function showCurrentStoryItem() {
       item.viewers.push(state.user.handle);
       lsSet("vuk_stories", state.stories);
       if (sb) {
-        sb.from("vuk_stories").update({ viewers: item.viewers }).eq("id", item.id).then(() => {});
+        const viewer = state.user.handle;
+        sb.from("vuk_stories").update({ viewers: item.viewers }).eq("id", item.id).select("viewers").maybeSingle()
+          .then(({data,error}) => {
+            if (state.user?.handle !== viewer) return;
+            if (error || !data) item.viewers = (item.viewers || []).filter(v => String(v).toLowerCase() !== viewer.toLowerCase());
+            else item.viewers = Array.isArray(data.viewers) ? data.viewers : [];
+            const current = (state.stories || []).find(x => x.id === item.id);
+            if (current) current.viewers = item.viewers;
+            lsSet("vuk_stories", state.stories);
+          }).catch(() => {});
       }
     }
   }
@@ -7602,15 +7598,20 @@ function openStoryViewersList() {
 async function deleteCurrentStory() {
   const group = storyGroups[activeStoryGroupIndex];
   const item = group?.items[activeStoryItemIndex];
-  if (!item || !confirm("Видалити цю сторіс?")) return;
-  clearTimeout(storyProgressTimer);
-  state.stories = (state.stories || []).filter(s => s.id !== item.id);
-  lsSet("vuk_stories", state.stories);
-  if (sb) {
-    try { await sb.from("vuk_stories").delete().eq("id", item.id); } catch (e) {}
+  const owner = state.user?.handle;
+  if (!item || !owner || !sb || item.handle.toLowerCase() !== owner.toLowerCase() || !confirm("Видалити цю сторіс?")) return;
+  try {
+    const {data,error} = await sb.from("vuk_stories").delete().eq("id", item.id).select("id");
+    if (error || !data?.length) throw error || new Error("Delete not confirmed");
+    if (state.user?.handle !== owner) return;
+    clearTimeout(storyProgressTimer);
+    state.stories = (state.stories || []).filter(s => s.id !== item.id);
+    lsSet("vuk_stories", state.stories);
+    toast("Сторіс видалено 🗑️");
+    closeStoryViewer();
+  } catch (e) {
+    toast("Не вдалося видалити сторіс. Спробуй ще раз.");
   }
-  toast("Сторіс видалено 🗑️");
-  closeStoryViewer();
 }
 
 // ========== ЗАПУСК ДОДАТКУ ==========
