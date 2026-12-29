@@ -1802,6 +1802,14 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
 .vuk-gallery[data-vuk-photo-state="error"] .vuk-photo-spinner,.vuk-gallery[data-vuk-photo-state="slow"] .vuk-photo-spinner{display:none;}
 .vuk-gallery[data-vuk-photo-state="error"] .vuk-photo-retry,.vuk-gallery[data-vuk-photo-state="slow"] .vuk-photo-retry{display:block;}
 .vuk-gallery-controls,.vuk-gallery-count,.vuk-gallery-dots{z-index:2;}
+.vuk-security-divider{height:1px;background:var(--border);margin:18px 0 14px;}
+.vuk-security-help,.vuk-security-status{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 12px;}
+.vuk-security-status[data-kind="error"]{color:var(--danger);}
+.vuk-security-status[data-kind="ok"]{color:#20b88a;}
+.vuk-security-step{display:flex;flex-direction:column;gap:7px;margin-top:14px;}
+.vuk-security-step.hidden{display:none;}
+#securityModal .btn-full:disabled{opacity:.55;cursor:default;}
+#secCode{font-size:20px;letter-spacing:.12em;font-variant-numeric:tabular-nums;}
 #viewFeed > .post-card.vuk-text-only,#viewFeed > .stories-bar + .post-card.vuk-text-only{height:auto;min-height:0;padding-bottom:8px;scroll-snap-align:start;}
 #viewFeed > .post-card.vuk-text-only .post-actions{margin-top:12px;}
 @media(prefers-reduced-motion:reduce){.vuk-photo-spinner{animation:none;}}
@@ -1941,7 +1949,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.2</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.3</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2252,7 +2260,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
         <div class="settings-row-left">
           <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span>
           <div>
-            <div class="settings-title">Пароль, телефон і Gmail</div>
+            <div class="settings-title">Пароль та контакти</div>
             <div class="settings-sub">Змінити пароль або прив'язані контакти входу</div>
           </div>
         </div>
@@ -2393,15 +2401,27 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
   <!-- ========== МОДАЛКА ЗМІНИ ПАРОЛЯ, ТЕЛЕФОНУ ТА GMAIL ========== -->
   <div id="securityModal" class="overlay hidden">
     <div class="sheet">
-      <div class="sheet-head"><span>Пароль, телефон і Gmail</span><button onclick="closeOverlay('securityModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="sheet-head"><span>Пароль та контакти</span><button onclick="closeOverlay('securityModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
-        <span class="field-label">Номер телефону (+380...):</span>
-        <input id="secPhone" class="input" type="tel" placeholder="+380671234567">
-        <span class="field-label">Gmail / Email:</span>
-        <input id="secEmail" class="input" type="email" readonly placeholder="name@gmail.com">
-        <span class="field-label">Новий пароль (від 6 символів):</span>
-        <input id="secNewPass" class="input" type="password" placeholder="Залиш порожнім, якщо не змінюєш">
-        <button id="saveSecurityBtn" class="btn-full">Зберегти зміни</button>
+        <label class="field-label" for="secEmail">Електронна пошта</label>
+        <input id="secEmail" class="input" type="email" readonly autocomplete="email">
+        <label class="field-label" for="secPhone">Номер телефону</label>
+        <input id="secPhone" class="input" type="tel" placeholder="+380671234567" autocomplete="tel">
+        <button type="button" id="saveSecurityBtn" class="btn-full">Зберегти телефон</button>
+        <div class="vuk-security-divider"></div>
+        <div style="font-weight:700;font-size:16px;">Зміна пароля</div>
+        <p class="vuk-security-help">Спочатку підтвердь доступ до своєї пошти одноразовим кодом. Потім встанови новий пароль.</p>
+        <button type="button" id="secSendCode" class="btn-full">Надіслати код на пошту</button>
+        <div id="secPasswordStep" class="vuk-security-step hidden">
+          <label class="field-label" for="secCode">Код із листа</label>
+          <input id="secCode" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Введи код">
+          <label class="field-label" for="secNewPass">Новий пароль (від 10 символів)</label>
+          <input id="secNewPass" class="input" type="password" minlength="10" autocomplete="new-password">
+          <label class="field-label" for="secConfirmPass">Повтори новий пароль</label>
+          <input id="secConfirmPass" class="input" type="password" minlength="10" autocomplete="new-password">
+          <button type="button" id="secConfirmChange" class="btn-full">Підтвердити код і змінити пароль</button>
+        </div>
+        <p id="secStatus" class="vuk-security-status hidden" role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -2689,31 +2709,141 @@ function closeSettings() {
 
 document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
 
-function openSecurityModal() {
-  if (!state.user) return;
-  document.getElementById("secPhone").value = state.user.phone || "";
-  document.getElementById("secEmail").value = state.user.email || "";
-  document.getElementById("secNewPass").value = "";
-  document.getElementById("securityModal").classList.remove("hidden");
+// 3.8.3 — Password changes inside Settings verify a real Supabase recovery OTP first.
+// The temporary Auth client never persists a recovery session or the user's code/password.
+let vukSecurityBusy=false,vukSecurityPending=null,vukSecurityEpoch=0,vukSecurityCooldown=0,vukSecurityClock=0;
+const vukSec=id=>document.getElementById(id);
+function vukSecurityNotice(message,kind=""){
+  const el=vukSec("secStatus");el.textContent=message;el.dataset.kind=kind;el.classList.toggle("hidden",!message);
 }
-
-document.getElementById("saveSecurityBtn").addEventListener("click", async () => {
-  if(!state.user||!sb)return;
-  const btn=document.getElementById("saveSecurityBtn"),owner=state.user.handle;
-  const phone=document.getElementById("secPhone").value.trim();
-  const newPass=document.getElementById("secNewPass").value;
-  if(newPass&&newPass.length<10)return toast("Пароль має бути від 10 символів");
-  btn.disabled=true;
+function vukSecurityControls(){
+  const left=Math.max(0,Math.ceil((vukSecurityCooldown-Date.now())/1000));
+  const send=vukSec("secSendCode");
+  send.disabled=vukSecurityBusy||left>0;
+  send.textContent=left>0?"Надіслати повторно через "+left+" с":vukSecurityPending?"Надіслати код повторно":"Надіслати код на пошту";
+  vukSec("secConfirmChange").disabled=vukSecurityBusy||!vukSecurityPending;
+  vukSec("saveSecurityBtn").disabled=vukSecurityBusy;
+  for(const id of ["secPhone","secCode","secNewPass","secConfirmPass"])vukSec(id).disabled=vukSecurityBusy;
+}
+function vukSecurityClear(keepCooldown=false){
+  ++vukSecurityEpoch;vukSecurityPending=null;
+  for(const id of ["secCode","secNewPass","secConfirmPass"])vukSec(id).value="";
+  vukSec("secPasswordStep").classList.add("hidden");
+  if(!keepCooldown){vukSecurityCooldown=0;clearInterval(vukSecurityClock);vukSecurityClock=0;}
+  vukSecurityNotice("");vukSecurityControls();
+}
+function vukSecuritySetCooldown(){
+  vukSecurityCooldown=Date.now()+60000;
+  clearInterval(vukSecurityClock);
+  vukSecurityClock=setInterval(()=>{
+    vukSecurityControls();
+    if(Date.now()>=vukSecurityCooldown){clearInterval(vukSecurityClock);vukSecurityClock=0;}
+  },1000);
+  vukSecurityControls();
+}
+function vukSecurityActive(owner,epoch){
+  return state.user?.handle===owner&&vukSecurityEpoch===epoch&&!vukSec("securityModal").classList.contains("hidden")&&!vukAuthReset;
+}
+function vukSecurityClient(){
+  return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,flowType:"implicit",storageKey:"vuk-password-recovery-"+crypto.randomUUID()}});
+}
+function vukSecurityFriendly(error){
+  const code=String(error?.code||""),message=String(error?.message||"");
+  if(/otp_expired|invalid_otp|token.*expired|invalid.*token|invalid.*otp/i.test(code+" "+message))return "Код неправильний або термін його дії минув. Перевір лист чи надішли новий код.";
+  if(/same_password/i.test(code)||/different from the old password/i.test(message))return "Новий пароль має відрізнятися від попереднього.";
+  if(/weak_password/i.test(code))return "Пароль недостатньо надійний. Обери інший.";
+  return vukAuthError(error);
+}
+function openSecurityModal() {
+  if (!state.user||vukSecurityBusy) return;
+  vukSec("secPhone").value=state.user.phone||"";
+  vukSec("secEmail").value=state.user.email||"";
+  vukSecurityClear(true);
+  vukSec("securityModal").classList.remove("hidden");
+}
+vukSec("saveSecurityBtn").addEventListener("click",async()=>{
+  if(!state.user||!sb||vukSecurityBusy)return;
+  const owner=state.user.handle,epoch=vukSecurityEpoch;
+  const phone=vukSec("secPhone").value.trim();
+  vukSecurityBusy=true;vukSecurityControls();
   try{
-    if(newPass){const {error}=await sb.auth.updateUser({password:newPass});if(error)throw error;document.getElementById("secNewPass").value="";}
-    if(state.user?.handle!==owner)return;
-    const updated={...state.user,phone};
-    const res=await syncUserToSupabase(updated);
+    const updated={...state.user,phone},res=await syncUserToSupabase(updated);
     if(!res.ok)throw res.error||new Error("Не вдалося зберегти профіль");
+    if(!vukSecurityActive(owner,epoch))return;
     state.user=updated;lsSet("vuk_user_auth",state.user);
-    closeOverlay("securityModal");renderProfile();toast("Дані оновлено ✓");
-  }catch(e){toast(e?.message||"Не вдалося оновити дані");}
-  finally{btn.disabled=false;}
+    renderProfile();vukSecurityNotice("Телефон збережено.","ok");
+  }catch(e){if(vukSecurityActive(owner,epoch))vukSecurityNotice(vukSecurityFriendly(e),"error");}
+  finally{vukSecurityBusy=false;vukSecurityControls();}
+});
+vukSec("secSendCode").addEventListener("click",async()=>{
+  if(!state.user||!sb||vukSecurityBusy||Date.now()<vukSecurityCooldown)return;
+  const owner=state.user.handle,epoch=vukSecurityEpoch;
+  vukSecurityBusy=true;vukSecurityControls();vukSecurityNotice("Надсилаю код…");
+  try{
+    const {data,error}=await sb.auth.getUser();
+    if(error)throw error;
+    const user=data?.user;
+    if(!user?.id||!user.email||!user.email_confirmed_at)throw new Error("Спочатку підтвердь електронну пошту свого акаунта.");
+    if(!vukSecurityActive(owner,epoch))return;
+    const client=vukSecurityClient();
+    const sent=await client.auth.resetPasswordForEmail(user.email,{redirectTo:vukAuthRedirect});
+    if(sent.error)throw sent.error;
+    if(!vukSecurityActive(owner,epoch))return;
+    vukSec("secEmail").value=user.email;
+    vukSecurityPending={owner,userId:user.id,email:user.email,epoch};
+    vukSec("secCode").value="";
+    vukSec("secPasswordStep").classList.remove("hidden");
+    vukSecuritySetCooldown();
+    vukSecurityNotice("Код надіслано. Перевір пошту та папку «Спам».","ok");
+  }catch(e){if(vukSecurityActive(owner,epoch))vukSecurityNotice(vukSecurityFriendly(e),"error");}
+  finally{vukSecurityBusy=false;vukSecurityControls();}
+});
+vukSec("secCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,10);});
+vukSec("secConfirmChange").addEventListener("click",async()=>{
+  const pending=vukSecurityPending;
+  if(!pending||!sb||vukSecurityBusy||!vukSecurityActive(pending.owner,pending.epoch))return;
+  const code=vukSec("secCode").value.trim(),password=vukSec("secNewPass").value;
+  if(!/^\d{6,10}$/.test(code))return vukSecurityNotice("Введи одноразовий код із листа.","error");
+  if(password.length<10||password!==vukSec("secConfirmPass").value)return vukSecurityNotice("Введи два однакові паролі від 10 символів.","error");
+  let client=null,verified=false,changed=false,adopted=false;
+  vukSecurityBusy=true;vukSecurityControls();vukSecurityNotice("Перевіряю код…");
+  try{
+    const current=await sb.auth.getUser();
+    if(current.error)throw current.error;
+    if(current.data?.user?.id!==pending.userId)throw new Error("Сеанс змінився. Відкрий налаштування заново.");
+    if(!vukSecurityActive(pending.owner,pending.epoch))return;
+    client=vukSecurityClient();
+    const check=await client.auth.verifyOtp({email:pending.email,token:code,type:"recovery"});
+    if(check.error)throw check.error;
+    verified=!!check.data?.session;
+    if(!verified||check.data?.user?.id!==pending.userId||check.data?.session?.user?.id!==pending.userId)throw new Error("Не вдалося підтвердити цей акаунт.");
+    if(!vukSecurityActive(pending.owner,pending.epoch))return;
+    vukSecurityNotice("Код підтверджено. Змінюю пароль…","ok");
+    const result=await client.auth.updateUser({password});
+    if(result.error)throw result.error;
+    if(result.data?.user?.id!==pending.userId)throw new Error("Сервер не підтвердив зміну пароля.");
+    changed=true;
+    if(!vukSecurityActive(pending.owner,pending.epoch))return;
+    const session=await client.auth.getSession();
+    const recovered=session.data?.session;
+    if(session.error||!recovered||recovered.user?.id!==pending.userId)throw new Error("Пароль змінено. Увійди з новим паролем.");
+    if(!vukSecurityActive(pending.owner,pending.epoch))return;
+    const resumed=await sb.auth.setSession({access_token:recovered.access_token,refresh_token:recovered.refresh_token});
+    if(resumed.error||resumed.data?.user?.id!==pending.userId)throw new Error("Пароль змінено. Увійди з новим паролем.");
+    adopted=true;
+    if(!vukSecurityActive(pending.owner,pending.epoch))return;
+    vukSecurityClear(true);vukSecurityNotice("Пароль успішно змінено.","ok");toast("Пароль змінено ✓");
+  }catch(e){
+    if(vukSecurityActive(pending.owner,pending.epoch)){
+      if(changed){vukSecurityClear(true);vukSecurityNotice("Пароль змінено. Якщо сеанс завершиться, увійди з новим паролем.","ok");}
+      else if(verified){vukSecurityClear(true);vukSecurityNotice(vukSecurityFriendly(e)+" Для повторної спроби потрібен новий код.","error");}
+      else{vukSec("secCode").value="";vukSecurityNotice(vukSecurityFriendly(e),"error");}
+    }
+  }finally{
+    // Failed or abandoned recovery sessions must not stay active.
+    if(client&&verified&&!adopted)try{await client.auth.signOut({scope:"local"});}catch(_){}
+    vukSecurityBusy=false;vukSecurityControls();
+  }
 });
 
 function clearLocalCache() {
@@ -4450,7 +4580,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden"); }
+function closeOverlay(id) { if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden"); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -4541,6 +4671,7 @@ async function vukAdoptAuthSession(){
   state.user=null;checkAuthGate();setAuthTab("profile");
 }
 function vukShowPasswordReset(){
+  vukSecurityClear(false);vukSec("securityModal").classList.add("hidden");
   ++vukAuthRestoreSeq;state.user=null;vukAuthReset=true;checkAuthGate();setAuthTab("reset");
 }
 document.getElementById("tabAuthLogin").onclick=()=>{if(!vukAuthWorking)setAuthTab("login");};
@@ -4590,7 +4721,7 @@ async function vukRestoreAuth(){
   if(!sb)return vukAuthNotice("loginError","Немає підключення до Supabase.");
   sb.auth.onAuthStateChange((event)=>{
     if(event==="PASSWORD_RECOVERY"){vukAuthReset=true;setTimeout(vukShowPasswordReset,0);}
-    if(event==="SIGNED_OUT"){setTimeout(()=>{++vukAuthRestoreSeq;stopVukPresence(false);state.user=null;vukAuthReset=false;localStorage.removeItem("vuk_user_auth");checkAuthGate();setAuthTab("login");},0);}
+    if(event==="SIGNED_OUT"){setTimeout(()=>{++vukAuthRestoreSeq;vukSecurityClear(false);vukSec("securityModal").classList.add("hidden");stopVukPresence(false);state.user=null;vukAuthReset=false;localStorage.removeItem("vuk_user_auth");checkAuthGate();setAuthTab("login");},0);}
   });
   try{
     if(vukInitialAuthType==="recovery"||vukInitialAuthType==="invite"){
@@ -5192,6 +5323,19 @@ function renderPoll(p) {
 }
 
 let vukFeedRecords=new Map(),vukStoriesMarkup="",vukFeedObserver=null,vukFeedMediaObserver=null;
+const vukFeedMediaObserved=new Set(),vukFeedViewObserved=new Set();
+const vukFeedPhotoSelector=".post-media img[data-vuk-post-original],.post-media img[data-vuk-src]";
+function vukFeedPhotoNeedsLoad(img){
+  return !!img&&(img.dataset.vukPostOriginal?!img.getAttribute("src")&&!img.dataset.vukPhotoAttempt:!!img.dataset.vukSrc);
+}
+function vukSyncFeedObserver(observer,observed,desired){
+  for(const node of observed)if(!desired.has(node)){observer.unobserve(node);observed.delete(node);}
+  for(const node of desired)if(!observed.has(node)){observer.observe(node);observed.add(node);}
+}
+function vukStopFeedObservers(){
+  vukFeedMediaObserver?.disconnect();vukFeedObserver?.disconnect();
+  vukFeedMediaObserved.clear();vukFeedViewObserved.clear();
+}
 function vukLoadFeedPhoto(img,high=false){
   if(!img)return;
   if(img.dataset.vukPostOriginal){img.loading="eager";img.setAttribute("fetchpriority",high?"high":"auto");vukPostImageWatch(img,high);return;}
@@ -5201,20 +5345,36 @@ function vukLoadFeedPhoto(img,high=false){
   img.src=img.dataset.vukSrc;delete img.dataset.vukSrc;
 }
 function vukWatchFeedMedia(){
+  if(!state.user||state.tab!=="feed"){vukStopFeedObservers();return;}
   const root=document.getElementById("mainContent");
-  const selector=".post-media img[data-vuk-post-original],.post-media img[data-vuk-src]";
+  const cards=[...vukFeedRecords.values()].map(r=>r.node);
+  const desired=new Set(cards.filter(card=>vukFeedPhotoNeedsLoad(card.querySelector(vukFeedPhotoSelector))));
   if(!("IntersectionObserver" in window)){
-    root.querySelectorAll("#viewFeed .post-card").forEach(card=>vukLoadFeedPhoto(card.querySelector(selector)));return;
+    for(const card of desired)vukLoadFeedPhoto(card.querySelector(vukFeedPhotoSelector));return;
   }
   if(!vukFeedMediaObserver)vukFeedMediaObserver=new IntersectionObserver(entries=>{
     for(const e of entries){
-      if(!e.isIntersecting||state.tab!=="feed")continue;
-      const img=e.target.querySelector(selector);if(img)vukLoadFeedPhoto(img);
-      vukFeedMediaObserver.unobserve(e.target);
+      if(!e.isIntersecting||!state.user||state.tab!=="feed"||!vukFeedMediaObserved.has(e.target))continue;
+      const img=e.target.querySelector(vukFeedPhotoSelector);
+      if(vukFeedPhotoNeedsLoad(img))vukLoadFeedPhoto(img);
+      vukFeedMediaObserver.unobserve(e.target);vukFeedMediaObserved.delete(e.target);
     }
   },{root,rootMargin:"50% 0px 50% 0px",threshold:0});
-  vukFeedMediaObserver.disconnect();
-  root.querySelectorAll("#viewFeed .post-card").forEach(card=>{if(card.querySelector(selector))vukFeedMediaObserver.observe(card);});
+  vukSyncFeedObserver(vukFeedMediaObserver,vukFeedMediaObserved,desired);
+}
+function vukWatchFeedViews(list){
+  if(!state.user||state.tab!=="feed")return;
+  if(!("IntersectionObserver" in window)){list.slice(0,2).forEach(p=>trackPostView(p.id));return;}
+  if(!vukFeedObserver)vukFeedObserver=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(!e.isIntersecting||e.intersectionRatio<.55||!state.user||state.tab!=="feed"||!vukFeedViewObserved.has(e.target))continue;
+      const p=state.posts.find(x=>String(x.id)===e.target.dataset.vukFeedId);
+      if(p)trackPostView(p.id);
+      vukFeedObserver.unobserve(e.target);vukFeedViewObserved.delete(e.target);
+    }
+  },{root:document.getElementById("mainContent"),threshold:[.55]});
+  const desired=new Set(list.filter(p=>!_viewedSession.has(p.id)).map(p=>vukFeedRecords.get(String(p.id))?.node).filter(Boolean));
+  vukSyncFeedObserver(vukFeedObserver,vukFeedViewObserved,desired);
 }
 function vukFeedSignature(p){
   return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.type];
@@ -5275,22 +5435,12 @@ function renderFeed(){
       else{record={node:fresh,sig};vukFeedRecords.set(id,record);}
     }
     if(previous.nextElementSibling!==record.node)previous.after(record.node);
-    if(index<2){const img=record.node.querySelector(".post-media img[data-vuk-post-original],.post-media img[data-vuk-src]");if(img)vukLoadFeedPhoto(img,index===0);}
+    if(index<2&&state.user&&state.tab==="feed"){const img=record.node.querySelector(vukFeedPhotoSelector);if(vukFeedPhotoNeedsLoad(img))vukLoadFeedPhoto(img,index===0);}
     previous=record.node;
   });
   syncVukFeedPages();
   vukWatchFeedMedia();
-  if(vukFeedObserver)vukFeedObserver.disconnect();
-  if(state.tab==="feed"){
-    if("IntersectionObserver" in window){
-      vukFeedObserver=new IntersectionObserver(entries=>{
-        entries.forEach(e=>{if(!e.isIntersecting||e.intersectionRatio<.55)return;
-          const p=state.posts.find(x=>String(x.id)===e.target.dataset.vukFeedId);
-          if(p)trackPostView(p.id);vukFeedObserver.unobserve(e.target);});
-      },{root:document.getElementById("mainContent"),threshold:[.55]});
-      for(const rec of vukFeedRecords.values())vukFeedObserver.observe(rec.node);
-    }else list.slice(0,2).forEach(p=>trackPostView(p.id));
-  }
+  vukWatchFeedViews(list);
 }
 
 let vukVideoRecords=new Map(),vukVideoRegion=null;
@@ -7000,7 +7150,8 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 });
 
 async function logoutUser(){
-  if(vukAuthWorking)return;
+  if(vukAuthWorking||vukSecurityBusy)return;
+  vukSecurityClear(false);
   try{
     if(sb){const {error}=await sb.auth.signOut({scope:"local"});if(error)throw error;}
     ++vukAuthRestoreSeq;stopVukPresence(false);if(sb)sb.removeAllChannels().catch(()=>{});
@@ -7018,7 +7169,7 @@ function switchTab(tab) {
   const previousTab=state.tab;
   if(!vukGoingBack&&previousTab!==tab){vukHaptic();vukTabHistory.push(previousTab);if(vukTabHistory.length>30)vukTabHistory.shift();}
   if(previousTab==="video"&&tab!=="video")stopVukVideoPlayback();
-  if(previousTab==="feed"&&tab!=="feed"){vukFeedMediaObserver?.disconnect();vukFeedObserver?.disconnect();document.querySelectorAll("#viewFeed video").forEach(v=>v.pause());}
+  if(previousTab==="feed"&&tab!=="feed"){vukStopFeedObservers();document.querySelectorAll("#viewFeed video").forEach(v=>v.pause());}
   state.tab = tab;
   document.getElementById("mainContent").dataset.tab = tab;
   ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
