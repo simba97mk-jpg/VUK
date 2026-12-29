@@ -1699,6 +1699,15 @@ html[data-theme=light] .profile-head{background:var(--card);}
 #vukPostDetail .vuk-gallery .post-media-btn,#vukPostDetail .vuk-gallery .post-img{height:100%;width:100%;object-fit:contain!important;max-height:100%!important;}
 @media(max-width:360px){.vuk-feed-modes button{font-size:11px;padding-inline:3px;}.vuk-studio-stage{height:180px;}}
 
+/* ===== 3.6.1 Presence and video circles ===== */
+.vuk-presence-status{display:block;font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px;font-weight:550;overflow-wrap:anywhere;}
+.vuk-presence-status.is-online{color:var(--success);}
+.vuk-profile-info .vuk-presence-status{margin-top:8px;}
+#chatFriendPresence{font-size:11px;margin-top:2px;}
+.vuk-search-name .vuk-presence-status{font-size:11px;}
+.video-circle-msg.video-error .video-circle-play-hint{font-size:12px;text-align:center;padding:24px;background:#0b111cdb;opacity:1;}
+.video-circle-msg video{background:#111b29;}
+#vukCircleRecordStatus{color:#c7d4e4;text-align:center;font-size:12px;min-height:18px;}
 </style>
 
 <script>
@@ -2044,7 +2053,7 @@ html[data-theme=light] .profile-head{background:var(--card);}
         <div class="avatar profile-clickable" id="chatFriendAv" style="width:32px;height:32px;font-size:12px;" title="Відкрити профіль" onclick="if(state.activeChatId)openUserProfile(state.activeChatId)">Д</div>
         <div>
           <div id="chatFriendName" style="font-size:14px;font-weight:700;">Друг</div>
-          <div style="font-size:11px;color:var(--success);">Realtime чат</div>
+          <div id="chatFriendPresence" class="vuk-presence-status">Активність невідома</div>
         </div>
       </div>
 
@@ -2069,6 +2078,7 @@ html[data-theme=light] .profile-head{background:var(--card);}
       <div style="display:flex;align-items:center;gap:8px;color:#fff;font-size:18px;font-weight:800;">
         <span class="live-dot"></span>
         <span id="videoCircleTimer">0:00</span>
+        <span id="vukCircleRecordStatus"></span>
       </div>
       <div style="display:flex;gap:14px;">
         <button type="button" id="cancelCircleBtn" class="pill-btn danger" style="min-width:110px;">✕ Скасувати</button>
@@ -2165,7 +2175,7 @@ html[data-theme=light] .profile-head{background:var(--card);}
           <span class="settings-icon-svg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="5" fill="#10b981" stroke="#10b981"/></svg></span>
           <div>
             <div class="settings-title">Показувати статус «В мережі»</div>
-            <div class="settings-sub">Зелена крапка онлайн біля твоєї аватарки</div>
+            <div class="settings-sub">Показувати онлайн і час останньої активності</div>
           </div>
         </div>
         <label class="switch">
@@ -2518,7 +2528,7 @@ function toggleSetting(key, val) {
   const s = getSettings();
   s[key] = !!val;
   lsSet("vuk_settings", s);
-  if (key === "showOnline") initRealtimePresence();
+  if (key === "showOnline") vukChangePresencePrivacy(s[key]);
   if (key === "hidePhone" && state.tab === "profile") renderProfile();
   toast("Налаштування збережено");
 }
@@ -2847,7 +2857,7 @@ function updateAdminOnlineUI() {
   if (!badge) return;
   if (isAdminUser()) {
     badge.classList.remove("hidden");
-    badge.textContent = `● ${onlineUsersList.length || 1} онлайн`;
+    badge.textContent = `● ${onlineUsersList.length} онлайн`;
   } else {
     badge.classList.add("hidden");
   }
@@ -2869,38 +2879,154 @@ document.getElementById("adminOnlineBadge").addEventListener("click", () => {
   document.getElementById("adminOnlineModal").classList.remove("hidden");
 });
 
-function initRealtimePresence() {
-  if (!sb) return;
-  if (presenceChannel) {
-    try { sb.removeChannel(presenceChannel); } catch (e) {}
-  }
-  const clientKey = (state.user?.handle || "guest") + "_" + Math.random().toString(36).slice(2, 7);
-  presenceChannel = sb.channel("vuk_presence", { config: { presence: { key: clientKey } } });
-
-  presenceChannel
-    .on("presence", { event: "sync" }, () => {
-      const pState = presenceChannel.presenceState();
-      const users = [];
-      Object.values(pState).forEach(arr => {
-        arr.forEach(item => users.push(item));
-      });
-      onlineUsersList = users;
-      updateAdminOnlineUI();
-    })
-    .subscribe(async (status) => {
-      if (status === "SUBSCRIBED") {
-        setDbStatus(true);
-        if (getSettings().showOnline) {
-          await presenceChannel.track({
-            handle: state.user?.handle || "guest",
-            name: state.user?.name || "Гість",
-            city: state.user?.city || "Україна",
-            online_at: new Date().toISOString()
-          });
-        }
-      }
-    });
+// Presence is live; the database timestamp is an optional durable last-seen record.
+let vukPresenceRows=new Map(),vukPresenceObserved=new Map(),vukPresenceOwner="",vukPresenceDB=null,vukPresenceSubscribed=false,vukPresenceLastWrite=0,vukPresenceReadBusy=false,vukPresencePrivacyPending=null,vukPresenceWriteQueue=Promise.resolve();
+const vukPresenceKey=h=>String(h||"").toLowerCase();
+function vukPresenceEnsureOwner(){
+  const owner=vukPresenceKey(state.user?.handle);
+  if(owner===vukPresenceOwner)return;
+  vukPresenceOwner=owner;vukPresenceRows.clear();vukPresenceObserved=new Map(owner?Object.entries(lsGet("vuk_presence_seen_"+owner,{})):[]);
+  vukPresenceDB=null;vukPresenceLastWrite=0;vukPresencePrivacyPending=null;
 }
+function vukPresenceSaveObserved(){
+  if(vukPresenceOwner)lsSet("vuk_presence_seen_"+vukPresenceOwner,Object.fromEntries([...vukPresenceObserved].sort((a,b)=>b[1]-a[1]).slice(0,250)));
+}
+function vukPresenceAllowed(){return !!state.user&&getSettings().showOnline&&vukPresenceRows.get(vukPresenceKey(state.user.handle))?.show_online!==false;}
+function vukPresenceIsOnline(handle){
+  const key=vukPresenceKey(handle);if(!key||vukPresenceRows.get(key)?.show_online===false)return false;
+  if(key===vukPresenceKey(state.user?.handle))return vukPresenceAllowed()&&!document.hidden&&vukPresenceSubscribed;
+  return onlineUsersList.some(o=>vukPresenceKey(o.handle)===key);
+}
+function vukPresenceFormat(ts,now=Date.now()){
+  const d=new Date(ts);if(!Number.isFinite(d.getTime())||d.getTime()<=0)return "Активність невідома";
+  const minutes=Math.max(0,Math.floor((now-d.getTime())/60000));
+  if(minutes<1)return "Був(-ла) щойно";
+  if(minutes<60)return "Був(-ла) "+minutes+" хв тому";
+  const today=new Date(now),yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);
+  const time=d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
+  if(today.toDateString()===d.toDateString())return "Був(-ла) сьогодні о "+time;
+  if(yesterday.toDateString()===d.toDateString())return "Був(-ла) вчора о "+time;
+  return "Був(-ла) "+d.toLocaleDateString("uk-UA",{day:"numeric",month:"short",...(d.getFullYear()!==today.getFullYear()?{year:"numeric"}:{})})+" о "+time;
+}
+function vukPresenceLabel(handle){
+  const key=vukPresenceKey(handle),row=vukPresenceRows.get(key);
+  if(!key||row?.show_online===false||(key===vukPresenceKey(state.user?.handle)&&!getSettings().showOnline))return "Активність приховано";
+  if(vukPresenceIsOnline(handle))return "У мережі";
+  const fromDB=Date.parse(row?.last_seen_at||""),observed=Number(vukPresenceObserved.get(key))||0;
+  return vukPresenceFormat(Math.max(Number.isFinite(fromDB)?fromDB:0,observed>Date.now()-86400000?observed:0));
+}
+function vukPresenceMarkup(handle){
+  return '<span class="vuk-presence-status'+(vukPresenceIsOnline(handle)?" is-online":"")+'" data-vuk-presence="'+escapeHtml(handle)+'">'+escapeHtml(vukPresenceLabel(handle))+'</span>';
+}
+function vukPresenceDot(handle,style=""){
+  return '<span class="online-dot'+(vukPresenceIsOnline(handle)?"":" hidden")+'" data-vuk-presence-dot="'+escapeHtml(handle)+'"'+(style?' style="'+style+'"':'')+'></span>';
+}
+function vukPresenceUpdateUI(){
+  updateAdminOnlineUI();
+  document.querySelectorAll("[data-vuk-presence]").forEach(el=>{const handle=el.dataset.vukPresence;el.textContent=vukPresenceLabel(handle);el.classList.toggle("is-online",vukPresenceIsOnline(handle));});
+  document.querySelectorAll("[data-vuk-presence-dot]").forEach(el=>el.classList.toggle("hidden",!vukPresenceIsOnline(el.dataset.vukPresenceDot)));
+}
+async function vukPresenceRead(){
+  if(!sb||!state.user||vukPresenceDB===false||vukPresenceReadBusy)return;
+  const owner=vukPresenceKey(state.user.handle);vukPresenceReadBusy=true;
+  try{
+    const result=await sb.from("vuk_users").select("handle,last_seen_at,show_online").limit(1000);
+    if(owner!==vukPresenceKey(state.user?.handle))return;
+    if(result.error){if(["42703","PGRST204"].includes(result.error.code)||/column.*(last_seen_at|show_online)/i.test(result.error.message||""))vukPresenceDB=false;return;}
+    vukPresenceDB=true;
+    for(const row of result.data||[]){
+      const key=vukPresenceKey(row.handle);if(!key)continue;
+      if(key===owner&&vukPresencePrivacyPending!==null)continue;
+      if(row.show_online===false){vukPresenceObserved.delete(key);}
+      vukPresenceRows.set(key,row);
+    }
+    const own=vukPresenceRows.get(owner);
+    if(own?.show_online===false&&getSettings().showOnline){
+      lsSet("vuk_settings",{...getSettings(),showOnline:false});
+      const toggle=document.getElementById("setShowOnline");if(toggle)toggle.checked=false;
+      if(presenceChannel&&vukPresenceSubscribed)await presenceChannel.untrack();
+    }
+    if(!getSettings().showOnline&&own?.show_online!==false)await vukPresenceWrite(true,false);
+    vukPresenceSaveObserved();vukPresenceUpdateUI();
+  }catch(e){}finally{vukPresenceReadBusy=false;}
+}
+async function vukPresenceWrite(force=false,visible=getSettings().showOnline){
+  if(!sb||!state.user||vukPresenceDB!==true)return;
+  const handle=state.user.handle,key=vukPresenceKey(handle),now=Date.now();
+  if(!force&&now-vukPresenceLastWrite<120000)return;
+  vukPresenceLastWrite=now;
+  const row={show_online:!!visible,last_seen_at:visible?new Date(now).toISOString():null};
+  const work=async()=>{
+    if(key===vukPresenceKey(state.user?.handle)&&!!getSettings().showOnline!==!!visible)return;
+    try{
+      const res=await sb.from("vuk_users").update(row).eq("handle",handle);
+      if(!res.error&&key===vukPresenceKey(state.user?.handle)&&!!getSettings().showOnline===!!visible){vukPresenceRows.set(key,{handle,...row});vukPresenceUpdateUI();}
+    }catch(e){}
+  };
+  vukPresenceWriteQueue=vukPresenceWriteQueue.then(work,work);
+  await vukPresenceWriteQueue;
+}
+async function vukPresenceTrack(){
+  const ch=presenceChannel;
+  if(!ch||!vukPresenceSubscribed||!state.user)return;
+  try{
+    if(!vukPresenceAllowed()||document.hidden)await ch.untrack();
+    else await ch.track({handle:state.user.handle,name:state.user.name||state.user.handle,city:state.user.city||"Україна",online_at:new Date().toISOString()});
+  }catch(e){}
+  vukPresenceUpdateUI();
+}
+async function vukChangePresencePrivacy(show){
+  vukPresenceEnsureOwner();
+  const key=vukPresenceKey(state.user?.handle);if(!key)return;
+  vukPresencePrivacyPending=!!show;
+  vukPresenceRows.set(key,{handle:state.user.handle,show_online:!!show,last_seen_at:null});
+  vukPresenceObserved.delete(key);
+  await vukPresenceTrack();
+  if(vukPresenceDB===null)await vukPresenceRead();
+  await vukPresenceWrite(true,show);
+  vukPresencePrivacyPending=null;vukPresenceUpdateUI();
+}
+function stopVukPresence(writeLast=true){
+  if(writeLast&&vukPresenceAllowed())vukPresenceWrite(true,true);
+  const old=presenceChannel;presenceChannel=null;vukPresenceSubscribed=false;onlineUsersList=[];
+  if(old&&sb){try{old.untrack();sb.removeChannel(old);}catch(e){}}
+  vukPresenceUpdateUI();
+}
+function initRealtimePresence(){
+  if(!sb)return;
+  stopVukPresence(false);vukPresenceEnsureOwner();if(!state.user)return;
+  const clientKey=state.user.handle+"_"+Math.random().toString(36).slice(2,9);
+  const ch=sb.channel("vuk_presence",{config:{presence:{key:clientKey}}});presenceChannel=ch;
+  ch.on("presence",{event:"sync"},()=>{
+    if(ch!==presenceChannel)return;
+    const next=new Map();
+    Object.values(ch.presenceState()).forEach(arr=>arr.forEach(item=>{const key=vukPresenceKey(item.handle);if(key&&key!=="guest")next.set(key,item);}));
+    for(const old of onlineUsersList){const key=vukPresenceKey(old.handle);if(!next.has(key)&&vukPresenceRows.get(key)?.show_online!==false)vukPresenceObserved.set(key,Date.now());}
+    onlineUsersList=[...next.values()];
+    vukPresenceSaveObserved();vukPresenceUpdateUI();
+  }).subscribe(async status=>{
+    if(ch!==presenceChannel)return;
+    if(status==="SUBSCRIBED"){
+      vukPresenceSubscribed=true;setDbStatus(true);await vukPresenceRead();if(ch!==presenceChannel)return;
+      await vukPresenceTrack();if(vukPresenceAllowed()&&!document.hidden)vukPresenceWrite(true,true);
+    }else if(["CLOSED","CHANNEL_ERROR","TIMED_OUT"].includes(status)){
+      vukPresenceSubscribed=false;onlineUsersList=[];vukPresenceUpdateUI();
+    }
+  });
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!state.user)return;
+  if(document.hidden){if(vukPresenceAllowed())vukPresenceWrite(true,true);vukPresenceTrack();}
+  else{vukPresenceRead().then(()=>{vukPresenceTrack();if(vukPresenceAllowed())vukPresenceWrite();});}
+});
+window.addEventListener("pagehide",()=>{if(state.user&&vukPresenceAllowed())vukPresenceWrite(true,true);try{presenceChannel?.untrack();}catch(e){}});
+setInterval(()=>{
+  if(!state.user||document.hidden)return;
+  vukPresenceUpdateUI();
+  if(vukPresenceAllowed())vukPresenceWrite();
+  if(Date.now()-vukPresenceLastRead>120000){vukPresenceLastRead=Date.now();vukPresenceRead();}
+},30000);
+let vukPresenceLastRead=0;
 
 // ========== БАЗА РЕГІОНІВ ТА МІСТ ==========
 const REGIONAL_CENTERS = [
@@ -3101,7 +3227,7 @@ function getAllPeople() {
       city: u.city || "",
       region: u.region || "",
       color: "#0057B7",
-      online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low)
+      online: vukPresenceIsOnline(u.handle)
     });
   });
   Object.keys(state.chats || {}).forEach(handle => {
@@ -3115,7 +3241,7 @@ function getAllPeople() {
         city: "",
         region: "",
         color: "#0057B7",
-        online: onlineUsersList.some(o => (o.handle || "").toLowerCase() === low)
+        online: vukPresenceIsOnline(handle)
       });
     }
   });
@@ -3231,8 +3357,8 @@ function renderSearchUsersResults(list,query="",loading=false){
     const on=onlineUsersList.some(o=>(o.handle||"").toLowerCase()===u.handle.toLowerCase());
     const h=escapeHtml(u.handle),following=isFollowing(u.handle);
     return `<div class="vuk-search-result">
-      <div class="avatar profile-clickable" style="background:#0057B7;" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)">${avatarInnerHtml(u.name,u.handle)}${on?'<span class="online-dot"></span>':""}</div>
-      <button type="button" class="list-main vuk-search-name" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)"><div class="list-title"><span>${escapeHtml(u.name||u.handle)}</span></div><div class="list-sub">@${h} • ${escapeHtml(loc)}</div></button>
+      <div class="avatar profile-clickable" style="background:#0057B7;" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)">${avatarInnerHtml(u.name,u.handle)}${vukPresenceDot(u.handle)}</div>
+      <button type="button" class="list-main vuk-search-name" data-vuk-user="${h}" onclick="openUserProfile(this.dataset.vukUser)"><div class="list-title"><span>${escapeHtml(u.name||u.handle)}</span></div><div class="list-sub">@${h} • ${escapeHtml(loc)}</div>${vukPresenceMarkup(u.handle)}</button>
       <div class="vuk-search-actions"><button type="button" class="pill-btn ${following?"is-following":"primary"}" data-vuk-follow="${h}" aria-pressed="${following}" onclick="toggleVukSearchFollow(this)">${following?"✓ Підписані":"Підписатися"}</button><button type="button" class="pill-btn" data-vuk-user="${h}" onclick="startChatWithUser(this.dataset.vukUser)">Написати</button></div>
       </div>`;
   }).join("");
@@ -3587,7 +3713,7 @@ async function loadFromSupabase(){
         if(!me){
           const direct=await sb.from("vuk_users").select("handle,name,city,region,bio,avatar").ilike("handle",handle).limit(1);
           if(!direct.error&&Array.isArray(direct.data)&&!direct.data.length&&state.user?.handle===handle){
-            localStorage.removeItem("vuk_user_auth");state.user=null;checkAuthGate();
+            stopVukPresence(false);localStorage.removeItem("vuk_user_auth");state.user=null;checkAuthGate();
             toast("Твій акаунт було видалено адміністратором");return;
           }
           if(!direct.error&&direct.data?.length){me=direct.data[0];mergeVukUsers([me]);}
@@ -4713,7 +4839,7 @@ function openShare(id) { state.activeShareId = id; document.getElementById("shar
 function renderShareFriends(q) {
   const list = getAllPeople().filter(f => (f.name || "").toLowerCase().includes(q.toLowerCase()) || (f.handle || "").toLowerCase().includes(q.toLowerCase()));
   document.getElementById("shareFriendsList").innerHTML = list.length ? list.map(f =>
-    `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
+    `<button class="share-friend" onclick="sendPostToFriend('${escapeHtml(f.handle)}')"><div class="avatar" style="background:${f.color};width:48px;height:48px;">${avatarInnerHtml(f.name, f.handle)}${vukPresenceDot(f.handle)}</div><span>${escapeHtml((f.name || f.handle).split(" ")[0])}</span></button>`
   ).join("") : `<div style="font-size:12px;color:var(--muted);padding:6px;">Ще немає інших користувачів у базі.</div>`;
 }
 document.getElementById("shareSearch").addEventListener("input", (e) => renderShareFriends(e.target.value));
@@ -5026,7 +5152,7 @@ function renderMessages() {
     const prefix = last && last.from === "me" ? "Ви: " : "";
     return `
       <div class="list-item ${unread > 0 ? "unread" : ""}" onclick="openChat('${escapeHtml(f.handle)}')" style="cursor:pointer;">
-        <div class="avatar profile-clickable" style="background:${f.color}" title="Відкрити профіль" onclick="event.stopPropagation();openUserProfile('${escapeHtml(f.handle)}')">${avatarInnerHtml(f.name, f.handle)}${f.online ? '<span class="online-dot"></span>' : ""}</div>
+        <div class="avatar profile-clickable" style="background:${f.color}" title="Відкрити профіль" onclick="event.stopPropagation();openUserProfile('${escapeHtml(f.handle)}')">${avatarInnerHtml(f.name, f.handle)}${vukPresenceDot(f.handle)}</div>
         <div class="list-main">
           <div class="list-title">
             <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}</span>
@@ -5064,7 +5190,8 @@ function openChat(fid) {
   markChatAsRead(peerKey);
   const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
   document.getElementById("chatFriendName").textContent = `${f.name || f.handle} (@${f.handle})`;
-  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle);
+  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle)+vukPresenceDot(f.handle);
+  document.getElementById("chatFriendPresence").dataset.vukPresence=f.handle;vukPresenceUpdateUI();
   document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
   document.getElementById("emojiPicker").classList.add("hidden");
   document.getElementById("toggleEmojiBtn").classList.remove("active");
@@ -5093,7 +5220,7 @@ function vukChatMessageMarkup(m){
     bodyHtml=`<div style="font-size:11px;font-weight:650;margin-bottom:4px;">🎤 Голосове ${escapeHtml(dur)}</div><div class="chat-voice-player"><audio controls playsinline preload="none" src="${escapeHtml(sp.url)}"></audio></div>`;
   }else if(sp?.mediaType==="circle"&&sp.url){
     const dur=sp.duration?formatRecTime(sp.duration):"●";
-    bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video src="${escapeHtml(sp.url)}" playsinline loop preload="none"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
+    bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video src="${escapeHtml(sp.url)}" ${sp.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(sp.poster)&&sp.poster.length<=60000?'poster="'+escapeHtml(sp.poster)+'"':""} playsinline loop preload="${sp.poster?"none":"metadata"}" onloadedmetadata="if(!this.videoWidth)vukCirclePlaybackError(this)" onerror="vukCirclePlaybackError(this)" onpause="this.closest('.video-circle-msg')?.classList.remove('playing')"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
   }else{
     bodyHtml=`<div>${escapeHtml(m.text)}</div>`+(sp&&sp.mediaType!=="reaction"?`<div class="shared-preview"><b>${escapeHtml(sp.author||"")}:</b> ${escapeHtml(sp.text||"")}...</div>`:"");
   }
@@ -5162,6 +5289,7 @@ document.getElementById("chatMessages").addEventListener("play",e=>{
   document.querySelectorAll("#chatMessages audio,#chatMessages video").forEach(m=>{if(m!==e.target)m.pause();});
 },true);
 
+function vukCirclePlaybackError(video){const el=video.closest(".video-circle-msg");if(!el)return;el.classList.remove("playing");el.classList.add("video-error");const hint=el.querySelector(".video-circle-play-hint");if(hint)hint.textContent="Відео недоступне";}
 function toggleCirclePlay(el) {
   const v = el.querySelector("video");
   if (!v) return;
@@ -5169,172 +5297,191 @@ function toggleCirclePlay(el) {
     document.querySelectorAll(".video-circle-msg video").forEach(o => {
       if (o !== v) { o.pause(); o.closest(".video-circle-msg")?.classList.remove("playing"); }
     });
-    v.play().then(() => el.classList.add("playing")).catch(() => {});
+    v.play().then(() => {if(v.videoWidth>0){el.classList.remove("video-error");const hint=el.querySelector(".video-circle-play-hint");if(hint)hint.textContent="▶";el.classList.add("playing");}else{v.pause();vukCirclePlaybackError(v);}}).catch(() => {vukCirclePlaybackError(v);toast("Не вдалося відтворити відео");});
   } else {
     v.pause();
     el.classList.remove("playing");
   }
 }
 
-// ========== ЗАПИС ГОЛОСОВИХ ПОВІДОМЛЕНЬ ТА ВІДЕОКРУЖЕЧКІВ ==========
-let chatMediaRecorder = null;
-let chatRecordStream = null;
-let chatRecordChunks = [];
-let chatRecordTimerInt = null;
-let chatRecordSeconds = 0;
-let chatRecordMode = null; // "voice" | "circle"
-let chatRecordCancelled = false;
-
-function formatRecTime(sec) {
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+// ========== ЗАПИС ГОЛОСОВИХ ТА ВІДЕОКРУЖЕЧКІВ ==========
+let chatMediaRecorder=null,chatRecordStream=null,chatRecordTimerInt=null,chatRecordSeconds=0,chatRecordSession=null;
+function formatRecTime(sec){return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+async function uploadChatMediaBlob(blob,folder,ext){
+  if(!sb)return null;
+  try{
+    const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,9)+"."+ext;
+    const bucket=sb.storage.from(STORAGE_BUCKET);
+    const {error}=await bucket.upload(path,blob,{contentType:blob.type||(folder==="voice"?"audio/mp4":"video/mp4"),upsert:false,cacheControl:"31536000"});
+    if(error)return null;
+    return bucket.getPublicUrl(path).data?.publicUrl||null;
+  }catch(e){return null;}
 }
-
-async function uploadChatMediaBlob(blob, folder, ext) {
-  if (sb) {
-    try {
-      const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, {
-        contentType: blob.type || (folder === "voice" ? "audio/mp4" : "video/mp4"),
-        upsert: false,cacheControl:"31536000"
-      });
-      if (!error) {
-        const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-        if (data?.publicUrl) return data.publicUrl;
-      }
-    } catch (e) {}
-  }
-  return await new Promise((resolve) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => resolve(null);
-    r.readAsDataURL(blob);
-  });
-}
-
-function stopChatRecordCleanup() {
-  clearInterval(chatRecordTimerInt);
-  chatRecordTimerInt = null;
-  if (chatRecordStream) {
-    chatRecordStream.getTracks().forEach(t => t.stop());
-    chatRecordStream = null;
-  }
+function vukCircleRecordStatus(text){const el=document.getElementById("vukCircleRecordStatus");if(el)el.textContent=text;}
+function stopChatRecordCleanup(session=chatRecordSession){
+  if(session!==chatRecordSession)return;
+  clearInterval(chatRecordTimerInt);chatRecordTimerInt=null;
+  if(chatRecordStream){chatRecordStream.getTracks().forEach(t=>t.stop());chatRecordStream=null;}
+  const pv=document.getElementById("videoCirclePreview");
+  if(pv){pv.pause();pv.srcObject=null;}
   document.getElementById("chatRecordBar")?.classList.add("hidden");
   document.getElementById("videoCircleOverlay")?.classList.add("hidden");
   document.getElementById("recordVoiceBtn")?.classList.remove("recording");
   document.getElementById("recordCircleBtn")?.classList.remove("recording");
-  const pv = document.getElementById("videoCirclePreview");
-  if (pv) pv.srcObject = null;
+  document.getElementById("sendCircleBtn").disabled=false;
+  chatMediaRecorder=null;chatRecordSession=null;
 }
-
-function pickSupportedMime(candidates) {
-  if (typeof MediaRecorder === "undefined") return "";
-  for (const m of candidates) {
-    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
-  }
-  return "";
+function vukRecorderCandidates(mode){
+  // MP4/H.264/AAC is preferred for iOS and cross-device playback; fallback is WebM.
+  return mode==="circle"?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm",""]:["audio/mp4","audio/webm;codecs=opus","audio/webm",""];
 }
-
-async function startChatRecording(mode) {
-  if (!state.activeChatId) return toast("Спочатку відкрий чат!");
-  if (chatMediaRecorder && chatMediaRecorder.state === "recording") return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-    return toast("Твій браузер не підтримує запис аудіо/відео.");
+function vukCreateRecorder(stream,mode){
+  for(const mime of vukRecorderCandidates(mode)){
+    try{
+      if(mime&&MediaRecorder.isTypeSupported&&!MediaRecorder.isTypeSupported(mime))continue;
+      const options={...(mime?{mimeType:mime}:{}),...(mode==="circle"?{videoBitsPerSecond:1200000,audioBitsPerSecond:96000}:{audioBitsPerSecond:96000})};
+      try{return new MediaRecorder(stream,options);}catch(e){return new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}
+    }catch(e){}
   }
-
-  const recordingPeer=state.activeChatId,recordingUser=state.user?.handle;
-  chatRecordMode = mode;
-  chatRecordCancelled = false;
-  chatRecordChunks = [];
-  chatRecordSeconds = 0;
-
-  try {
-    chatRecordStream = await navigator.mediaDevices.getUserMedia(
-      mode === "circle"
-        ? { video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } }, audio: true }
-        : { audio: true }
-    );
-  } catch (e) {
-    return toast(mode === "circle" ? "Надай доступ до камери та мікрофона!" : "Надай доступ до мікрофона!");
-  }
-
-  if(state.activeChatId!==recordingPeer||state.user?.handle!==recordingUser){stopChatRecordCleanup();return;}
-  const mime = mode === "circle"
-    ? pickSupportedMime(["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"])
-    : pickSupportedMime(["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]);
-
-  try {
-    chatMediaRecorder = mime ? new MediaRecorder(chatRecordStream, { mimeType: mime }) : new MediaRecorder(chatRecordStream);
-  } catch (e) {
-    stopChatRecordCleanup();
-    return toast("Не вдалося запустити запис на цьому пристрої.");
-  }
-
-  chatMediaRecorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chatRecordChunks.push(ev.data);
-  };
-
-  chatMediaRecorder.onstop = async () => {
-    const dur = Math.max(1, chatRecordSeconds);
-    const wasCancelled = chatRecordCancelled;
-    const savedMode = chatRecordMode;
-    const chunks = [...chatRecordChunks];
-    const actualType = (chatMediaRecorder && chatMediaRecorder.mimeType) || mime || (savedMode === "circle" ? "video/webm" : "audio/webm");
-    stopChatRecordCleanup();
-    chatMediaRecorder = null;
-
-    if (wasCancelled || !chunks.length || !recordingPeer || state.user?.handle!==recordingUser) return;
-
-    const blob = new Blob(chunks, { type: actualType });
-    const ext = actualType.includes("mp4") ? "mp4" : "webm";
-    const folder = savedMode === "circle" ? "circles" : "voice";
-    toast(savedMode === "circle" ? "Відправляю відеокружечок..." : "Відправляю голосове...");
-
-    const url = await uploadChatMediaBlob(blob, folder, ext);
-    if (!url) return toast("Не вдалося зберегти запис.");
-
-    if(state.user?.handle!==recordingUser)return;
-    await sendMessageToSupabase(
-      recordingPeer,
-      savedMode === "circle" ? "🎥 Відеокружечок" : "🎤 Голосове повідомлення",
-      { mediaType: savedMode, url, duration: dur }
-    );
-  };
-
-  if (mode === "circle") {
-    const pv = document.getElementById("videoCirclePreview");
-    if (pv) pv.srcObject = chatRecordStream;
-    document.getElementById("videoCircleTimer").textContent = "0:00";
-    document.getElementById("videoCircleOverlay")?.classList.remove("hidden");
-    document.getElementById("recordCircleBtn")?.classList.add("recording");
-  } else {
-    document.getElementById("chatRecordTimer").textContent = "0:00";
-    document.getElementById("chatRecordBar")?.classList.remove("hidden");
-    document.getElementById("recordVoiceBtn")?.classList.add("recording");
-  }
-
-  chatMediaRecorder.start(250);
-  chatRecordTimerInt = setInterval(() => {
-    chatRecordSeconds++;
-    const txt = formatRecTime(chatRecordSeconds);
-    const t1 = document.getElementById("chatRecordTimer");
-    const t2 = document.getElementById("videoCircleTimer");
-    if (t1) t1.textContent = txt;
-    if (t2) t2.textContent = txt;
-    if (chatRecordSeconds >= 60 && chatMediaRecorder && chatMediaRecorder.state === "recording") {
-      chatMediaRecorder.stop();
+  throw new Error("Recorder unavailable");
+}
+function vukWaitVideoFrame(video,timeout=8000){
+  return new Promise((resolve,reject)=>{
+    let done=false,frameId=null,interval=null,timer=null;
+    const ready=()=>video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0;
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);clearInterval(interval);video.removeEventListener("error",fail);if(frameId!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameId);ok?resolve():reject(new Error("Video frame unavailable"));};
+    const fail=()=>finish(false);video.addEventListener("error",fail,{once:true});
+    if(typeof video.requestVideoFrameCallback==="function")frameId=video.requestVideoFrameCallback(()=>{if(ready())finish(true);});
+    interval=setInterval(()=>{if(ready())finish(true);},100);
+    timer=setTimeout(fail,timeout);
+  });
+}
+async function vukPrepareCircleCamera(stream,session){
+  const track=stream.getVideoTracks()[0];
+  if(!track||track.readyState!=="live"||!track.enabled)throw new Error("No video track");
+  const pv=document.getElementById("videoCirclePreview");
+  document.getElementById("videoCircleOverlay").classList.remove("hidden");
+  document.getElementById("sendCircleBtn").disabled=true;
+  vukCircleRecordStatus("Запуск камери…");pv.muted=true;pv.playsInline=true;pv.srcObject=stream;
+  const waiting=vukWaitVideoFrame(pv,8000);pv.play().catch(()=>{});
+  await waiting;
+  if(session.cancelled||session!==chatRecordSession||track.readyState!=="live"||track.muted)throw new Error("Camera inactive");
+}
+function vukFrameHasPicture(video){
+  try{
+    const c=document.createElement("canvas");c.width=24;c.height=24;
+    const ctx=c.getContext("2d",{willReadFrequently:true});if(!ctx)return null;
+    ctx.drawImage(video,0,0,24,24);const a=ctx.getImageData(0,0,24,24).data;
+    let visible=0;for(let i=0;i<a.length;i+=4){if(Math.max(a[i],a[i+1],a[i+2])>20)visible++;}
+    return visible>5;
+  }catch(e){return null;}
+}
+async function vukSeekCircleFrame(video,seconds){
+  return new Promise(resolve=>{
+    let timer=null;
+    const done=ok=>{clearTimeout(timer);video.removeEventListener("seeked",seeked);resolve(ok);};
+    const seeked=()=>done(video.readyState>=2);
+    video.addEventListener("seeked",seeked,{once:true});timer=setTimeout(()=>done(false),2500);
+    try{video.currentTime=seconds;}catch(e){done(false);}
+  });
+}
+async function vukInspectCircle(blob,liveHadPicture=false){
+  // Decode the recorded blob, not just the live preview; reject audio-only or undecodable recordings.
+  if(!blob.size||!/^video\//i.test(blob.type))throw new Error("Not a video");
+  const video=document.createElement("video"),url=URL.createObjectURL(blob);
+  video.muted=true;video.playsInline=true;video.preload="auto";video.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;pointer-events:none;";
+  document.body.append(video);
+  try{
+    video.src=url;const waiting=vukWaitVideoFrame(video,10000);video.play().catch(()=>{});
+    await waiting;video.pause();
+    if(!video.videoWidth||!video.videoHeight)throw new Error("No video frames");
+    if(liveHadPicture&&vukFrameHasPicture(video)===false&&Number.isFinite(video.duration)&&video.duration>1){
+      let checked=1,visible=false;
+      for(const part of [.35,.75]){
+        if(await vukSeekCircleFrame(video,video.duration*part)){
+          const signal=vukFrameHasPicture(video);if(signal===null)continue;checked++;
+          if(signal){visible=true;break;}
+        }
+      }
+      if(!visible&&checked===3)throw new Error("Encoded frames are black");
     }
-  }, 1000);
+    const canvas=document.createElement("canvas"),size=320,src=Math.min(video.videoWidth,video.videoHeight);
+    canvas.width=size;canvas.height=size;
+    const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas unavailable");
+    ctx.drawImage(video,(video.videoWidth-src)/2,(video.videoHeight-src)/2,src,src,0,0,size,size);
+    // Poster derived from actual encoded frames, limited to a small JPEG suitable for the existing JSON metadata.
+    let poster=canvas.toDataURL("image/jpeg",.65);
+    if(poster.length>60000)poster=canvas.toDataURL("image/jpeg",.42);
+    return poster.startsWith("data:image/jpeg;base64,")&&poster.length<=60000?poster:null;
+  }finally{video.pause();video.removeAttribute("src");video.load();video.remove();URL.revokeObjectURL(url);}
 }
-
-function finishChatRecording(cancel = false) {
-  chatRecordCancelled = cancel;
-  if (chatMediaRecorder && chatMediaRecorder.state === "recording") {
-    chatMediaRecorder.stop();
-  } else {
-    stopChatRecordCleanup();
+async function startChatRecording(mode){
+  if(!state.activeChatId)return toast("Спочатку відкрий чат!");
+  if(chatRecordSession)return;
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")return toast("Твій браузер не підтримує запис аудіо/відео.");
+  const session={peer:state.activeChatId,user:state.user?.handle,mode,chunks:[],cancelled:false,startedAt:0};
+  chatRecordSession=session;chatRecordSeconds=0;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia(mode==="circle"?{video:{facingMode:{ideal:"user"},width:{ideal:480},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:true}:{audio:true});
+    if(session!==chatRecordSession||session.cancelled||state.activeChatId!==session.peer||state.user?.handle!==session.user){stream.getTracks().forEach(t=>t.stop());if(session===chatRecordSession)stopChatRecordCleanup(session);return;}
+    chatRecordStream=stream;
+    if(mode==="circle"){await vukPrepareCircleCamera(stream,session);session.sawPicture=vukFrameHasPicture(document.getElementById("videoCirclePreview"))===true;}
+    if(session!==chatRecordSession||session.cancelled||state.activeChatId!==session.peer||state.user?.handle!==session.user){if(session===chatRecordSession)stopChatRecordCleanup(session);return;}
+    const recorder=vukCreateRecorder(stream,mode);chatMediaRecorder=recorder;
+    recorder.ondataavailable=ev=>{if(ev.data?.size)session.chunks.push(ev.data);};
+    recorder.onerror=()=>{session.cancelled=true;try{if(recorder.state!=="inactive")recorder.stop();}catch(e){}if(session===chatRecordSession)stopChatRecordCleanup(session);toast("Не вдалося записати медіа. Спробуй ще раз.");};
+    recorder.onstop=async()=>{
+      const duration=Math.max(1,Math.round((Date.now()-session.startedAt)/1000));
+      const actualType=session.chunks.find(c=>c.type)?.type||recorder.mimeType||"";
+      if(session===chatRecordSession)stopChatRecordCleanup(session);
+      if(session.cancelled||!session.chunks.length||state.user?.handle!==session.user)return;
+      if(!actualType)return toast("Не вдалося визначити формат запису. Спробуй ще раз.");
+      const blob=new Blob(session.chunks,{type:actualType}),ext=actualType.includes("mp4")?"mp4":actualType.includes("webm")?"webm":null;
+      if(!ext)return toast("Формат запису не підтримується.");
+      let poster=null;
+      if(mode==="circle"){
+        toast("Перевіряю відеокружечок…");
+        try{poster=await vukInspectCircle(blob,session.sawPicture);}catch(e){return toast("Відеокадр не записався. Кружечок не надіслано — спробуй ще раз.");}
+      }
+      if(state.user?.handle!==session.user)return;
+      toast(mode==="circle"?"Надсилаю відеокружечок…":"Надсилаю голосове…");
+      const url=await uploadChatMediaBlob(blob,mode==="circle"?"circles":"voice",ext);
+      if(!url)return toast("Не вдалося завантажити запис. Перевір інтернет.");
+      if(state.user?.handle!==session.user)return;
+      await sendMessageToSupabase(session.peer,mode==="circle"?"🎥 Відеокружечок":"🎤 Голосове повідомлення",{mediaType:mode,url,duration,mimeType:actualType,...(poster?{poster}:{})});
+    };
+    if(mode==="circle"){
+      document.getElementById("videoCircleTimer").textContent="0:00";document.getElementById("recordCircleBtn").classList.add("recording");
+      vukCircleRecordStatus("Запис відео та звуку");document.getElementById("sendCircleBtn").disabled=false;
+    }else{
+      document.getElementById("chatRecordTimer").textContent="0:00";document.getElementById("chatRecordBar").classList.remove("hidden");document.getElementById("recordVoiceBtn").classList.add("recording");
+    }
+    session.startedAt=Date.now();
+    // A complete container is safer for MP4 than periodically emitted fragments.
+    recorder.start();
+    chatRecordTimerInt=setInterval(()=>{
+      const nextSeconds=Math.floor((Date.now()-session.startedAt)/1000);
+      if(mode==="circle"&&nextSeconds!==chatRecordSeconds&&!session.sawPicture)session.sawPicture=vukFrameHasPicture(document.getElementById("videoCirclePreview"))===true;
+      chatRecordSeconds=nextSeconds;
+      const txt=formatRecTime(chatRecordSeconds);
+      document.getElementById("chatRecordTimer").textContent=txt;document.getElementById("videoCircleTimer").textContent=txt;
+      if(chatRecordSeconds>=60&&recorder.state==="recording")recorder.stop();
+    },250);
+  }catch(e){
+    if(session===chatRecordSession)stopChatRecordCleanup(session);
+    if(!session.cancelled)toast(mode==="circle"?"Не вдалося отримати відео з камери. Перевір доступ до камери та мікрофона.":"Не вдалося запустити запис. Перевір доступ до мікрофона.");
   }
 }
+function finishChatRecording(cancel=false){
+  const session=chatRecordSession;if(!session)return;
+  session.cancelled=session.cancelled||cancel;
+  if(chatMediaRecorder?.state==="recording"){
+    if(!cancel&&Date.now()-session.startedAt<600){toast("Запиши хоча б секунду");return;}
+    chatMediaRecorder.stop();
+  }else if(cancel)stopChatRecordCleanup(session);
+}
 
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&chatRecordSession?.mode==="circle")finishChatRecording(true);});
 document.getElementById("recordVoiceBtn")?.addEventListener("click", () => startChatRecording("voice"));
 document.getElementById("recordCircleBtn")?.addEventListener("click", () => startChatRecording("circle"));
 document.getElementById("cancelVoiceRecordBtn")?.addEventListener("click", () => finishChatRecording(true));
@@ -5342,7 +5489,7 @@ document.getElementById("sendVoiceRecordBtn")?.addEventListener("click", () => f
 document.getElementById("cancelCircleBtn")?.addEventListener("click", () => finishChatRecording(true));
 document.getElementById("sendCircleBtn")?.addEventListener("click", () => finishChatRecording(false));
 document.getElementById("closeChatBtn").addEventListener("click", () => {
-  if(chatMediaRecorder?.state==="recording")finishChatRecording(true);
+  if(chatRecordSession)finishChatRecording(true);
   document.querySelectorAll("#chatMessages audio,#chatMessages video").forEach(m=>m.pause());
   vukChatRenderedPeer=null;vukReactionTarget=null;
   state.activeChatId = null;
@@ -5825,6 +5972,7 @@ function renderProfile() {
           const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
           return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(state.user.handle)}','${escapeHtml(state.user.name)}')">
             <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle)}</div>
+            ${vukPresenceDot(state.user.handle,"top:4px;right:4px;bottom:auto;width:12px;height:12px;")}
             <button type="button" class="story-add-badge" style="bottom:0;right:0;" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
           </div>`;
         })()}
@@ -5838,7 +5986,7 @@ function renderProfile() {
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
         ${state.user.phone && !s.hidePhone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
         ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
-        ${state.user.verifiedPhone ? `<span class="verified-pill">✓ Підтверджено через Telegram</span>` : ""}
+        ${vukPresenceMarkup(state.user.handle)}
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(state.user.bio || "")}</div>
       </div>
       <div class="profile-stats">
@@ -5927,7 +6075,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 });
 
 function logoutUser() {
-  state.user = null;
+  stopVukPresence();state.user = null;
   localStorage.removeItem("vuk_user_auth");
   closeSettings();
   document.getElementById("authModeTabs")?.classList.remove("hidden");
@@ -6166,7 +6314,7 @@ function openUserProfile(handle) {
           const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
           return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(u.handle)}','${escapeHtml(u.name || u.handle)}')">
             <div class="profile-av">${avatarInnerHtml(u.name, u.handle)}</div>
-            ${isOn ? '<span class="online-dot" style="bottom:2px;right:2px;width:12px;height:12px;"></span>' : ""}
+            ${vukPresenceDot(u.handle,"bottom:2px;right:2px;width:12px;height:12px;")}
           </div>`;
         })()}
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
@@ -6177,6 +6325,7 @@ function openUserProfile(handle) {
       <div class="vuk-profile-info">
         <div class="vuk-profile-name" style="font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
+        ${vukPresenceMarkup(u.handle)}
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(u.bio || "Користувач ВУК — В УКРАЇНІ")}</div>
       </div>
       <div class="profile-stats">
@@ -6636,7 +6785,7 @@ async function executeDeleteMyAccount() {
     } catch (e) {}
   }
 
-  localStorage.clear();
+  stopVukPresence(false);localStorage.clear();
   state.user = null;
   state.posts = [];
   state.stories = [];
