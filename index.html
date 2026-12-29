@@ -15,9 +15,6 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='96' fill='%230057B7'/%3E%3Crect y='96' width='192' height='96' fill='%23FFD700'/%3E%3Ctext x='96' y='132' font-size='110' font-family='Arial,sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D0%92%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://kiltyqfpoyhfdbahexfv.supabase.co">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>ВУК — В УКРАЇНІ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -572,7 +569,7 @@ html, body { font-size: 16px; }
 }
 
 html, body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: #050507;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -755,13 +752,8 @@ html, body {
 }
 
 /* 2. Збільшення шрифтів усіх кнопок, іконок та хрестиків закриття */
-button,
-.pill-btn,
-.chip,
-.act-btn,
-.post-menu-item {
-  font-size: 15px !important;
-}
+/* Default text controls; component-specific sizing is defined below. */
+button { font-size: 14px; }
 .pill-btn {
   padding: 9px 16px !important;
   min-height: 38px !important;
@@ -1813,6 +1805,150 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
 #viewFeed > .post-card.vuk-text-only,#viewFeed > .stories-bar + .post-card.vuk-text-only{height:auto;min-height:0;padding-bottom:8px;scroll-snap-align:start;}
 #viewFeed > .post-card.vuk-text-only .post-actions{margin-top:12px;}
 @media(prefers-reduced-motion:reduce){.vuk-photo-spinner{animation:none;}}
+
+/* ===== ВУК 3.8.4 — Native typography & optical icon sizing =====
+   One role-based scale. Keep VUK's identity, safe areas, media sizing and gestures. */
+:root{
+  --vuk-font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --vuk-type-micro:10px;
+  --vuk-type-meta:12px;
+  --vuk-type-small:13px;
+  --vuk-type-body:15px;
+  --vuk-type-input:16px;
+  --vuk-type-title:18px;
+  --vuk-icon-small:20px;
+  --vuk-icon-standard:26px;
+  --vuk-icon-rail:30px;
+  --vuk-touch:44px;
+}
+html,body{font-family:var(--vuk-font-ui);font-size:var(--vuk-type-body);line-height:1.4;}
+button,input,textarea,select{font-family:inherit;letter-spacing:inherit;}
+button{font-size:var(--vuk-type-body);}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* Header: a quieter wordmark, compact filters, aligned icons and readable metadata. */
+.topbar-row{min-height:48px;margin-bottom:7px;gap:5px;}
+.brand{flex:1;min-width:0;gap:9px;}
+.brand>div:last-child{min-width:0;}
+.topbar .brand-badge{width:37px;height:37px;flex:0 0 37px;border-radius:11px;font-size:20px;font-weight:800;}
+.brand-title{font-size:23px;font-weight:750;letter-spacing:-.75px;line-height:1.02;}
+.brand-sub{font-size:10px;font-weight:550;letter-spacing:.4px;line-height:1.3;gap:4px;row-gap:2px;flex-wrap:wrap;}
+.vuk-build-id{font-size:10px;font-weight:500;letter-spacing:0;}
+.admin-online-pill{font-size:10px;font-weight:600;}
+.top-actions{gap:2px;}
+.top-actions .icon-btn{width:var(--vuk-touch)!important;height:var(--vuk-touch)!important;min-width:var(--vuk-touch);min-height:var(--vuk-touch);}
+.top-actions .icon-btn svg{width:var(--vuk-icon-standard);height:var(--vuk-icon-standard);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.city-strip{gap:6px;}
+.chip{min-height:34px;font-size:var(--vuk-type-small)!important;font-weight:550;padding:6px 11px;line-height:1.2;letter-spacing:-.08px;}
+.chip.active{font-weight:650;}
+.vuk-feed-modes{margin-top:7px;gap:3px;padding:3px;border-radius:11px;}
+.vuk-feed-modes button{min-height:34px;padding:4px 5px;font-size:14px;font-weight:550;line-height:1.25;}
+.vuk-feed-modes button.active{font-weight:650;}
+.vuk-feed-modes button.active::after{width:18px;height:2px;margin:3px auto 0;}
+/* Stories: larger imagery, lighter names and the existing blue/yellow ring. */
+.stories-bar{padding:10px 12px 9px!important;gap:12px!important;}
+.story-item{min-width:80px!important;max-width:84px!important;gap:6px!important;}
+.story-ring{width:78px!important;height:78px!important;padding:2.5px!important;}
+.story-ring-inner{padding:2px!important;}
+.story-ring-inner .avatar{font-size:26px!important;}
+.story-name{font-size:var(--vuk-type-small)!important;font-weight:500!important;line-height:1.3;letter-spacing:-.1px;}
+.story-add-badge{width:25px!important;height:25px!important;font-size:18px!important;line-height:1;right:0;bottom:0;}
+.story-caption{font-size:16px;line-height:1.45;}
+/* Feed: author, metadata, caption and meaningful engagement all have distinct roles. */
+.post-author{gap:9px;}
+.post-author .avatar{width:38px;height:38px;flex:0 0 38px;font-size:15px;}
+.author-name{font-size:16px;font-weight:650;line-height:1.2;letter-spacing:-.25px;}
+.author-handle{font-size:var(--vuk-type-small);font-weight:400;line-height:1.35;letter-spacing:0;}
+.city-tag{font-size:12px;line-height:1.2;padding:5px 8px;font-weight:500;}
+.post-more-btn{width:var(--vuk-touch)!important;height:var(--vuk-touch)!important;min-width:var(--vuk-touch);min-height:var(--vuk-touch);}
+.post-more-btn svg{width:24px;height:24px;stroke-width:1.9;}
+.post-body{font-size:var(--vuk-type-body);font-weight:400;line-height:1.48;letter-spacing:0;}
+#viewFeed > .post-card .post-body{line-height:1.42;margin-block:5px;}
+.post-actions{gap:3px;}
+.post-actions .act-group{gap:4px!important;}
+.post-actions button.act-btn{min-width:var(--vuk-touch);min-height:var(--vuk-touch);font-size:14px!important;font-weight:500;gap:5px;padding:4px 2px;line-height:1.2;}
+.post-actions button.act-btn svg{width:var(--vuk-icon-standard)!important;height:var(--vuk-icon-standard)!important;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.post-actions span.act-btn{font-size:var(--vuk-type-meta)!important;min-width:32px;gap:4px;font-weight:500;}
+.post-actions span.act-btn svg{width:var(--vuk-icon-small)!important;height:var(--vuk-icon-small)!important;}
+#viewFeed > .post-card .vuk-feed-more{font-size:var(--vuk-type-small);font-weight:600;}
+/* Edge navigation: consistent icon box even when active; preserve labelled VUK tabs. */
+.bottom-nav .nav-btn{min-height:52px;gap:2px;font-size:11px!important;line-height:1.2;font-weight:500;letter-spacing:-.1px;}
+.bottom-nav .nav-btn[data-tab]>svg{width:var(--vuk-icon-standard);height:var(--vuk-icon-standard);box-sizing:content-box;padding:2px 9px;border-radius:10px;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.bottom-nav .nav-btn[data-tab].active>svg{padding:2px 9px;border-radius:10px;background:var(--accent-bg);}
+.bottom-nav .nav-btn[data-tab].active{font-weight:650;}
+.bottom-nav .nav-plus{width:44px;height:44px;border-radius:14px;}
+.bottom-nav .nav-plus svg{width:27px;height:27px;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;}
+.badge-dot{font-size:10px;font-weight:700;line-height:1.1;}
+/* Video: optical rail is a little larger than the standard toolbar. */
+.video-rail .rail-btn{min-width:48px;min-height:48px;font-size:12px;font-weight:550;gap:4px;}
+.video-rail .rail-btn svg{width:var(--vuk-icon-rail);height:var(--vuk-icon-rail);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.video-card .video-rail .rail-btn>span{font-size:12px;line-height:1.15;}
+.video-card .video-rail{gap:7px;}
+/* Secondary screens and forms: use the same native hierarchy, not a global zoom. */
+.sheet-head,.fullscreen-pane .sheet-head>div>span{font-size:var(--vuk-type-title);font-weight:650;line-height:1.25;letter-spacing:-.25px;}
+.vuk-icon-control svg{width:var(--vuk-icon-standard);height:var(--vuk-icon-standard);stroke-linecap:round;stroke-linejoin:round;}
+.vuk-icon-control{min-width:48px!important;min-height:48px!important;}
+.settings-group-label,html[data-theme="light"] .settings-group-label{font-size:14px;font-weight:650;}
+.settings-title{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.15px;}
+.settings-sub{font-size:13px;font-weight:400;line-height:1.4;}
+.settings-icon-svg svg{width:24px!important;height:24px!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.settings-chevron{width:23px;height:23px;stroke-width:1.8;}
+.input,.textarea,.select,#chatInput{font-size:var(--vuk-type-input)!important;line-height:1.4;}
+.field-label,.auth-card .field-label{font-size:13px;font-weight:550;line-height:1.4;}
+.btn-full{font-size:15px!important;font-weight:650;line-height:1.3;}
+.pill-btn{font-size:13px!important;font-weight:600;line-height:1.3;}
+.post-menu-item{font-size:15px;font-weight:500;line-height:1.3;}
+.post-menu-item svg{width:22px;height:22px;stroke-linecap:round;stroke-linejoin:round;}
+.seg-btn,.auth-tab{font-size:14px!important;font-weight:550;}
+.seg-btn.active,.auth-tab.active{font-weight:650;}
+.list-title,#viewMessages .list-title{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.1px;}
+.list-sub,#viewMessages .list-sub{font-size:13px;font-weight:400;line-height:1.35;}
+.section-title,#viewMessages .section-title{font-size:20px;font-weight:650;letter-spacing:-.3px;}
+.msg{font-size:16px;font-weight:400;line-height:1.42;}
+.vuk-chat-meta,#viewMessages .time-sm{font-size:11px;line-height:1.2;font-variant-numeric:tabular-nums;}
+.chat-media-btn svg,.emoji-toggle-btn svg{width:24px!important;height:24px!important;stroke-linecap:round;stroke-linejoin:round;}
+.vuk-profile-name{font-size:23px!important;font-weight:650;letter-spacing:-.45px;line-height:1.2;}
+.profile-stats>span{font-size:13px!important;font-weight:450;}
+.profile-stats b{font-size:20px!important;font-weight:650;}
+.profile-header-actions button{font-size:13px!important;font-weight:600;}
+.tt-tab svg{width:24px!important;height:24px!important;}
+.tt-tab span{font-size:11px!important;font-weight:500;}
+.vuk-profile-grid-head{font-size:15px;font-weight:650;}
+.vuk-presence-status,#chatFriendPresence,.vuk-search-name .vuk-presence-status{font-size:12px;line-height:1.3;}
+#searchUsersResults .vuk-search-actions button{font-size:13px!important;}
+.vuk-security-help,.vuk-security-status{font-size:13px;line-height:1.45;}
+/* Keep the smallest phones comfortable without scaling the entire document. */
+@media(max-width:360px){
+  .topbar-row{gap:4px;}
+  .topbar .brand-badge{width:32px;height:32px;flex-basis:32px;font-size:18px;border-radius:10px;}
+  .brand{gap:6px;}
+  .brand-title{font-size:20px;}
+  .brand-sub,.vuk-build-id{font-size:9px;}
+  .top-actions{gap:0;}
+  .top-actions .icon-btn svg{width:25px;height:25px;}
+  .vuk-feed-modes button{font-size:12.5px;padding-inline:2px;}
+  .chip{font-size:12px!important;padding-inline:10px;}
+  .stories-bar{gap:9px!important;padding-inline:9px!important;}
+  .story-item{min-width:72px!important;max-width:76px!important;}
+  .story-ring{width:70px!important;height:70px!important;}
+  .story-name{font-size:12px!important;}
+  .post-author{gap:7px;}
+  .post-author .avatar{width:35px;height:35px;flex-basis:35px;}
+  .author-name{font-size:15px;}
+  .author-handle{font-size:12px;}
+  .city-tag{font-size:11px;}
+  .post-actions .act-group{gap:2px!important;}
+  .post-actions button.act-btn{gap:3px;padding-inline:1px;font-size:13px!important;}
+  .post-actions button.act-btn svg{width:25px!important;height:25px!important;}
+  .bottom-nav .nav-btn{font-size:10.5px!important;}
+  .bottom-nav .nav-btn[data-tab]>svg{width:25px;height:25px;}
+  .bottom-nav .nav-plus{width:42px;height:42px;}
+  #viewMessages .section-title{font-size:18px;}
+  .profile-header-actions button{font-size:12px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-btn,.act-btn,.rail-btn,.pill-btn{transition:none!important;}
+}
+
 </style>
 
 <script>
@@ -1949,7 +2085,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.3</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.4</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
