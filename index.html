@@ -1773,6 +1773,22 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
 /* 3.7.3 follow status and database errors */
 .vuk-follow-error{color:var(--danger);background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:9px 0;padding:10px 12px;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
 [data-vuk-profile-follow]:disabled,[data-vuk-follow]:disabled{opacity:.75;cursor:wait;}
+/* 3.7.4 — ensure Safari flex sizing is definite; no silent blank media. */
+#viewFeed > .post-card .post-media{position:relative;min-height:0;flex:1 1 0;align-items:stretch;}
+#viewFeed > .post-card .post-media > .vuk-gallery{flex:1 1 0;align-self:stretch;height:auto;min-width:0;min-height:0;}
+#viewFeed > .post-card .vuk-gallery > .post-media-btn{position:relative;flex:1 1 0;align-self:stretch;height:auto;min-width:0;min-height:0;}
+#viewFeed > .post-card .vuk-gallery img.post-img,#vukPostDetail .vuk-gallery img.post-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;max-height:100%!important;visibility:visible;}
+#vukPostDetail .vuk-gallery > .post-media-btn{position:relative;}
+.vuk-photo-feedback{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;background:var(--bg);color:var(--muted);font-size:13px;z-index:1;pointer-events:none;text-align:center;padding:12px;}
+.vuk-gallery[data-vuk-photo-state="ready"] .vuk-photo-feedback{display:none;}
+.vuk-photo-spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:ptrSpin .9s linear infinite;}
+.vuk-photo-retry{display:none;pointer-events:auto;min-height:44px;}
+.vuk-gallery[data-vuk-photo-state="error"] .vuk-photo-spinner,.vuk-gallery[data-vuk-photo-state="slow"] .vuk-photo-spinner{display:none;}
+.vuk-gallery[data-vuk-photo-state="error"] .vuk-photo-retry,.vuk-gallery[data-vuk-photo-state="slow"] .vuk-photo-retry{display:block;}
+.vuk-gallery-controls,.vuk-gallery-count,.vuk-gallery-dots{z-index:2;}
+#viewFeed > .post-card.vuk-text-only,#viewFeed > .stories-bar + .post-card.vuk-text-only{height:auto;min-height:0;padding-bottom:8px;scroll-snap-align:start;}
+#viewFeed > .post-card.vuk-text-only .post-actions{margin-top:12px;}
+@media(prefers-reduced-motion:reduce){.vuk-photo-spinner{animation:none;}}
 </style>
 
 <script>
@@ -4872,6 +4888,7 @@ function renderVukPostDetail(){
   const detail=document.getElementById("vukPostDetail"),oldGallery=detail.querySelector(".vuk-gallery");
   const oldIndex=oldGallery?.dataset.galleryPost===String(p.id)?Number(oldGallery.dataset.galleryIndex)||0:0;
   detail.innerHTML=renderPostCard(p);
+  vukPostImageWatch(detail.querySelector("img[data-vuk-post-original]"),true);
   if(oldIndex&&detail.querySelector(".vuk-gallery-multi"))vukGalleryStep(detail.querySelector(".vuk-gallery-multi"),oldIndex);
 }
 function openVukPost(id){
@@ -5068,11 +5085,61 @@ function openPostMenu(postId) {
   document.getElementById("postMenuModal").classList.remove("hidden");
 }
 
+// 3.7.4 — post images load via native img, independent of the avatar/profile cache.
+const vukPostImageTimers=new WeakMap();
+function vukPostNativeImage(url,defer=false){
+  const original=String(url||"").trim(),preview=vukPreviewUrl(original),src=preview||original;
+  return '<img class="post-img" src="'+escapeHtml(src)+'" data-vuk-post-original="'+escapeHtml(original)+'" data-vuk-post-preview="'+escapeHtml(preview||"")+'" data-vuk-photo-state="loading" alt="Фото публікації" loading="'+(defer?"lazy":"eager")+'" decoding="async" onload="vukPostImageLoaded(this)" onerror="vukPostImageFailed(this)">';
+}
+function vukPostMediaStatus(img,status){
+  if(!img)return;
+  img.dataset.vukPhotoState=status;
+  const g=img.closest(".vuk-gallery");if(!g)return;
+  g.dataset.vukPhotoState=status;
+  const label=g.querySelector(".vuk-photo-status-label");
+  if(label)label.textContent=status==="error"?"Не вдалося завантажити фото":status==="slow"?"Фото ще завантажується…":"Завантаження фото…";
+}
+function vukPostImageLoaded(img){
+  clearTimeout(vukPostImageTimers.get(img));vukPostImageTimers.delete(img);
+  vukPostMediaStatus(img,"ready");
+}
+function vukPostImageFailed(img){
+  clearTimeout(vukPostImageTimers.get(img));vukPostImageTimers.delete(img);
+  const original=img.dataset.vukPostOriginal;
+  if(original&&img.getAttribute("src")!==original){
+    vukPostMediaStatus(img,"loading");img.loading="eager";img.src=original;vukPostImageWatch(img);return;
+  }
+  vukPostMediaStatus(img,"error");
+}
+function vukPostImageWatch(img,high=false){
+  if(!img)return;
+  if(img.complete&&img.naturalWidth>0){vukPostImageLoaded(img);return;}
+  if(img.dataset.vukPhotoState==="error"||img.dataset.vukPhotoState==="ready")return;
+  if(high){img.loading="eager";img.setAttribute("fetchpriority","high");}
+  if(vukPostImageTimers.has(img))return;
+  const timeout=setTimeout(()=>{
+    vukPostImageTimers.delete(img);
+    if(img.isConnected&&img.dataset.vukPhotoState==="loading")vukPostMediaStatus(img,"slow");
+  },12000);
+  vukPostImageTimers.set(img,timeout);
+}
+function vukRetryPostImage(button){
+  const img=button.closest(".vuk-gallery")?.querySelector("img[data-vuk-post-original]"),original=img?.dataset.vukPostOriginal;
+  if(!img||!original)return;
+  clearTimeout(vukPostImageTimers.get(img));vukPostImageTimers.delete(img);
+  vukPostMediaStatus(img,"loading");img.loading="eager";img.setAttribute("fetchpriority","high");
+  // Assign a clean URL again; only public storage URLs receive a retry cache-buster.
+  let retry=original;
+  try{if(vukPublicPhotoUrl(original)){const u=new URL(original);u.searchParams.set("vuk_retry",String(Date.now()));retry=u.href;}}catch(e){}
+  img.src=retry;vukPostImageWatch(img,true);
+}
+
 function vukGalleryMarkup(p,deferMedia){
   const urls=vukGalleryUrls(p.image);if(!urls.length)return "";
   const multi=urls.length>1;
-  return `<div class="vuk-gallery ${multi?"vuk-gallery-multi":""}" data-gallery-post="${escapeHtml(p.id)}" data-gallery-index="0">
-    <button type="button" class="post-media-btn" data-vuk-image="${escapeHtml(p.id)}" aria-label="Відкрити фотографію"><img class="post-img" ${vukPreviewImageAttrs(urls[0],deferMedia)} alt="" loading="lazy" decoding="async"></button>
+  return `<div class="vuk-gallery ${multi?"vuk-gallery-multi":""}" data-gallery-post="${escapeHtml(p.id)}" data-gallery-index="0" data-vuk-photo-state="loading">
+    <button type="button" class="post-media-btn" data-vuk-image="${escapeHtml(p.id)}" aria-label="Відкрити фотографію">${vukPostNativeImage(urls[0],deferMedia)}</button>
+    <div class="vuk-photo-feedback" role="status"><span class="vuk-photo-spinner"></span><span class="vuk-photo-status-label">Завантаження фото…</span><button type="button" class="pill-btn vuk-photo-retry" onclick="event.stopPropagation();vukRetryPostImage(this)">Повторити</button></div>
     ${multi?`<span class="vuk-gallery-count">1 / ${urls.length}</span><div class="vuk-gallery-controls"><button type="button" data-gallery-step="-1" aria-label="Попереднє фото" disabled>‹</button><button type="button" data-gallery-step="1" aria-label="Наступне фото">›</button></div><div class="vuk-gallery-dots">${urls.map((u,i)=>`<span class="${i===0?"active":""}"></span>`).join("")}</div>`:""}</div>`;
 }
 function vukGalleryStep(g,delta){
@@ -5081,8 +5148,8 @@ function vukGalleryStep(g,delta){
   if(n===current)return false;
   g.dataset.galleryIndex=String(n);
   const button=g.querySelector(".post-media-btn"),old=button.querySelector("img"),tmp=document.createElement("template");
-  tmp.innerHTML=`<img class="post-img" ${vukPreviewImageAttrs(urls[n])} alt="" decoding="async">`;
-  old.replaceWith(tmp.content.firstElementChild);
+  tmp.innerHTML=vukPostNativeImage(urls[n],false);
+  const next=tmp.content.firstElementChild;g.dataset.vukPhotoState="loading";old.replaceWith(next);vukPostImageWatch(next,true);
   g.querySelector(".vuk-gallery-count").textContent=(n+1)+" / "+urls.length;
   g.querySelector('[data-gallery-step="-1"]').disabled=n===0;g.querySelector('[data-gallery-step="1"]').disabled=n===urls.length-1;
   g.querySelectorAll(".vuk-gallery-dots span").forEach((d,i)=>d.classList.toggle("active",i===n));
@@ -5091,7 +5158,7 @@ function vukGalleryStep(g,delta){
 function renderPostCard(p,deferMedia=false) {
   const isVidUrl = vukIsVideo(p);
   return `
-    <article class="post-card">
+    <article class="post-card ${p.image?"vuk-media-post":"vuk-text-only"}">
       <div class="post-head">
         <div class="post-author profile-clickable" onclick="closeVukPost();openUserProfile('${escapeHtml(p.handle)}')">
           <div class="avatar" style="background:${p.color || '#2563eb'}">${avatarInnerHtml(p.author, p.handle)}</div>
@@ -5136,21 +5203,28 @@ function renderPoll(p) {
 
 let vukFeedRecords=new Map(),vukStoriesMarkup="",vukFeedObserver=null,vukFeedMediaObserver=null;
 function vukLoadFeedPhoto(img,high=false){
-  if(!img?.dataset.vukSrc)return;
+  if(!img)return;
+  if(img.dataset.vukPostOriginal){img.loading="eager";img.setAttribute("fetchpriority",high?"high":"auto");vukPostImageWatch(img,high);return;}
+  if(!img.dataset.vukSrc)return;
   img.loading="eager";img.setAttribute("fetchpriority",high?"high":"auto");
   if(img.dataset.vukCacheSrc){vukMediaActivate(img,high);return;}
   img.src=img.dataset.vukSrc;delete img.dataset.vukSrc;
 }
 function vukWatchFeedMedia(){
   const root=document.getElementById("mainContent");
+  const selector="img[data-vuk-post-original],img[data-vuk-src]";
   if(!("IntersectionObserver" in window)){
-    root.querySelectorAll("#viewFeed img[data-vuk-src]").forEach(img=>vukLoadFeedPhoto(img));return;
+    root.querySelectorAll("#viewFeed .post-card").forEach(card=>vukLoadFeedPhoto(card.querySelector(selector)));return;
   }
   if(!vukFeedMediaObserver)vukFeedMediaObserver=new IntersectionObserver(entries=>{
-    for(const e of entries){if(!e.isIntersecting||state.tab!=="feed")continue;const img=e.target.querySelector("img[data-vuk-src]");if(img)vukLoadFeedPhoto(img);vukFeedMediaObserver.unobserve(e.target);}
-  },{root,rootMargin:"100% 0px 100% 0px",threshold:0});
+    for(const e of entries){
+      if(!e.isIntersecting||state.tab!=="feed")continue;
+      const img=e.target.querySelector(selector);if(img)vukLoadFeedPhoto(img);
+      vukFeedMediaObserver.unobserve(e.target);
+    }
+  },{root,rootMargin:"50% 0px 50% 0px",threshold:0});
   vukFeedMediaObserver.disconnect();
-  root.querySelectorAll("#viewFeed .post-card").forEach(card=>{if(card.querySelector("img[data-vuk-src]"))vukFeedMediaObserver.observe(card);});
+  root.querySelectorAll("#viewFeed .post-card").forEach(card=>{if(card.querySelector(selector))vukFeedMediaObserver.observe(card);});
 }
 function vukFeedSignature(p){
   return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle)];
@@ -5218,7 +5292,7 @@ function renderFeed(){
       }else{record={node:fresh,sig};vukFeedRecords.set(id,record);}
     }
     if(previous.nextElementSibling!==record.node)previous.after(record.node);
-    if(index<2){const img=record.node.querySelector("img[data-vuk-src]");if(img)vukLoadFeedPhoto(img,index===0);}
+    if(index<2){const img=record.node.querySelector("img[data-vuk-post-original],img[data-vuk-src]");if(img)vukLoadFeedPhoto(img,index===0);}
     previous=record.node;
   });
   syncVukFeedPages();
