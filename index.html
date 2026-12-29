@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://kiltyqfpoyhfdbahexfv.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>ВУК — В УКРАЇНІ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1708,6 +1708,60 @@ html[data-theme=light] .profile-head{background:var(--card);}
 .video-circle-msg.video-error .video-circle-play-hint{font-size:12px;text-align:center;padding:24px;background:#0b111cdb;opacity:1;}
 .video-circle-msg video{background:#111b29;}
 #vukCircleRecordStatus{color:#c7d4e4;text-align:center;font-size:12px;min-height:18px;}
+/* ===== 3.6.2: media placeholders, priority images and local preview cache ===== */
+.avatar:has(.vuk-avatar-initial),.profile-av:has(.vuk-avatar-initial){position:relative;}
+.vuk-avatar-initial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;pointer-events:none;}
+.avatar:has(.vuk-avatar-initial) img,.profile-av:has(.vuk-avatar-initial) img{position:relative;z-index:1;background:transparent;}
+.avatar .online-dot,.profile-av .online-dot{z-index:2;}
+img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vuk-cache-src][data-vuk-media-state="pending"]{visibility:hidden;}
+.vuk-grid-item:has(img[data-vuk-cache-src]:not([src]))::after,.vuk-grid-item:has(img[data-vuk-media-state="pending"])::after{content:"Завантаження…";position:absolute;left:4px;right:4px;text-align:center;color:var(--muted);font-size:10px;}
+.vuk-grid-item:has(img[data-vuk-media-state="error"])::after{content:"Відкрити фото";position:absolute;left:4px;right:4px;text-align:center;color:var(--muted);font-size:10px;}
+.vuk-profile-cover img[data-vuk-cache-src]:not([src]){opacity:0;}
+#mainContent{position:relative;}
+#ptrIndicator{position:absolute;z-index:8;top:0;left:0;right:0;pointer-events:none;background:var(--surface);}
+#mainContent.vuk-pulling,#mainContent.vuk-pulling .video-feed{scroll-snap-type:none!important;}
+#avatarViewerModal{flex-direction:column;gap:12px;}
+#avatarViewerTitle{color:white;font-weight:700;font-size:15px;}
+#avatarViewerStatus,.vuk-story-loading{color:#d0dae8;font-size:14px;text-align:center;padding:12px;}
+.vuk-story-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+/* ВУК 3.7 — message actions, forwarding, replies, reactions */
+.vuk-chat-row .msg{overflow-wrap:anywhere;white-space:normal;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
+.vuk-message-text{white-space:pre-wrap;}
+.vuk-chat-row .vuk-react-controls{margin-top:2px;min-height:26px;gap:5px;}
+.vuk-message-more{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--muted);border-radius:12px;}
+.vuk-message-more svg{width:22px;height:22px;}
+.vuk-message-more:active{background:var(--surface);}
+.vuk-message-reaction{min-height:30px;cursor:pointer;}
+.vuk-my-reaction{border-color:var(--accent);}
+.vuk-message-context{border-left:3px solid currentColor;padding:5px 8px;margin-bottom:6px;background:#0002;border-radius:7px;max-width:100%;text-align:left;display:block;overflow:hidden;}
+.vuk-message-context b,.vuk-message-context span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px;}
+.vuk-message-context b{font-size:11px;font-weight:750;}
+.vuk-message-context span{font-size:12px;opacity:.85;}
+.vuk-forwarded-label{font-size:11px;opacity:.8;margin:2px 0 5px;}
+#vukReplyBar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border);background:var(--card);flex-shrink:0;}
+#vukReplyBar.hidden{display:none!important;}
+#vukReplyBar .vuk-message-context{flex:1;min-width:0;margin:0;border-color:var(--accent);background:var(--surface);color:var(--text);}
+#vukReplyBar .vuk-message-context span{max-width:100%;}
+.vuk-msg-action-preview{border-radius:14px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:4px;max-height:105px;overflow:hidden;}
+.vuk-msg-action-preview b{font-size:12px;color:var(--accent);}
+.vuk-msg-action-preview span{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.vuk-msg-emojis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:18px;}
+.vuk-msg-emojis button{min-height:48px;font-size:25px;border-radius:12px;padding:2px;}
+.vuk-msg-emojis button.selected{background:var(--accent-bg);outline:1px solid var(--accent);}
+#vukMessageActionsModal .sheet-body{gap:6px;}
+#vukMessageActionList{display:flex;flex-direction:column;gap:3px;}
+#vukMessageActionList .post-menu-item{min-height:48px;padding:10px 12px;}
+.vuk-forward-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border);border-radius:15px;padding:10px;background:var(--surface);min-height:64px;}
+.vuk-forward-row .list-main{flex:1;min-width:0;}
+.vuk-forward-row .list-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vuk-forward-row .vuk-forward-check{width:25px;height:25px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center;flex-shrink:0;}
+.vuk-forward-row.selected{border-color:var(--accent);}
+.vuk-forward-row.selected .vuk-forward-check{background:var(--blue);color:white;border-color:var(--blue);}
+#vukForwardResults{display:flex;flex-direction:column;gap:7px;min-height:90px;}
+#vukForwardSend{min-height:48px;flex-shrink:0;}
+#vukForwardSend:disabled{opacity:.5;}
+.vuk-chat-row.vuk-message-highlight .msg{outline:2px solid var(--accent);outline-offset:2px;}
+
 </style>
 
 <script>
@@ -1925,7 +1979,8 @@ html[data-theme=light] .profile-head{background:var(--card);}
 
   <div id="avatarViewerModal" class="overlay hidden" style="z-index:130;justify-content:center;align-items:center;background:rgba(0,0,0,0.92);" onclick="closeOverlay('avatarViewerModal')">
     <button onclick="closeOverlay('avatarViewerModal')" style="position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    <img id="avatarViewerImg" src="" alt="" style="max-width:90vw;max-height:80vh;border-radius:16px;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,0.8);" onclick="event.stopPropagation()">
+    <div id="avatarViewerTitle">Фото профілю</div><div id="avatarViewerStatus" role="status"></div>
+    <img id="avatarViewerImg" alt="Фото профілю" style="max-width:90vw;max-height:80vh;border-radius:16px;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,0.8);" onclick="event.stopPropagation()">
   </div>
 
   <div id="searchUsersModal" class="overlay hidden">
@@ -2012,7 +2067,12 @@ html[data-theme=light] .profile-head{background:var(--card);}
         <span>Відповідь для <b id="replyTargetHandle" style="color:var(--yellow);">@user</b></span>
         <button type="button" onclick="cancelCommentReply()" style="font-size:18px;color:var(--muted);padding:0 6px;">✕</button>
       </div>
-      <div class="chat-input-bar">
+      <div id="vukReplyBar" class="hidden">
+      <div class="vuk-message-context"><b id="vukReplyAuthor">Відповідь</b><span id="vukReplyText"></span></div>
+      <button type="button" class="vuk-icon-control" id="vukCancelReply" aria-label="Скасувати відповідь">✕</button>
+    </div>
+
+    <div class="chat-input-bar">
         <input id="commentInput" class="input" placeholder="Написати коментар...">
         <button id="sendCommentBtn" class="pill-btn primary">Надісл.</button>
       </div>
@@ -2433,6 +2493,28 @@ html[data-theme=light] .profile-head{background:var(--card);}
     </div>
   </div>
 
+  <div id="vukMessageActionsModal" class="overlay hidden" style="z-index:145;" role="dialog" aria-modal="true" aria-label="Дії з повідомленням" onclick="if(event.target===this)vukCloseMessageActions()">
+    <div class="sheet">
+      <div class="sheet-head"><span>Повідомлення</span><button class="vuk-icon-control" aria-label="Закрити" onclick="vukCloseMessageActions()">✕</button></div>
+      <div class="sheet-body">
+        <div class="vuk-msg-action-preview"><b id="vukMessageActionAuthor"></b><span id="vukMessageActionPreview"></span></div>
+        <div class="vuk-msg-emojis" id="vukMessageActionEmojis" role="group" aria-label="Реакції"></div>
+        <div id="vukMessageActionList"></div>
+      </div>
+    </div>
+  </div>
+  <div id="vukForwardModal" class="overlay hidden" style="z-index:146;" role="dialog" aria-modal="true" aria-label="Переслати повідомлення" onclick="if(event.target===this)vukCloseForward()">
+    <div class="sheet">
+      <div class="sheet-head"><span>Переслати повідомлення</span><button class="vuk-icon-control" aria-label="Закрити" onclick="vukCloseForward()">✕</button></div>
+      <div class="sheet-body">
+        <div class="vuk-msg-action-preview"><b>Пересилання</b><span id="vukForwardPreview"></span></div>
+        <input id="vukForwardSearch" class="input" type="search" placeholder="Ім’я або @нікнейм" autocomplete="off" aria-label="Знайти отримувачів">
+        <div id="vukForwardResults"></div>
+        <button type="button" id="vukForwardSend" class="btn-full" disabled>Надіслати</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== МЕНЮ ПОСТА (•••) ========== -->
   <div id="postMenuModal" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this)closeOverlay('postMenuModal')">
     <div class="sheet">
@@ -2583,6 +2665,7 @@ document.getElementById("saveSecurityBtn").addEventListener("click", async () =>
 });
 
 function clearLocalCache() {
+  vukClearMediaCache();localStorage.removeItem("vuk_public_users_fast");
   localStorage.removeItem("vuk_posts");
   localStorage.removeItem("vuk_rooms");
   localStorage.removeItem("vuk_chats");
@@ -2609,36 +2692,41 @@ function getUserAvatarUrl(handle) {
   return u?.avatar || null;
 }
 
-function avatarInnerHtml(name, handle) {
-  const url = getUserAvatarUrl(handle);
-  if (url) return `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async">`;
-  return escapeHtml(((name || handle || "К")[0] || "К").replace("@", ""));
+function avatarInnerHtml(name,handle,priority=false){
+  const letter=escapeHtml(((name||handle||"К")[0]||"К").replace("@","")||"К");
+  const url=getUserAvatarUrl(handle);
+  if(url)return '<span class="vuk-avatar-initial">'+letter+'</span><img '+vukManagedImageAttrs(url,null,priority,false)+' alt="" loading="'+(priority?"eager":"lazy")+'" decoding="async"'+(priority?' fetchpriority="high"':'')+'>';
+  return letter;
 }
-
 function updateEditAvatarPreview() {
   const avEl = document.getElementById("editProfileAvPreview");
   const rmBtn = document.getElementById("removeAvatarModalBtn");
   if (!avEl || !state.user) return;
-  avEl.innerHTML = avatarInnerHtml(state.user.name, state.user.handle);
+  avEl.innerHTML = avatarInnerHtml(state.user.name, state.user.handle,true);vukBindMedia(avEl);
   if (rmBtn) rmBtn.classList.toggle("hidden", !state.user.avatar);
 }
 
 async function uploadAvatarFile(file) {
   if (!file || !state.user) return;
   toast("Завантажую аватарку...");
+  const owner=state.user.handle;
+  file=await prepareVukPhoto(file,512,.8,0);
+  if(state.user?.handle!==owner)return;
   let url = null;
   if (sb) {
     const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
     const path = `avatars/${Date.now()}_${state.user.handle}.${ext}`;
-    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
+    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true, contentType:file.type||undefined,cacheControl:"31536000" });
     if (!error) {
       const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
       url = data?.publicUrl || null;
     }
   }
+  if(state.user?.handle!==owner)return;
   if (!url) {
     const r = new FileReader();
     r.onload = () => {
+      if(state.user?.handle!==owner)return;
       state.user.avatar = r.result;
       lsSet("vuk_user_auth", state.user);
       updateEditAvatarPreview();
@@ -2770,6 +2858,8 @@ function getDmSeenMap() {
 async function markChatAsRead(peerHandle) {
   if (!peerHandle) return;
   const key = peerHandle.toLowerCase();
+  for(const m of state.chats[getCanonicalChatKey(peerHandle)]||[])if(m.from==="them")m.read=true;
+  lsSet("vuk_chats",state.chats);
   const map = getDmSeenMap();
   map[key] = Date.now();
   lsSet("vuk_dm_seen", map);
@@ -3202,14 +3292,15 @@ async function toggleFollowInModal(targetHandle, modalOwnerHandle, modalMode) {
 }
 
 function viewAvatar(handle, name) {
-  const url = getUserAvatarUrl(handle);
-  if (!url) {
-    toast("У користувача ще немає фото профілю");
-    return;
-  }
-  const img = document.getElementById("avatarViewerImg");
-  if (img) img.src = url;
-  document.getElementById("avatarViewerModal").classList.remove("hidden");
+  const url=getUserAvatarUrl(handle);
+  if(!url){toast("У користувача ще немає фото профілю");return;}
+  const modal=document.getElementById("avatarViewerModal"),img=document.getElementById("avatarViewerImg"),status=document.getElementById("avatarViewerStatus");
+  const cached=vukMediaMemoryUrl(vukPublicPhotoUrl(url));
+  img.removeAttribute("src");img.style.display="none";
+  status.textContent="Завантаження фото…";status.classList.remove("hidden");
+  img.onload=()=>{img.style.display="block";status.classList.add("hidden");};
+  img.onerror=()=>{if(img.getAttribute("src")!==url){img.src=url;return;}status.textContent="Не вдалося завантажити фото";img.style.display="none";};
+  img.src=cached||url;modal.classList.remove("hidden");
 }
 
 
@@ -3257,7 +3348,7 @@ let state = {
   profileTab: "posts",
   posts: lsGet("vuk_posts", DEFAULT_POSTS),
   feedMode: "forYou",
-  realUsers: [],
+  realUsers: lsGet("vuk_public_users_fast", []).filter(u=>u&&u.handle),
   follows: lsGet("vuk_follows", []),
   stories: lsGet("vuk_stories", []),
   likedIds: new Set(lsGet("vuk_liked_ids", [])),
@@ -3301,10 +3392,14 @@ function filterVukUsers(list,query){
   const q=query.trim().toLowerCase().replace(/^@/,"");
   return (list||[]).filter(u=>!q||[u.name,u.handle,u.city,u.region].some(x=>String(x||"").toLowerCase().includes(q)));
 }
+function vukStorePublicUsers(){
+  const data=(state.realUsers||[]).slice(0,150).map(u=>({handle:u.handle,name:u.name,city:u.city,region:u.region,bio:String(u.bio||"").slice(0,500),avatar:typeof u.avatar==="string"&&u.avatar.length<2500?u.avatar:null}));
+  lsSet("vuk_public_users_fast",data);
+}
 function mergeVukUsers(users){
   const map=new Map((state.realUsers||[]).map(u=>[String(u.handle||"").toLowerCase(),u]));
   for(const u of users||[])if(u.handle)map.set(u.handle.toLowerCase(),u);
-  state.realUsers=[...map.values()];
+  state.realUsers=[...map.values()];vukStorePublicUsers();
 }
 function refreshVukSearchButtons(){
   document.querySelectorAll("#searchUsersResults [data-vuk-follow]").forEach(btn=>{
@@ -3429,10 +3524,184 @@ function vukPreviewUrl(url){
     u.search="";u.hash="";return u.href;
   }catch(e){return null;}
 }
-function vukPreviewImageAttrs(url,defer=false){
+function vukPreviewImageAttrs(url,defer=false,priority=false){
   const preview=vukPreviewUrl(url);
-  return (defer?'data-vuk-src="':'src="')+escapeHtml(preview||url)+'"'+(preview?' data-original="'+escapeHtml(url)+'" onerror="this.onerror=null;this.src=this.dataset.original"':'');
+  return vukManagedImageAttrs(preview||url,preview?url:null,priority,defer);
 }
+// ===== Device-local cache for public Supabase photos. Originals are never changed. =====
+const VUK_MEDIA_CACHE="vuk-public-photo-preview-v1",VUK_MEDIA_MAX_ENTRIES=80,VUK_MEDIA_MAX_BLOB=384*1024;
+const vukMediaMemory=new Map(),vukMediaInFlight=new Map(),vukMediaQueue=[];
+let vukMediaSlots=0,vukMediaCachePromise=null,vukMediaObserver=null,vukMediaTrimTimer=0,vukMediaEpoch=0;
+function vukPublicPhotoUrl(url){
+  try{const u=new URL(url);return u.origin===new URL(SUPABASE_URL).origin&&u.protocol==="https:"&&u.pathname.startsWith("/storage/v1/object/public/")&&!u.hash?u.href:null;}catch(e){return null;}
+}
+function vukManagedImageAttrs(url,original=null,priority=false,defer=false){
+  const safe=vukPublicPhotoUrl(url);
+  if(!safe)return (defer?'data-vuk-src="':'src="')+escapeHtml(url)+'"'+(original&&original!==url?' data-original="'+escapeHtml(original)+'" onerror="this.onerror=null;this.src=this.dataset.original"':'');
+  return 'data-vuk-cache-src="'+escapeHtml(safe)+'"'+(original&&original!==url?' data-vuk-original-fallback="'+escapeHtml(original)+'"':'')+(priority?' data-vuk-priority="high"':'')+(defer?' data-vuk-src="'+escapeHtml(url)+'"':'');
+}
+function vukMediaCache(){
+  if(!vukMediaCachePromise)vukMediaCachePromise=("caches" in window?caches.open(VUK_MEDIA_CACHE).catch(()=>null):Promise.resolve(null));
+  return vukMediaCachePromise;
+}
+function vukMediaRemember(key,blob){
+  const old=vukMediaMemory.get(key);if(old)return old.url;
+  const url=URL.createObjectURL(blob);vukMediaMemory.set(key,{url,at:Date.now()});
+  if(vukMediaMemory.size>56){
+    const active=new Set([...document.querySelectorAll("img[data-vuk-cache-src][src]")].map(img=>img.getAttribute("src")));
+    for(const [k,entry] of vukMediaMemory){
+      if(vukMediaMemory.size<=48)break;
+      if(k!==key&&!active.has(entry.url)){URL.revokeObjectURL(entry.url);vukMediaMemory.delete(k);}
+    }
+  }
+  return url;
+}
+function vukMediaMemoryUrl(key){const entry=vukMediaMemory.get(key);if(!entry)return null;vukMediaMemory.delete(key);vukMediaMemory.set(key,entry);return entry.url;}
+function vukMediaTrim(cache){
+  if(vukMediaTrimTimer)return;
+  vukMediaTrimTimer=setTimeout(async()=>{
+    vukMediaTrimTimer=0;
+    try{const keys=await cache.keys();for(const k of keys.slice(0,Math.max(0,keys.length-VUK_MEDIA_MAX_ENTRIES)))await cache.delete(k);}catch(e){}
+  },2500);
+}
+async function vukMediaThumbnail(blob,source){
+  // Preserve animations and transparency; only JPEG, known-static PNG/WebP are resized.
+  const type=blob.type.toLowerCase().split(";")[0];
+  if(!["image/jpeg","image/png","image/webp"].includes(type)||blob.size<100*1024)return blob;
+  try{
+    if(type==="image/webp"){
+      const a=new Uint8Array(await blob.slice(0,32).arrayBuffer());
+      if(a.length>20&&String.fromCharCode(...a.slice(12,16))==="VP8X"&&(a[20]&2))return blob;
+    }else if(type==="image/png"){
+      const a=new Uint8Array(await blob.slice(0,65536).arrayBuffer());
+      let off=8,staticProven=false;
+      while(off+12<=a.length){
+        const len=new DataView(a.buffer,off,4).getUint32(0),name=String.fromCharCode(...a.slice(off+4,off+8));
+        if(name==="acTL")return blob;if(name==="IDAT"){staticProven=true;break;}if(len>a.length)break;off+=len+12;
+      }
+      if(!staticProven)return blob;
+    }
+    const url=URL.createObjectURL(blob),img=new Image();
+    try{
+      await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(new Error("decode timeout")),6500);img.onload=()=>{clearTimeout(timer);ok();};img.onerror=()=>{clearTimeout(timer);fail(new Error("decode"));};img.src=url;});
+      const maxEdge=source.includes("/avatars/")?512:1200;
+      const scale=Math.min(1,maxEdge/Math.max(img.naturalWidth,img.naturalHeight));
+      if(!Number.isFinite(scale)||!img.naturalWidth||!img.naturalHeight)return blob;
+      const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=c.getContext("2d");if(!ctx)return blob;ctx.drawImage(img,0,0,c.width,c.height);
+      const desired=type==="image/jpeg"?"image/jpeg":"image/webp";
+      let smaller=await new Promise(ok=>c.toBlob(ok,desired,.79));
+      if(desired==="image/webp"&&smaller?.type!=="image/webp")smaller=await new Promise(ok=>c.toBlob(ok,"image/png"));
+      return smaller&&smaller.size<blob.size?smaller:blob;
+    }finally{img.src="";URL.revokeObjectURL(url);}
+  }catch(e){return blob;}
+}
+function vukMediaPump(){
+  vukMediaQueue.sort((a,b)=>b.priority-a.priority);
+  while(vukMediaSlots<4&&vukMediaQueue.length){
+    const task=vukMediaQueue.shift();vukMediaSlots++;
+    task.run().then(task.resolve,task.reject).finally(()=>{vukMediaSlots--;vukMediaPump();});
+  }
+}
+function vukBounded(promise,ms,fallback=null){
+  let timer;return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),ms);})]).finally(()=>clearTimeout(timer));
+}
+function vukMediaRequest(source,high=false){
+  const known=vukMediaMemoryUrl(source);if(known)return Promise.resolve(known);
+  if(vukMediaInFlight.has(source)){
+    const existing=vukMediaInFlight.get(source);if(high)existing.priority=1;return existing.promise;
+  }
+  const epoch=vukMediaEpoch;
+  const task={priority:high?1:0,run:async()=>{
+    const cache=await vukBounded(vukMediaCache(),550);
+    if(cache){try{const cached=await vukBounded(cache.match(source),550);if(cached){const blob=await cached.blob();if(blob.size&&blob.type.startsWith("image/")&&epoch===vukMediaEpoch)return vukMediaRemember(source,blob);}}catch(e){}}
+    if(epoch!==vukMediaEpoch)throw new Error("cache cleared");
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    let raw;
+    try{
+      const response=await fetch(source,{mode:"cors",credentials:"omit",cache:"force-cache",priority:task.priority?"high":"auto",signal:controller.signal});
+      if(!response.ok)throw new Error("image HTTP "+response.status);
+      raw=await response.blob();
+    }finally{clearTimeout(timer);}
+    if(!raw.size||!raw.type.startsWith("image/"))throw new Error("not an image");
+    if(epoch!==vukMediaEpoch)throw new Error("cache cleared");
+    const result=vukMediaRemember(source,raw);
+    if(cache)setTimeout(async()=>{
+      try{
+        const blob=await vukMediaThumbnail(raw,source);
+        if(epoch!==vukMediaEpoch||blob.size>VUK_MEDIA_MAX_BLOB)return;
+        await cache.put(source,new Response(blob,{headers:{"Content-Type":blob.type}}));vukMediaTrim(cache);
+      }catch(e){}
+    },0);
+    return result;
+  }};
+  task.promise=new Promise((resolve,reject)=>{task.resolve=resolve;task.reject=reject;});
+  vukMediaInFlight.set(source,task);vukMediaQueue.push(task);vukMediaPump();
+  const cleanup=()=>{if(vukMediaInFlight.get(source)===task)vukMediaInFlight.delete(source);};
+  task.promise.then(cleanup,cleanup);return task.promise;
+}
+function vukMediaSetImage(img,src,original){
+  img.loading="eager";
+  img.dataset.vukMediaState="loading";
+  img.onload=()=>{img.dataset.vukMediaState="ready";img.onload=null;img.onerror=null;};
+  img.onerror=()=>{
+    if(original&&src!==original){img.onload=null;img.onerror=null;vukMediaSetImage(img,original,null);}
+    else{img.dataset.vukMediaState="error";img.onload=null;img.onerror=null;}
+  };
+  img.src=src;
+}
+function vukMediaActivate(img,high=false){
+  const source=img?.dataset.vukCacheSrc;
+  if(!source||img.dataset.vukMediaState)return;
+  img.dataset.vukMediaState="pending";
+  img.removeAttribute("data-vuk-src");vukMediaObserver?.unobserve(img);
+  const original=img.dataset.vukOriginalFallback||null;
+  const memo=vukMediaMemoryUrl(source);
+  if(memo){vukMediaSetImage(img,memo,original||source);return;}
+  const epoch=vukMediaEpoch;
+  vukMediaRequest(source,high||img.dataset.vukPriority==="high").then(url=>{
+    if(epoch===vukMediaEpoch&&img.dataset.vukCacheSrc===source)vukMediaSetImage(img,url,original||source);
+  }).catch(()=>{
+    if(epoch===vukMediaEpoch&&img.dataset.vukCacheSrc===source)vukMediaSetImage(img,source,original);
+  });
+}
+function vukBindMedia(root=document){
+  const list=[];
+  if(root.matches?.("img[data-vuk-cache-src]"))list.push(root);
+  if(root.querySelectorAll)list.push(...root.querySelectorAll("img[data-vuk-cache-src]"));
+  for(const img of list){
+    if(img.dataset.vukMediaState||img.hasAttribute("data-vuk-src"))continue;
+    if(img.getClientRects().length&&img.dataset.vukPriority==="high"){vukMediaActivate(img,true);continue;}
+    if(vukMediaObserver)vukMediaObserver.observe(img);else if(img.getClientRects().length)vukMediaActivate(img);
+  }
+}
+function initVukMediaCache(){
+  if("IntersectionObserver" in window){
+    vukMediaObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&!e.target.hasAttribute("data-vuk-src"))vukMediaActivate(e.target);},{root:null,rootMargin:"240px 0px",threshold:0});
+  }
+  if("MutationObserver" in window)new MutationObserver(records=>{for(const r of records){for(const n of r.addedNodes)if(n.nodeType===1)vukBindMedia(n);}}).observe(document.body,{childList:true,subtree:true});
+  vukBindMedia();
+}
+async function vukClearMediaCache(){
+  vukMediaEpoch++;vukMediaCachePromise=null;vukMediaInFlight.clear();
+  for(const [key,entry] of vukMediaMemory)URL.revokeObjectURL(entry.url);
+  vukMediaMemory.clear();
+  try{if("caches" in window)await caches.delete(VUK_MEDIA_CACHE);}catch(e){}
+  document.querySelectorAll("img[data-vuk-cache-src]").forEach(img=>{img.removeAttribute("src");delete img.dataset.vukMediaState;});
+  vukBindMedia();
+}
+const vukProfileMarkupCache=new WeakMap();
+function vukReplaceProfileMarkup(root,markup){
+  if(vukProfileMarkupCache.get(root)===markup){vukBindMedia(root);return;}
+  const tmp=document.createElement("template");tmp.innerHTML=markup;
+  // Keep decoded images and in-flight requests alive when metadata changes.
+  const existing=new Map();
+  const key=im=>im.dataset.vukCacheSrc||im.getAttribute("src");
+  root.querySelectorAll("img").forEach(im=>{const k=key(im);if(k){if(!existing.has(k))existing.set(k,[]);existing.get(k).push(im);}});
+  tmp.content.querySelectorAll("img").forEach(im=>{const k=key(im),old=k&&existing.get(k)?.shift();if(old&&old.className===im.className)im.replaceWith(old);});
+  root.replaceChildren(tmp.content);vukProfileMarkupCache.set(root,markup);vukBindMedia(root);
+}
+
 async function createVukVideoPoster(file){
   let url="",video=null,timer=null;
   try{
@@ -3470,8 +3739,8 @@ async function uploadPhotoToStorage(file,makePreview=false){
     let preview=null;
     if(makePreview){
       if(isVideo)preview=await createVukVideoPoster(original);
-      else if(file.size>140*1024){
-        const smaller=await prepareVukPhoto(file,1152,.72,0);
+      else if(file.size>90*1024){
+        const smaller=await prepareVukPhoto(file,960,.72,0);
         if(smaller!==file&&smaller.size<file.size*.75)preview=smaller;
       }
     }
@@ -3495,13 +3764,66 @@ async function uploadPhotoToStorage(file,makePreview=false){
 }
 
 // ========== ПОВІДОМЛЕННЯ ==========
+// 3.7.1 — reaction changes are read-only control events, never unread messages.
+function vukMessageMeta(m){
+  const value=m?.sharedPost??m?.shared_post;
+  if(!value)return null;
+  if(typeof value==="string"){try{const parsed=JSON.parse(value);return parsed&&typeof parsed==="object"?parsed:null;}catch(e){return null;}}
+  return typeof value==="object"?value:null;
+}
+function vukMessageDeleted(m){return vukMessageMeta(m)?.mediaType==="deleted";}
+function vukMessageControl(m){return ["reaction","deleted"].includes(vukMessageMeta(m)?.mediaType);}
+function vukIsUnreadMessage(m,hidden=vukHiddenMessageIds()){return vukMessageVisible(m,hidden)&&m.from==="them"&&m.read!==true;}
+function vukChatIsOpen(peer){return !document.hidden&&state.activeChatId?.toLowerCase()===String(peer).toLowerCase();}
+function vukRebuildUnreadFromCache(){
+  const next={},hidden=vukHiddenMessageIds();
+  for(const [peer,items] of Object.entries(state.chats||{})){
+    if(vukChatIsOpen(peer))continue;
+    const n=(Array.isArray(items)?items:[]).filter(m=>vukIsUnreadMessage(m,hidden)).length;
+    if(n)next[peer.toLowerCase()]=n;
+  }
+  state.unreadChats=next;lsSet("vuk_unread_chats",next);
+}
+// Repair old reaction rows for the current recipient only; never change read status of a real message.
+const vukSilentReadPending=new Set();
+async function vukMarkLegacyControlsRead(rows,owner=state.user?.handle){
+  if(!sb||!owner)return;
+  const low=owner.toLowerCase();
+  const ids=[...new Set((rows||[]).filter(m=>m?.id&&String(m.receiver_handle||"").toLowerCase()===low&&m.is_read!==true&&vukMessageControl(m)).map(m=>m.id))];
+  const pending=ids.filter(id=>!vukSilentReadPending.has(low+":"+id));
+  for(const id of pending)vukSilentReadPending.add(low+":"+id);
+  try{
+    for(let i=0;i<pending.length;i+=100){
+      const batch=pending.slice(i,i+100);
+      await sb.from("vuk_messages").update({is_read:true}).ilike("receiver_handle",owner).in("id",batch).eq("is_read",false);
+    }
+  }catch(e){}finally{for(const id of pending)vukSilentReadPending.delete(low+":"+id);}
+}
+function vukHiddenMessageKey(owner=state.user?.handle){return "vuk_hidden_messages_"+String(owner||"").toLowerCase();}
+function vukHiddenMessageIds(owner=state.user?.handle){
+  const ids=lsGet(vukHiddenMessageKey(owner),[]);return new Set(Array.isArray(ids)?ids.map(String):[]);
+}
+function vukMessageVisible(m,hidden=vukHiddenMessageIds()){return !!m&&!vukMessageControl(m)&&!hidden.has(String(m.id));}
+function vukVisibleMessages(peer){const hidden=vukHiddenMessageIds();return (state.chats[peer]||[]).filter(m=>vukMessageVisible(m,hidden));}
+function vukRefreshMessageUi(peer){
+  lsSet("vuk_chats",state.chats);
+  const low=String(peer).toLowerCase();
+  const unread=vukVisibleMessages(peer).filter(m=>m.from==="them"&&m.read!==true).length;
+  if(unread&&!vukChatIsOpen(peer))state.unreadChats[low]=unread;
+  else delete state.unreadChats[low];
+  lsSet("vuk_unread_chats",state.unreadChats);updateBadges();
+  if(state.activeChatId?.toLowerCase()===low)renderChatMessages();
+  if(state.tab==="messages")renderMessages();
+}
+
 function vukMessageFromRow(m,meLow){
-  return {id:m.id,from:(m.sender_handle||"").toLowerCase()===meLow?"me":"them",text:m.text,sharedPost:m.shared_post||null,createdAt:m.created_at||new Date().toISOString(),time:new Date(m.created_at||Date.now()).toTimeString().slice(0,5),read:m.is_read===true,delivery:"sent"};
+  return {id:m.id,from:(m.sender_handle||"").toLowerCase()===meLow?"me":"them",text:m.text,sharedPost:vukMessageMeta(m),createdAt:m.created_at||new Date().toISOString(),time:new Date(m.created_at||Date.now()).toTimeString().slice(0,5),read:vukMessageControl(m)||m.is_read===true,delivery:"sent"};
 }
 function vukMergeMessage(peerKey,m,meLow){
+  if(vukHiddenMessageIds().has(String(m.id)))return false;
   const arr=state.chats[peerKey]||(state.chats[peerKey]=[]);
   const item=vukMessageFromRow(m,meLow),idx=arr.findIndex(x=>x.id===item.id);
-  if(idx>=0){if(arr[idx].read===true)item.read=true;arr[idx]={...arr[idx],...item};return false;}
+  if(idx>=0){if(vukMessageDeleted(arr[idx])&&!vukMessageDeleted(item))return false;if(arr[idx].read===true)item.read=true;arr[idx]={...arr[idx],...item};return false;}
   arr.push(item);return true;
 }
 function vukSortMessages(peerKey){
@@ -3520,7 +3842,7 @@ async function loadAllMyMessages() {
       .limit(300);
 
     if (error || !Array.isArray(data)||state.user?.handle!==me) return;
-    const seenMap = getDmSeenMap();
+    const hidden=vukHiddenMessageIds(me);
     const newUnread = {};let openUnreadPeer=null;
 
     data.forEach(m => {
@@ -3532,8 +3854,8 @@ async function loadAllMyMessages() {
 
       vukMergeMessage(peerKey,m,meLow);
 
-      if (!isFromMe) {
-        const isOpen = !document.hidden && state.activeChatId && state.activeChatId.toLowerCase() === peerLow;
+      if (!isFromMe&&vukMessageVisible(vukMessageFromRow(m,meLow),hidden)) {
+        const isOpen = vukChatIsOpen(peerKey);
         const isReadInDb = m.is_read === true;
         if(isOpen&&!isReadInDb)openUnreadPeer=peerKey;
         if (!isOpen && !isReadInDb) {
@@ -3544,6 +3866,7 @@ async function loadAllMyMessages() {
 
     Object.keys(state.chats).forEach(vukSortMessages);
     state.unreadChats = newUnread;
+    vukMarkLegacyControlsRead(data,me);
     if(openUnreadPeer)markChatAsRead(openUnreadPeer);
     lsSet("vuk_chats",state.chats);
     lsSet("vuk_unread_chats",state.unreadChats);
@@ -3574,12 +3897,17 @@ function initRealtimeChat() {
       const peerKey = getCanonicalChatKey(peerRaw);
       const peerLow = peerKey.toLowerCase();
 
-      if(!vukMergeMessage(peerKey,m,meLow))return;
+      const added=vukMergeMessage(peerKey,m,meLow);
       vukSortMessages(peerKey);
+      if(vukMessageControl(m)){
+        // No new-message toast, sound or counter increase, including duplicate realtime events.
+        vukMarkLegacyControlsRead([m]);vukRefreshMessageUi(peerKey);return;
+      }
+      if(!added)return;
 
       const isChatOpen = !document.hidden && state.activeChatId && state.activeChatId.toLowerCase() === peerLow;
 
-      if (!isFromMe) {
+      if (!isFromMe&&vukIsUnreadMessage(vukMessageFromRow(m,meLow))) {
         if (isChatOpen) {
           markChatAsRead(peerKey);
         } else {
@@ -3596,11 +3924,19 @@ function initRealtimeChat() {
     })
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"vuk_messages"},payload=>{
       const m=payload.new,me=(state.user?.handle||"").toLowerCase();
-      if(!me||!m||String(m.sender_handle||"").toLowerCase()!==me)return;
-      const peer=getCanonicalChatKey(m.receiver_handle);
-      if(!state.chats[peer]?.some(x=>x.id===m.id))return;
-      vukMergeMessage(peer,m,me);lsSet("vuk_chats",state.chats);
-      if(state.activeChatId&&state.activeChatId.toLowerCase()===peer.toLowerCase())renderChatMessages();
+      if(!me||!m)return;
+      const sender=String(m.sender_handle||"").toLowerCase(),receiver=String(m.receiver_handle||"").toLowerCase();
+      if(sender!==me&&receiver!==me)return;
+      const peer=getCanonicalChatKey(sender===me?m.receiver_handle:m.sender_handle);
+      if(!state.chats[peer]?.some(x=>String(x.id)===String(m.id)))return;
+      vukMergeMessage(peer,m,me);vukRefreshMessageUi(peer);
+    })
+    .on("postgres_changes",{event:"DELETE",schema:"public",table:"vuk_messages"},payload=>{
+      const id=payload.old?.id;if(!id)return;
+      for(const peer of Object.keys(state.chats)){
+        const msg=state.chats[peer].find(x=>String(x.id)===String(id));
+        if(msg){msg.text="Повідомлення видалено";msg.sharedPost={mediaType:"deleted"};vukRefreshMessageUi(peer);}
+      }
     })
     .subscribe();
 }
@@ -3619,7 +3955,8 @@ async function loadChatHistory(peerHandle) {
       .limit(100);
     if (!error && Array.isArray(data) && state.user?.handle===me) {
       data.forEach(m=>vukMergeMessage(peerKey,m,meLow));vukSortMessages(peerKey);
-      saveAll();
+      vukMarkLegacyControlsRead(data,me);
+      vukRefreshMessageUi(peerKey);saveAll();
       if (state.activeChatId && state.activeChatId.toLowerCase() === peerHandle.toLowerCase()) {
         renderChatMessages();
       }
@@ -3628,12 +3965,14 @@ async function loadChatHistory(peerHandle) {
 }
 
 async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
+  const owner=state.user?.handle;if(!owner||!peerHandle)return false;
   const peerKey = getCanonicalChatKey(peerHandle);
   const id = "m" + Date.now() + Math.random().toString(36).slice(2, 5);
   const nowIso = new Date().toISOString();
   const time = new Date(nowIso).toTimeString().slice(0, 5);
   if (!state.chats[peerKey]) state.chats[peerKey] = [];
-  const local={id,from:"me",text,sharedPost,createdAt:nowIso,time,delivery:"pending",read:false};
+  const silent=vukMessageControl({sharedPost});
+  const local={id,from:"me",text,sharedPost,createdAt:nowIso,time,delivery:"pending",read:silent};
   state.chats[peerKey].push(local);
   saveAll();
   if (state.activeChatId && state.activeChatId.toLowerCase() === peerKey.toLowerCase()) {
@@ -3643,19 +3982,23 @@ async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
   try {
     const result=await sb.from("vuk_messages").insert({
       id,
-      sender_handle: state.user.handle,
+      sender_handle: owner,
       receiver_handle: peerHandle,
       text,
-      shared_post: sharedPost
+      shared_post: sharedPost,
+      ...(silent?{is_read:true}:{})
     });
     if(result.error)throw result.error;
+    if(state.user?.handle!==owner)return false;
     const msg=state.chats[peerKey]?.find(x=>x.id===id);if(msg)msg.delivery="sent";
   }catch(e){
+    if(state.user?.handle!==owner)return false;
     const msg=state.chats[peerKey]?.find(x=>x.id===id);if(msg&&msg.delivery!=="sent")msg.delivery="failed";
     toast("Не вдалося надіслати повідомлення");
   }
   lsSet("vuk_chats",state.chats);
   if(state.activeChatId&&state.activeChatId.toLowerCase()===peerKey.toLowerCase())renderChatMessages();
+  if(state.tab==="messages")renderMessages();
   return state.chats[peerKey]?.find(x=>x.id===id)?.delivery==="sent";
 }
 
@@ -3665,12 +4008,13 @@ function vukScheduleRender(){
   if(vukRefreshFrame)return;
   vukRefreshFrame=requestAnimationFrame(()=>{vukRefreshFrame=0;if(state.user)renderAll();});
 }
-async function loadFromSupabase(){
-  if(!sb)return;
-  if(vukRefreshInFlight)return vukRefreshInFlight;
+let vukFeedPostsInFlight=null;
+function vukLoadFeedPosts(){
+  if(!sb)return Promise.resolve(false);
+  if(vukFeedPostsInFlight)return vukFeedPostsInFlight;
   const task=async()=>{
-    const refreshVisible=()=>{if(state.user)vukScheduleRender();};
-    const postsTask=Promise.resolve(sb.from("vuk_posts").select("*").order("created_at",{ascending:false}).limit(100)).then(postsRes=>{
+    const postsRes=await sb.from("vuk_posts").select("*").order("created_at",{ascending:false}).limit(100);
+    if(postsRes.error||!Array.isArray(postsRes.data))return false;
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
       state.posts = postsRes.data.map(r => ({
@@ -3688,9 +4032,19 @@ async function loadFromSupabase(){
       }));
     }
 
-      refreshVisible();
-      setTimeout(()=>lsSet("vuk_posts",state.posts),0);
-    });
+
+    if(state.user)vukScheduleRender();
+    setTimeout(()=>lsSet("vuk_posts",state.posts),0);return true;
+  };
+  vukFeedPostsInFlight=task().catch(()=>false).finally(()=>{vukFeedPostsInFlight=null;});
+  return vukFeedPostsInFlight;
+}
+async function loadFromSupabase(){
+  if(!sb)return;
+  if(vukRefreshInFlight)return vukRefreshInFlight;
+  const task=async()=>{
+    const refreshVisible=()=>{if(state.user)vukScheduleRender();};
+    const postsTask=vukLoadFeedPosts();
     const roomsTask=Promise.resolve(sb.from("vuk_rooms").select("*").order("created_at",{ascending:false}).limit(50)).then(roomsRes=>{
     if (!roomsRes.error && Array.isArray(roomsRes.data)) {
       state.rooms = roomsRes.data.map(r => ({
@@ -3705,7 +4059,7 @@ async function loadFromSupabase(){
     const usersTask=Promise.resolve(sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)).then(async usersRes=>{
 
     if(!usersRes.error&&Array.isArray(usersRes.data)){
-      state.realUsers=usersRes.data;
+      state.realUsers=usersRes.data;vukStorePublicUsers();
       if(state.user?.handle){
         const handle=state.user.handle;
         let me=usersRes.data.find(u=>(u.handle||"").toLowerCase()===handle.toLowerCase());
@@ -4257,15 +4611,15 @@ function vukIsVideo(p){
 }
 function vukProfileCover(posts){
   const p=posts.find(x=>x.image&&!vukIsVideo(x));
-  return '<div class="vuk-profile-cover">'+(p?'<img '+vukPreviewImageAttrs(vukGalleryUrls(p.image)[0])+' alt="" loading="lazy">':'')+'</div>';
+  return '<div class="vuk-profile-cover">'+(p?'<img '+vukPreviewImageAttrs(vukGalleryUrls(p.image)[0],false,true)+' alt="" loading="eager" fetchpriority="high">':'')+'</div>';
 }
 function renderVukProfileGrid(posts){
-  return '<div class="vuk-profile-grid">'+posts.map(p=>{
+  return '<div class="vuk-profile-grid">'+posts.map((p,i)=>{
     const id=escapeHtml(p.id), media=escapeHtml(p.image||"");
     const video=vukIsVideo(p);
     const play='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 12 7-12 7z"/></svg>';
     return '<button type="button" class="vuk-grid-item" data-vuk-post="'+id+'" aria-label="Відкрити публікацію">'+
-      (media?(video?((vukPreviewUrl(p.image)?'<img src="'+escapeHtml(vukPreviewUrl(p.image))+'" alt="" loading="lazy">':'<span class="vuk-grid-text">Відео</span>')+'<span class="vuk-grid-marker">'+play+'</span>'):'<img '+vukPreviewImageAttrs(vukGalleryUrls(p.image)[0])+' alt="" loading="lazy" decoding="async">'+(vukGalleryUrls(p.image).length>1?'<span class="vuk-grid-marker">▣ '+vukGalleryUrls(p.image).length+'</span>':'')):'<span class="vuk-grid-text">'+escapeHtml(p.text||"Опитування")+'</span>')+
+      (media?(video?((vukPreviewUrl(p.image)?'<img '+vukManagedImageAttrs(vukPreviewUrl(p.image),null,i<6,false)+' alt="" loading="'+(i<6?'eager':'lazy')+'">':'<span class="vuk-grid-text">Відео</span>')+'<span class="vuk-grid-marker">'+play+'</span>'):'<img '+vukPreviewImageAttrs(vukGalleryUrls(p.image)[0],false,i<6)+' alt="" loading="'+(i<6?'eager':'lazy')+'" decoding="async">'+(vukGalleryUrls(p.image).length>1?'<span class="vuk-grid-marker">▣ '+vukGalleryUrls(p.image).length+'</span>':'')):'<span class="vuk-grid-text">'+escapeHtml(p.text||"Опитування")+'</span>')+
       '</button>';
   }).join("")+'</div>';
 }
@@ -4313,8 +4667,9 @@ function openVukImage(id,index=0){
   vukLastFocus=document.activeElement;
   const img=document.getElementById("vukFullImage");
   const preview=vukPreviewUrl(url);
-  img.src=preview||url;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
-  if(preview){
+  const cached=vukMediaMemoryUrl(vukPublicPhotoUrl(preview||url));
+  img.src=cached||preview||url;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
+  if(preview||cached){
     const full=new Image();full.onload=()=>{if(!document.getElementById("vukImageViewer").classList.contains("hidden")&&img.dataset.vukOriginal===url){img.src=url;}};
     img.dataset.vukOriginal=url;full.src=url;
   }else img.dataset.vukOriginal=url;
@@ -4543,6 +4898,7 @@ let vukFeedRecords=new Map(),vukStoriesMarkup="",vukFeedObserver=null,vukFeedMed
 function vukLoadFeedPhoto(img,high=false){
   if(!img?.dataset.vukSrc)return;
   img.loading="eager";img.setAttribute("fetchpriority",high?"high":"auto");
+  if(img.dataset.vukCacheSrc){vukMediaActivate(img,high);return;}
   img.src=img.dataset.vukSrc;delete img.dataset.vukSrc;
 }
 function vukWatchFeedMedia(){
@@ -5128,8 +5484,8 @@ function renderMessages() {
     const bUnread = state.unreadChats[b.handle.toLowerCase()] || 0;
     if (aUnread !== bUnread) return bUnread - aUnread;
 
-    const aMsgs = state.chats[getCanonicalChatKey(a.handle)] || [];
-    const bMsgs = state.chats[getCanonicalChatKey(b.handle)] || [];
+    const aMsgs = vukVisibleMessages(getCanonicalChatKey(a.handle));
+    const bMsgs = vukVisibleMessages(getCanonicalChatKey(b.handle));
     const aTime = aMsgs.length ? new Date(aMsgs[aMsgs.length - 1].createdAt || 0).getTime() : 0;
     const bTime = bMsgs.length ? new Date(bMsgs[bMsgs.length - 1].createdAt || 0).getTime() : 0;
     return bTime - aTime;
@@ -5147,7 +5503,7 @@ function renderMessages() {
     const isPin = pinned.has(low);
     const isArch = archived.has(low);
     const chatKey = getCanonicalChatKey(f.handle);
-    const msgs = state.chats[chatKey] || [], last = msgs[msgs.length - 1];
+    const msgs = vukVisibleMessages(chatKey), last = msgs[msgs.length - 1];
     const unread = state.unreadChats[low] || 0;
     const prefix = last && last.from === "me" ? "Ви: " : "";
     return `
@@ -5186,11 +5542,12 @@ function renderMessages() {
 
 function openChat(fid) {
   const peerKey = getCanonicalChatKey(fid);
+  if(state.activeChatId!==peerKey)vukClearReply();
   state.activeChatId = peerKey;
   markChatAsRead(peerKey);
   const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
   document.getElementById("chatFriendName").textContent = `${f.name || f.handle} (@${f.handle})`;
-  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle)+vukPresenceDot(f.handle);
+  document.getElementById("chatFriendAv").innerHTML = avatarInnerHtml(f.name, f.handle,true)+vukPresenceDot(f.handle);
   document.getElementById("chatFriendPresence").dataset.vukPresence=f.handle;vukPresenceUpdateUI();
   document.getElementById("chatFriendAv").style.background = f.color || "#0057B7";
   document.getElementById("emojiPicker").classList.add("hidden");
@@ -5200,12 +5557,190 @@ function openChat(fid) {
   loadChatHistory(peerKey);
 }
 const VUK_CHAT_REACTIONS=["❤️","🔥","😂","👍","😮","😢"];
-let vukChatRows=new Map(),vukChatRenderedPeer=null,vukReactionTarget=null;
+let vukMessageSelection=null,vukReplyDraft=null,vukForwardDraft=null,vukForwardSeq=0,vukForwardTimer=null;
+const vukReactionPending=new Set(),vukDeletionPending=new Set();
+function vukMessageSummary(m){
+  if(!m)return "Повідомлення недоступне";
+  const sp=m.sharedPost;
+  if(sp?.mediaType==="voice")return "Голосове повідомлення";
+  if(sp?.mediaType==="circle")return "Відеокружечок";
+  return String(m.text||sp?.text||"Повідомлення").slice(0,240);
+}
+function vukMessageAuthor(m,peer){return m.from==="me"?(state.user?.name||state.user?.handle||"Ви"):(getAllPeople().find(p=>p.handle.toLowerCase()===String(peer).toLowerCase())?.name||"@"+peer);}
+function vukMessageById(peer,id){
+  return (state.chats[peer]||[]).find(m=>String(m.id)===String(id)&&vukMessageVisible(m));
+}
+function vukSelectionMessage(selection){
+  if(!selection||selection.owner!==state.user?.handle)return null;
+  return vukMessageById(selection.peer,selection.id);
+}
+function vukReplyUnavailable(m){
+  const reply=m.sharedPost?.reply,peer=state.activeChatId;
+  if(!reply||!peer)return false;
+  const original=(state.chats[peer]||[]).find(x=>String(x.id)===String(reply.id));
+  return (original&&!vukMessageVisible(original))||vukHiddenMessageIds().has(String(reply.id));
+}
+function vukMessageContextMarkup(m){
+  const sp=m.sharedPost||{},reply=sp.reply;
+  const forwarded=sp.forwardedFrom?'<div class="vuk-forwarded-label">↪ Переслано від '+escapeHtml(String(sp.forwardedFrom).slice(0,100))+'</div>':'';
+  if(!reply||!reply.id)return forwarded;
+  const unavailable=vukReplyUnavailable(m);
+  return forwarded+'<button type="button" class="vuk-message-context" data-vuk-reply-jump="'+escapeHtml(reply.id)+'"><b>'+escapeHtml(unavailable?"Відповідь":String(reply.author||"Повідомлення").slice(0,100))+'</b><span>'+escapeHtml(unavailable?"Повідомлення недоступне":String(reply.text||"Повідомлення").slice(0,240))+'</span></button>';
+}
+function vukGetReply(peer){
+  if(vukReplyDraft?.peer!==peer||vukReplyDraft.owner!==state.user?.handle)return null;
+  return vukMessageById(peer,vukReplyDraft.reply.id)?vukReplyDraft.reply:null;
+}
+function vukTakeReply(peer){const reply=vukGetReply(peer);vukClearReply();return reply;}
+function vukClearReply(){
+  vukReplyDraft=null;document.getElementById("vukReplyBar")?.classList.add("hidden");
+}
+function vukStartReply(sel,m){
+  if(sel.peer!==state.activeChatId)return;
+  vukReplyDraft={peer:sel.peer,owner:sel.owner,reply:{id:String(m.id),author:vukMessageAuthor(m,sel.peer),text:vukMessageSummary(m)}};
+  document.getElementById("vukReplyAuthor").textContent="Відповідь: "+vukReplyDraft.reply.author;
+  document.getElementById("vukReplyText").textContent=vukReplyDraft.reply.text;
+  document.getElementById("vukReplyBar").classList.remove("hidden");
+  document.getElementById("chatInput").focus({preventScroll:true});
+}
+function vukCloseMessageActions(){vukMessageSelection=null;document.getElementById("vukMessageActionsModal").classList.add("hidden");}
+const vukMsgIcons={
+  reply:"<path d='m9 10-5 5 5 5'/><path d='M4 15h10a6 6 0 0 0 6-6V5'/>",
+  forward:"<path d='m15 4 6 6-6 6'/><path d='M21 10h-9a8 8 0 0 0-8 8v2'/>",
+  copy:"<rect x='8' y='8' width='12' height='12' rx='2'/><path d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/>",
+  trash:"<path d='M3 6h18M5 6l1 14h12l1-14M9 6V3h6v3M10 10v6M14 10v6'/>"
+};
+function vukActionButton(action,label,icon,danger=false){
+  return '<button type="button" class="post-menu-item'+(danger?' danger':'')+'" data-vuk-msg-action="'+action+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+vukMsgIcons[icon]+'</svg><span>'+label+'</span></button>';
+}
+function vukOpenMessageActions(id){
+  const peer=state.activeChatId&&getCanonicalChatKey(state.activeChatId),m=peer&&vukMessageById(peer,id);
+  if(!m||!state.user)return;
+  vukMessageSelection={peer,id:String(id),owner:state.user.handle};
+  document.getElementById("vukMessageActionAuthor").textContent=vukMessageAuthor(m,peer);
+  document.getElementById("vukMessageActionPreview").textContent=vukMessageSummary(m);
+  const sent=m.delivery!=="failed"&&m.delivery!=="pending";
+  const mine=vukReactionMap(state.chats[peer]||[]).get(String(id))?.me;
+  const emojiBox=document.getElementById("vukMessageActionEmojis");
+  emojiBox.classList.toggle("hidden",!sent);
+  emojiBox.innerHTML=sent?VUK_CHAT_REACTIONS.map(e=>'<button type="button" class="'+(mine===e?'selected':'')+'" data-vuk-msg-emoji="'+e+'" aria-pressed="'+String(mine===e)+'" aria-label="Реакція '+e+'">'+e+'</button>').join(""):"";
+  let actions="";
+  if(sent)actions+=vukActionButton("reply","Відповісти","reply")+vukActionButton("forward","Переслати","forward");
+  if(m.text||m.sharedPost?.text)actions+=vukActionButton("copy","Копіювати текст","copy");
+  actions+=vukActionButton("hide","Видалити у мене","trash",true);
+  if(m.from==="me"&&sent)actions+=vukActionButton("delete","Видалити в обох","trash",true);
+  document.getElementById("vukMessageActionList").innerHTML=actions;
+  document.getElementById("vukMessageActionsModal").classList.remove("hidden");vukHaptic();
+}
+async function vukDeleteMessage(sel,m){
+  if(m.from!=="me"||m.delivery==="pending"||m.delivery==="failed"||!sb||!state.user)return;
+  if(!confirm("Видалити це повідомлення у тебе та співрозмовника?"))return;
+  const key=sel.owner+":"+sel.id;if(vukDeletionPending.has(key))return;vukDeletionPending.add(key);
+  // Replace content with a tombstone: existing polling and Realtime UPDATE can both synchronize it.
+  try{
+    const {data,error}=await sb.from("vuk_messages").update({text:"Повідомлення видалено",shared_post:{mediaType:"deleted"}})
+      .eq("id",m.id).eq("sender_handle",sel.owner).select("id,sender_handle,receiver_handle,text,shared_post,created_at,is_read");
+    if(error||!data?.length||data[0]?.shared_post?.mediaType!=="deleted")throw new Error("Update denied");
+    if(state.user?.handle!==sel.owner)return;
+    vukMergeMessage(sel.peer,data[0],sel.owner.toLowerCase());vukRefreshMessageUi(sel.peer);
+    if(vukReplyDraft?.reply.id===sel.id&&vukReplyDraft.peer===sel.peer)vukClearReply();
+    toast("Повідомлення видалено в обох");
+  }catch(e){toast("Не вдалося видалити в обох. Перевір права Supabase та інтернет.");}
+  finally{vukDeletionPending.delete(key);}
+}
+function vukHideMessage(sel,m){
+  if(!confirm("Видалити повідомлення тільки у тебе на цьому пристрої?"))return;
+  const ids=vukHiddenMessageIds(sel.owner);ids.add(String(m.id));
+  try{localStorage.setItem(vukHiddenMessageKey(sel.owner),JSON.stringify([...ids]));}
+  catch(e){toast("Не вдалося зберегти видалення на пристрої");return;}
+  if(vukReplyDraft?.reply.id===sel.id&&vukReplyDraft.peer===sel.peer)vukClearReply();
+  state.chats[sel.peer]=(state.chats[sel.peer]||[]).filter(x=>String(x.id)!==sel.id&&!(x.sharedPost?.mediaType==="reaction"&&String(x.sharedPost.targetId)===sel.id));
+  vukRefreshMessageUi(sel.peer);toast("Повідомлення видалено у тебе");
+}
+async function vukSetMessageReaction(sel,emoji){
+  const m=vukSelectionMessage(sel);if(!m||!VUK_CHAT_REACTIONS.includes(emoji)||m.delivery==="pending"||m.delivery==="failed")return;
+  const key=sel.owner+":"+sel.peer+":"+sel.id;
+  if(vukReactionPending.has(key))return;
+  const prev=vukReactionMap(state.chats[sel.peer]||[]).get(sel.id)?.me,value=prev===emoji?"":emoji;
+  vukReactionPending.add(key);
+  try{await sendMessageToSupabase(sel.peer,value?value+" Реакція на повідомлення":"Реакцію прибрано",{mediaType:"reaction",targetId:sel.id,emoji:value});}
+  finally{vukReactionPending.delete(key);}
+}
+async function vukCopyMessage(m){
+  const txt=String(m.text||m.sharedPost?.text||"");
+  try{await navigator.clipboard.writeText(txt);toast("Текст скопійовано");}
+  catch(e){const t=document.createElement("textarea");t.value=txt;t.style.cssText="position:fixed;opacity:0;left:0;top:0";document.body.append(t);t.select();try{if(!document.execCommand("copy"))throw new Error("copy");toast("Текст скопійовано");}catch(e){toast("Не вдалося скопіювати текст");}finally{t.remove();}}
+}
+function vukForwardPayload(m,peer){
+  const sp=m.sharedPost||{},meta={};
+  for(const k of ["mediaType","url","duration","mimeType","poster","author","text"])if(sp[k]!=null)meta[k]=sp[k];
+  meta.forwardedFrom=String(sp.forwardedFrom||vukMessageAuthor(m,peer)).slice(0,100);
+  if(!meta.mediaType&&!meta.author&&!meta.text)meta.mediaType="text";
+  return {text:String(m.text||"Повідомлення"),sharedPost:meta};
+}
+function vukCloseForward(){
+  if(vukForwardDraft?.busy)return;
+  vukForwardDraft=null;vukForwardSeq++;clearTimeout(vukForwardTimer);
+  document.getElementById("vukForwardModal").classList.add("hidden");
+}
+function vukOpenForward(sel,m){
+  vukForwardDraft={...sel,payload:vukForwardPayload(m,sel.peer),selected:new Map(),results:[],busy:false};
+  const search=document.getElementById("vukForwardSearch");search.value="";search.disabled=false;
+  document.getElementById("vukForwardPreview").textContent=vukMessageSummary(m);
+  document.getElementById("vukForwardModal").classList.remove("hidden");
+  vukRenderForwardResults(getAllPeople(),"");
+}
+function vukRenderForwardResults(list,query=""){
+  const d=vukForwardDraft;if(!d)return;
+  const blocked=getBlockedUsers(),map=new Map();
+  for(const p of [...d.selected.values(),...list]){
+    const low=String(p.handle||"").toLowerCase();if(!low||low===d.owner.toLowerCase()||blocked.has(low)||map.has(low))continue;
+    if(d.selected.has(low)||filterVukUsers([p],query).length)map.set(low,p);
+  }
+  const users=[...map.values()].slice(0,80);
+  d.results=users;
+  const box=document.getElementById("vukForwardResults");
+  box.innerHTML=users.length?users.map(p=>{
+    const h=escapeHtml(p.handle),selected=d.selected.has(p.handle.toLowerCase());
+    return '<button type="button" class="vuk-forward-row'+(selected?' selected':'')+'" data-vuk-forward-handle="'+h+'" aria-pressed="'+selected+'" '+(d.busy?'disabled':'')+'><div class="avatar" style="background:#0057B7">'+avatarInnerHtml(p.name,p.handle)+'</div><div class="list-main"><div class="list-title">'+escapeHtml(p.name||p.handle)+'</div><div class="list-sub">@'+h+'</div></div><span class="vuk-forward-check">'+(selected?'✓':'')+'</span></button>';
+  }).join(""):'<div class="vuk-search-loading">Нікого не знайдено</div>';
+  const btn=document.getElementById("vukForwardSend");btn.disabled=d.busy||!d.selected.size;btn.textContent=d.busy?"Надсилаю…":d.selected.size?"Надіслати ("+d.selected.size+")":"Надіслати";
+  vukBindMedia(box);
+}
+async function vukRemoteForwardSearch(query){
+  const d=vukForwardDraft,seq=++vukForwardSeq;if(!d||!sb||!query.trim())return;
+  const q=query.trim().replace(/^@/,"").replace(/[%_,()]/g,"");if(!q)return;
+  try{
+    const {data,error}=await sb.from("vuk_users").select("handle,name,city,region,avatar").or("name.ilike.%"+q+"%,handle.ilike.%"+q+"%").limit(50);
+    if(!error&&Array.isArray(data)&&vukForwardDraft===d&&seq===vukForwardSeq&&!d.busy){
+      mergeVukUsers(data);vukRenderForwardResults([...getAllPeople(),...data],query);
+    }
+  }catch(e){}
+}
+async function vukSendForward(){
+  const d=vukForwardDraft;if(!d||d.busy||!d.selected.size||d.owner!==state.user?.handle)return;
+  if(!vukSelectionMessage(d)){vukCloseForward();return toast("Повідомлення більше недоступне");}
+  d.busy=true;document.getElementById("vukForwardSearch").disabled=true;
+  vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);
+  let sent=0;
+  for(const [key,person] of [...d.selected]){
+    if(d.owner!==state.user?.handle)break;
+    if(await sendMessageToSupabase(person.handle,d.payload.text,{...d.payload.sharedPost})){d.selected.delete(key);sent++;}
+  }
+  d.busy=false;
+  if(vukForwardDraft!==d)return;
+  document.getElementById("vukForwardSearch").disabled=false;
+  if(!d.selected.size){vukCloseForward();toast("Переслано ✓");}
+  else{vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);toast(sent?"Переслано "+sent+". Решту не вдалося надіслати.":"Не вдалося переслати. Спробуй ще раз.");}
+}
+
+let vukChatRows=new Map(),vukChatRenderedPeer=null;
 function vukReactionMap(messages){
   const map=new Map();
-  const ids=new Set(messages.filter(m=>m.sharedPost?.mediaType!=="reaction").map(m=>String(m.id)));
+  const hidden=vukHiddenMessageIds();
+  const ids=new Set(messages.filter(m=>vukMessageVisible(m,hidden)).map(m=>String(m.id)));
   for(const m of messages){
-    const sp=m.sharedPost;if(sp?.mediaType!=="reaction"||m.delivery==="failed"||!ids.has(String(sp.targetId)))continue;
+    const sp=vukMessageMeta(m);if(sp?.mediaType!=="reaction"||m.delivery==="failed"||!ids.has(String(sp.targetId)))continue;
     const id=String(sp.targetId),value=map.get(id)||{};
     if(VUK_CHAT_REACTIONS.includes(sp.emoji))value[m.from]=sp.emoji;else delete value[m.from];
     map.set(id,value);
@@ -5222,10 +5757,11 @@ function vukChatMessageMarkup(m){
     const dur=sp.duration?formatRecTime(sp.duration):"●";
     bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video src="${escapeHtml(sp.url)}" ${sp.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(sp.poster)&&sp.poster.length<=60000?'poster="'+escapeHtml(sp.poster)+'"':""} playsinline loop preload="${sp.poster?"none":"metadata"}" onloadedmetadata="if(!this.videoWidth)vukCirclePlaybackError(this)" onerror="vukCirclePlaybackError(this)" onpause="this.closest('.video-circle-msg')?.classList.remove('playing')"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
   }else{
-    bodyHtml=`<div>${escapeHtml(m.text)}</div>`+(sp&&sp.mediaType!=="reaction"?`<div class="shared-preview"><b>${escapeHtml(sp.author||"")}:</b> ${escapeHtml(sp.text||"")}...</div>`:"");
+    bodyHtml=`<div class="vuk-message-text">${escapeHtml(m.text)}</div>`+(sp&&(sp.author||sp.text)?`<div class="shared-preview"><b>${escapeHtml(sp.author||"")}:</b> ${escapeHtml(sp.text||"")}...</div>`:"");
   }
   const circle=sp?.mediaType==="circle";
-  return `<div class="vuk-chat-row ${m.from==="me"?"me":"them"}" data-message-id="${escapeHtml(m.id)}"><div class="msg ${m.from==="me"?"me":"them"}" ${circle?'style="background:transparent;padding:2px;"':""}>${bodyHtml}<div class="vuk-chat-meta"></div></div><div class="vuk-react-controls"></div></div>`;
+  const prefix=vukMessageContextMarkup(m);
+  return `<div class="vuk-chat-row ${m.from==="me"?"me":"them"}" data-message-id="${escapeHtml(m.id)}"><div class="msg ${m.from==="me"?"me":"them"}" ${circle?'style="background:transparent;padding:2px;"':""}>${prefix}${bodyHtml}<div class="vuk-chat-meta"></div></div><div class="vuk-react-controls"></div></div>`;
 }
 function vukChatMeta(m){
   let status="",cls="",label="";
@@ -5239,27 +5775,23 @@ function vukChatMeta(m){
 }
 function vukChatReactionMarkup(m,reactions){
   const id=escapeHtml(m.id),mine=reactions?.me,other=reactions?.them;
-  const chips=[mine,other].filter(Boolean);
-  const badge=chips.length?`<span class="vuk-message-reaction" aria-label="Реакції">${chips.join(" ")}</span>`:"";
-  if(m.from==="me"||m.sharedPost?.mediaType==="reaction")return badge;
-  if(vukReactionTarget===String(m.id)){
-    return `<div class="vuk-reaction-picker">${VUK_CHAT_REACTIONS.map(e=>`<button type="button" data-vuk-react-id="${id}" data-vuk-react-emoji="${e}" class="${mine===e?"selected":""}" aria-label="Реакція ${e}">${e}</button>`).join("")}</div>`;
-  }
-  return badge+`<button type="button" class="vuk-react-trigger" data-vuk-react-open="${id}" aria-label="Додати реакцію">♡+</button>`;
+  const chips=[...new Set([mine,other].filter(Boolean))];
+  const badge=chips.length?`<button type="button" class="vuk-message-reaction ${mine?"vuk-my-reaction":""}" data-vuk-message-menu="${id}" aria-label="Реакції: ${chips.join(" ")}">${chips.map(x=>x+(mine===x&&other===x?" 2":"")).join(" ")}</button>`:"";
+  return badge+`<button type="button" class="vuk-message-more" data-vuk-message-menu="${id}" aria-label="Дії з повідомленням">${VUK_ICONS.more}</button>`;
 }
 function renderChatMessages(){
   const box=document.getElementById("chatMessages");
   if(!state.activeChatId)return;
   const peer=getCanonicalChatKey(state.activeChatId),switched=vukChatRenderedPeer!==peer;
-  if(switched){box.innerHTML="";vukChatRows.clear();vukReactionTarget=null;vukChatRenderedPeer=peer;}
+  if(switched){box.innerHTML="";vukChatRows.clear();vukChatRenderedPeer=peer;}
   const nearBottom=switched||box.scrollHeight-box.clientHeight-box.scrollTop<100;
-  const full=state.chats[peer]||[],reactions=vukReactionMap(full),ids=new Set(full.filter(m=>m.sharedPost?.mediaType!=="reaction").map(m=>String(m.id)));
-  const messages=full.filter(m=>m.sharedPost?.mediaType!=="reaction"||!ids.has(String(m.sharedPost.targetId))||m.delivery==="failed");
+  const full=state.chats[peer]||[],reactions=vukReactionMap(full);
+  const messages=vukVisibleMessages(peer);
   const desired=new Set(messages.map(m=>String(m.id)));
   for(const [id,r] of vukChatRows)if(!desired.has(id)){r.node.remove();vukChatRows.delete(id);}
   let previous=null;
   messages.forEach(m=>{
-    const id=String(m.id),sig=JSON.stringify([m.from,m.text,m.sharedPost]),meta=vukChatMeta(m),controls=vukChatReactionMarkup(m,reactions.get(id));
+    const id=String(m.id),sig=JSON.stringify([m.from,m.text,m.sharedPost,vukReplyUnavailable(m)]),meta=vukChatMeta(m),controls=vukChatReactionMarkup(m,reactions.get(id));
     let rec=vukChatRows.get(id);
     if(!rec||rec.sig!==sig){
       const tmp=document.createElement("template");tmp.innerHTML=vukChatMessageMarkup(m).trim();const node=tmp.content.firstElementChild;
@@ -5274,16 +5806,76 @@ function renderChatMessages(){
   });
   if(nearBottom)box.scrollTop=box.scrollHeight;
 }
-document.getElementById("chatMessages").addEventListener("click",async e=>{
-  const opener=e.target.closest("[data-vuk-react-open]"),btn=e.target.closest("[data-vuk-react-id]");
-  if(opener){const id=opener.dataset.vukReactOpen;vukReactionTarget=vukReactionTarget===id?null:id;renderChatMessages();return;}
-  if(!btn||!state.activeChatId)return;
-  const peer=getCanonicalChatKey(state.activeChatId),targetId=btn.dataset.vukReactId,emoji=btn.dataset.vukReactEmoji;
-  if(!VUK_CHAT_REACTIONS.includes(emoji)||!(state.chats[peer]||[]).some(m=>String(m.id)===targetId&&m.from==="them"))return;
-  const prev=vukReactionMap(state.chats[peer]||[]).get(targetId)?.me,newEmoji=prev===emoji?"":emoji;
-  vukReactionTarget=null;vukHaptic();renderChatMessages();
-  await sendMessageToSupabase(peer,newEmoji?newEmoji+" Реакція на повідомлення":"Реакцію прибрано",{mediaType:"reaction",targetId,emoji:newEmoji});
+const vukChatBox=document.getElementById("chatMessages");
+let vukHold=null,vukIgnoreMessageClickUntil=0;
+function vukCancelMessageHold(){if(vukHold)clearTimeout(vukHold.timer);vukHold=null;}
+function vukHoldTarget(e){
+  if(e.target.closest("button,input,textarea,a,audio,video,[contenteditable]"))return null;
+  return e.target.closest(".vuk-chat-row .msg")?.closest("[data-message-id]");
+}
+vukChatBox.addEventListener("pointerdown",e=>{
+  vukCancelMessageHold();const row=vukHoldTarget(e);
+  if(!row||e.button!==0||!state.activeChatId||e.pointerType==="mouse")return;
+  const hold={x:e.clientX,y:e.clientY,id:e.pointerId,messageId:row.dataset.messageId,peer:state.activeChatId};
+  hold.timer=setTimeout(()=>{
+    if(vukHold!==hold||state.activeChatId!==hold.peer)return;
+    vukIgnoreMessageClickUntil=Date.now()+450;vukCancelMessageHold();vukOpenMessageActions(hold.messageId);
+  },480);
+  vukHold=hold;
+},{passive:true});
+vukChatBox.addEventListener("pointermove",e=>{if(vukHold?.id===e.pointerId&&Math.hypot(e.clientX-vukHold.x,e.clientY-vukHold.y)>12)vukCancelMessageHold();},{passive:true});
+for(const event of ["pointerup","pointercancel","scroll"])vukChatBox.addEventListener(event,vukCancelMessageHold,{passive:true});
+vukChatBox.addEventListener("contextmenu",e=>{
+  const row=vukHoldTarget(e);if(!row)return;
+  e.preventDefault();vukCancelMessageHold();
+  if(Date.now()<vukIgnoreMessageClickUntil)return;
+  vukOpenMessageActions(row.dataset.messageId);
 });
+vukChatBox.addEventListener("click",e=>{
+  if(Date.now()<vukIgnoreMessageClickUntil){e.preventDefault();e.stopImmediatePropagation();return;}
+  const menu=e.target.closest("[data-vuk-message-menu]"),jump=e.target.closest("[data-vuk-reply-jump]");
+  if(menu){vukOpenMessageActions(menu.dataset.vukMessageMenu);return;}
+  if(jump){
+    const row=vukChatRows.get(jump.dataset.vukReplyJump)?.node;
+    if(!row)return toast("Оригінал повідомлення недоступний");
+    row.scrollIntoView({block:"center",behavior:"smooth"});row.classList.add("vuk-message-highlight");
+    setTimeout(()=>row.classList.remove("vuk-message-highlight"),1400);
+  }
+});
+document.getElementById("vukMessageActionsModal").addEventListener("click",e=>{
+  if(Date.now()<vukIgnoreMessageClickUntil){e.stopImmediatePropagation();e.preventDefault();return;}
+  const btn=e.target.closest("[data-vuk-msg-action],[data-vuk-msg-emoji]");if(!btn)return;
+  const sel=vukMessageSelection,m=vukSelectionMessage(sel);vukCloseMessageActions();
+  if(!m)return toast("Повідомлення більше недоступне");
+  const action=btn.dataset.vukMsgAction;
+  if(btn.dataset.vukMsgEmoji)vukSetMessageReaction(sel,btn.dataset.vukMsgEmoji);
+  else if(action==="reply")vukStartReply(sel,m);
+  else if(action==="forward")vukOpenForward(sel,m);
+  else if(action==="copy")vukCopyMessage(m);
+  else if(action==="hide")vukHideMessage(sel,m);
+  else if(action==="delete")vukDeleteMessage(sel,m);
+},true);
+document.getElementById("vukCancelReply").addEventListener("click",vukClearReply);
+document.getElementById("vukForwardSearch").addEventListener("input",e=>{
+  if(!vukForwardDraft||vukForwardDraft.busy)return;const query=e.target.value;
+  clearTimeout(vukForwardTimer);vukForwardSeq++;vukRenderForwardResults(getAllPeople(),query);
+  vukForwardTimer=setTimeout(()=>vukRemoteForwardSearch(query),250);
+});
+document.getElementById("vukForwardResults").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-vuk-forward-handle]"),d=vukForwardDraft;if(!btn||!d||d.busy)return;
+  const low=btn.dataset.vukForwardHandle.toLowerCase(),p=d.results.find(u=>u.handle.toLowerCase()===low);
+  if(!p)return;
+  if(d.selected.has(low))d.selected.delete(low);
+  else if(d.selected.size<10)d.selected.set(low,p);else return toast("До 10 отримувачів за раз");
+  vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);
+});
+document.getElementById("vukForwardSend").addEventListener("click",vukSendForward);
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(!document.getElementById("vukForwardModal").classList.contains("hidden"))vukCloseForward();
+  else if(!document.getElementById("vukMessageActionsModal").classList.contains("hidden"))vukCloseMessageActions();
+});
+
 document.getElementById("chatMessages").addEventListener("play",e=>{
   if(!["AUDIO","VIDEO"].includes(e.target.tagName))return;
   document.querySelectorAll("#chatMessages audio,#chatMessages video").forEach(m=>{if(m!==e.target)m.pause();});
@@ -5419,7 +6011,7 @@ async function startChatRecording(mode){
   if(!state.activeChatId)return toast("Спочатку відкрий чат!");
   if(chatRecordSession)return;
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")return toast("Твій браузер не підтримує запис аудіо/відео.");
-  const session={peer:state.activeChatId,user:state.user?.handle,mode,chunks:[],cancelled:false,startedAt:0};
+  const session={peer:state.activeChatId,user:state.user?.handle,mode,chunks:[],cancelled:false,startedAt:0,reply:vukGetReply(state.activeChatId)};
   chatRecordSession=session;chatRecordSeconds=0;
   try{
     const stream=await navigator.mediaDevices.getUserMedia(mode==="circle"?{video:{facingMode:{ideal:"user"},width:{ideal:480},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:true}:{audio:true});
@@ -5448,7 +6040,8 @@ async function startChatRecording(mode){
       const url=await uploadChatMediaBlob(blob,mode==="circle"?"circles":"voice",ext);
       if(!url)return toast("Не вдалося завантажити запис. Перевір інтернет.");
       if(state.user?.handle!==session.user)return;
-      await sendMessageToSupabase(session.peer,mode==="circle"?"🎥 Відеокружечок":"🎤 Голосове повідомлення",{mediaType:mode,url,duration,mimeType:actualType,...(poster?{poster}:{})});
+      await sendMessageToSupabase(session.peer,mode==="circle"?"🎥 Відеокружечок":"🎤 Голосове повідомлення",{mediaType:mode,url,duration,mimeType:actualType,...(poster?{poster}:{}),...(session.reply?{reply:session.reply}:{})});
+      if(session.reply&&vukReplyDraft?.reply===session.reply)vukClearReply();
     };
     if(mode==="circle"){
       document.getElementById("videoCircleTimer").textContent="0:00";document.getElementById("recordCircleBtn").classList.add("recording");
@@ -5491,7 +6084,7 @@ document.getElementById("sendCircleBtn")?.addEventListener("click", () => finish
 document.getElementById("closeChatBtn").addEventListener("click", () => {
   if(chatRecordSession)finishChatRecording(true);
   document.querySelectorAll("#chatMessages audio,#chatMessages video").forEach(m=>m.pause());
-  vukChatRenderedPeer=null;vukReactionTarget=null;
+  vukChatRenderedPeer=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
   state.activeChatId = null;
   document.getElementById("emojiPicker").classList.add("hidden");
   document.getElementById("toggleEmojiBtn").classList.remove("active");
@@ -5503,7 +6096,8 @@ function submitChatInput() {
   inp.value = "";
   document.getElementById("emojiPicker").classList.add("hidden");
   document.getElementById("toggleEmojiBtn").classList.remove("active");
-  sendMessageToSupabase(state.activeChatId, txt);
+  const reply=vukTakeReply(state.activeChatId);
+  sendMessageToSupabase(state.activeChatId, txt, reply?{mediaType:"text",reply}:null);
 }
 document.getElementById("sendChatBtn").addEventListener("click", submitChatInput);
 document.getElementById("chatInput").addEventListener("keydown", (e) => {
@@ -5963,7 +6557,7 @@ function renderProfile() {
   const list = listMap[state.profileTab] || myPosts;
   const loc = state.user.region && state.user.city !== state.user.region ? `${state.user.city} (${state.user.region})` : state.user.city;
 
-  document.getElementById("viewProfile").innerHTML = `
+  const profileMarkup = `
     <div class="profile-head">
       ${vukProfileCover(myPosts)}
       <div class="profile-top">
@@ -5971,7 +6565,7 @@ function renderProfile() {
           const st = getUserStoryStatus(state.user.handle);
           const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
           return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(state.user.handle)}','${escapeHtml(state.user.name)}')">
-            <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle)}</div>
+            <div class="profile-av">${avatarInnerHtml(state.user.name, state.user.handle,true)}</div>
             ${vukPresenceDot(state.user.handle,"top:4px;right:4px;bottom:auto;width:12px;height:12px;")}
             <button type="button" class="story-add-badge" style="bottom:0;right:0;" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
           </div>`;
@@ -6002,6 +6596,7 @@ function renderProfile() {
       <button class="tt-tab ${state.profileTab === "liked" ? "active" : ""}" onclick="state.profileTab='liked';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Вподобані</span></button>
     </div>
     ${list.length ? renderVukProfileGrid(list) : `<div style="padding:36px 20px;text-align:center;color:var(--muted);">${emptyMap[state.profileTab] || "Поки що порожньо"}</div>`}`;
+  vukReplaceProfileMarkup(document.getElementById("viewProfile"),profileMarkup);vukPresenceUpdateUI();
 }
 
 function openEditProfile() {
@@ -6075,6 +6670,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 });
 
 function logoutUser() {
+  vukMessageSelection=null;vukForwardDraft=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
   stopVukPresence();state.user = null;
   localStorage.removeItem("vuk_user_auth");
   closeSettings();
@@ -6180,66 +6776,68 @@ function renderAll() {
   if (state.tab === "messages") renderMessages();
   if (state.tab === "profile") renderProfile();
   renderVukPostDetail();
+  vukBindMedia(document.getElementById("app")||document);
 }
 
 // ========== PULL-TO-REFRESH ==========
 function initPullToRefresh() {
-  const mainEl = document.getElementById("mainContent");
-  const videoEl = document.getElementById("viewVideo");
-  const indicator = document.getElementById("ptrIndicator");
-  const ptrText = document.getElementById("ptrText");
-  if (!mainEl || !indicator) return;
-
-  let startX = 0, startY = 0, currentY = 0, pulling = false, refreshing = false;
-  const threshold = 65;
-
-  function canPull() {
-    if (refreshing) return false;
-    if (state.tab === "video") return videoEl.scrollTop <= 0;
-    return mainEl.scrollTop <= 0;
+  const main=document.getElementById("mainContent"),video=document.getElementById("viewVideo");
+  const indicator=document.getElementById("ptrIndicator"),label=document.getElementById("ptrText");
+  if(!main||!indicator)return;
+  let gesture=null,refreshing=false;
+  const threshold=72;
+  const atTop=()=> (state.tab==="video"?video.scrollTop:main.scrollTop)<=8;
+  function reset(){
+    gesture=null;main.classList.remove("vuk-pulling");indicator.classList.remove("pulling","loading");
+    indicator.style.height="0px";indicator.style.opacity="0";
   }
-
-  mainEl.addEventListener("touchstart", (e) => {
-    if (!canPull()) return;
-    startX=e.touches[0].clientX; startY = e.touches[0].clientY; currentY = startY; pulling = true;
-    indicator.style.transition = "none";
-  }, { passive: true });
-
-  mainEl.addEventListener("touchmove", (e) => {
-    if (!pulling || refreshing) return;
-    currentY = e.touches[0].clientY;
-    const diff = currentY - startY;
-    if(Math.abs(e.touches[0].clientX-startX)>Math.max(16,Math.abs(diff)*1.4)){pulling=false;indicator.style.height="0px";indicator.style.opacity="0";return;}
-    if (diff > 0 && canPull()) {
-      const pullDist = Math.min(diff * 0.5, 90);
-      indicator.style.height = pullDist + "px";
-      indicator.style.opacity = Math.min(pullDist / threshold, 1);
-      ptrText.textContent = pullDist >= threshold ? "Відпусти, щоб оновити" : "Потягни вниз для оновлення";
-    } else {
-      pulling = false; indicator.style.height = "0px"; indicator.style.opacity = "0";
+  async function refresh(tab){
+    if(refreshing)return;
+    refreshing=true;indicator.classList.add("loading");
+    label.textContent="Оновлюю стрічку…";indicator.style.height="48px";indicator.style.opacity="1";
+    let success=false;
+    try{
+      if(tab==="feed"||tab==="video"){
+        if(tab==="feed")loadStoriesFromSupabase().then(()=>{if(state.tab==="feed")renderFeed();});
+        success=await vukBounded(vukLoadFeedPosts(),12000,false);
+        if(success&&state.tab===tab){
+          if(tab==="feed"){vukResetFeedOrder();renderFeed();main.scrollTop=0;}
+          else{renderVideo();video.scrollTop=0;}
+        }
+      }else{await vukBounded(loadFromSupabase(),12000);success=!!sb;}
+      toast(success?"Стрічку оновлено ✓":"Не вдалося оновити. Спробуй ще раз.");
+    }catch(e){toast("Не вдалося оновити. Спробуй ще раз.");}
+    finally{refreshing=false;reset();}
+  }
+  main.addEventListener("touchstart",e=>{
+    if(refreshing||e.touches.length!==1||!atTop()||e.target.closest("input,textarea,select,[contenteditable],video"))return;
+    const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,id:t.identifier,tab:state.tab,pull:0,active:false};
+    indicator.style.transition="none";
+  },{passive:true});
+  main.addEventListener("touchmove",e=>{
+    if(!gesture||refreshing)return;
+    if(e.touches.length!==1||gesture.tab!==state.tab){reset();return;}
+    const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;
+    if(!gesture.active){
+      if(Math.abs(dx)>15&&Math.abs(dx)>Math.abs(dy)||dy<-10){reset();return;}
+      if(dy<10||dy<Math.abs(dx)*1.3)return;
+      if(!atTop()){reset();return;}
+      gesture.active=true;main.classList.add("vuk-pulling");indicator.classList.add("pulling");
     }
-  }, { passive: true });
-
-  mainEl.addEventListener("touchend", async () => {
-    if (!pulling || refreshing) return;
-    pulling = false;
-    const diff = (currentY - startY) * 0.5;
-    indicator.style.transition = "height 0.25s ease, opacity 0.25s ease";
-    if (diff >= threshold) {
-      refreshing = true; indicator.classList.add("loading");
-      indicator.style.height = "52px"; indicator.style.opacity = "1";
-      ptrText.textContent = "Оновлення всього...";
-      await loadFromSupabase();
-      if(state.tab==="feed"&&mainEl.scrollTop<20){vukResetFeedOrder();renderFeed();}
-      setTimeout(() => {
-        indicator.classList.remove("loading");
-        indicator.style.height = "0px"; indicator.style.opacity = "0";
-        refreshing = false; toast("Оновлено ✓");
-      }, 450);
-    } else {
-      indicator.style.height = "0px"; indicator.style.opacity = "0";
-    }
-  });
+    if(e.cancelable)e.preventDefault();
+    gesture.pull=Math.max(0,dy);
+    indicator.style.height=Math.min(gesture.pull*.65,60)+"px";
+    indicator.style.opacity=String(Math.min(gesture.pull/threshold,1));
+    label.textContent=gesture.pull>=threshold?"Відпусти, щоб оновити":"Потягни вниз для оновлення";
+  },{passive:false});
+  main.addEventListener("touchend",e=>{
+    if(!gesture||refreshing)return;
+    const g=gesture;gesture=null;
+    indicator.style.transition="height .2s ease, opacity .2s ease";
+    if(g.active&&g.tab===state.tab&&g.pull>=threshold){vukHaptic();refresh(g.tab);}
+    else reset();
+  },{passive:true});
+  main.addEventListener("touchcancel",()=>{if(!refreshing)reset();},{passive:true});
 }
 
 // ========== ПЕРЕМИКАННЯ ДИНАМІКА (ГУЧНИЙ / РОЗМОВНИЙ) + iOS ФІКС ==========
@@ -6305,7 +6903,7 @@ function openUserProfile(handle) {
   const userPosts = state.posts.filter(p => (p.handle || "").toLowerCase() === low);
 
   document.getElementById("userProfileHeader").textContent = "@" + u.handle;
-  document.getElementById("userProfileContent").innerHTML = `
+  const userProfileMarkup = `
     <div class="profile-head">
       ${vukProfileCover(userPosts)}
       <div class="profile-top">
@@ -6313,7 +6911,7 @@ function openUserProfile(handle) {
           const st = getUserStoryStatus(u.handle);
           const ringCls = st.hasStory ? ("has-story" + (st.hasUnseen ? "" : " seen")) : "no-story";
           return `<div class="profile-story-ring ${ringCls}" title="${st.hasStory ? 'Переглянути сторіс' : 'Переглянути фото профілю'}" onclick="openStoryByHandle('${escapeHtml(u.handle)}','${escapeHtml(u.name || u.handle)}')">
-            <div class="profile-av">${avatarInnerHtml(u.name, u.handle)}</div>
+            <div class="profile-av">${avatarInnerHtml(u.name, u.handle,true)}</div>
             ${vukPresenceDot(u.handle,"bottom:2px;right:2px;width:12px;height:12px;")}
           </div>`;
         })()}
@@ -6337,6 +6935,7 @@ function openUserProfile(handle) {
     ${userPosts.length ? '<div class="vuk-profile-grid-head">Публікації</div>'+renderVukProfileGrid(userPosts) : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
   `;
   document.getElementById("userProfilePane").classList.remove("hidden");
+  vukReplaceProfileMarkup(document.getElementById("userProfileContent"),userProfileMarkup);vukPresenceUpdateUI();
 }
 
 document.getElementById("closeUserProfileBtn")?.addEventListener("click", () => {
@@ -6387,12 +6986,16 @@ async function loadStoriesFromSupabase() {
   } catch (e) {}
 }
 
+function vukStoryIsActive(s,now=Date.now()){
+  if(!s?.handle||typeof s.media_url!=="string"||!s.media_url.trim())return false;
+  const url=s.media_url.trim();
+  if(!url.startsWith("https://")&&!url.startsWith("http://")&&!url.startsWith("data:image/")&&!url.startsWith("data:video/"))return false;
+  const expiry=s.expires_at?Date.parse(s.expires_at):Date.parse(s.created_at)+86400000;
+  return Number.isFinite(expiry)&&expiry>now;
+}
 function buildStoryGroups() {
   const now = Date.now();
-  const active = (state.stories || []).filter(s => {
-    if (!s.expires_at) return true;
-    return new Date(s.expires_at).getTime() > now;
-  });
+  const active=(state.stories||[]).filter(s=>vukStoryIsActive(s,now));
   const map = new Map();
   active.forEach(s => {
     const low = (s.handle || "").toLowerCase();
@@ -6429,7 +7032,7 @@ function getUserStoryStatus(handle) {
 function openStoryByHandle(handle, fallbackName) {
   const st = getUserStoryStatus(handle);
   if (st.hasStory && st.groupIdx >= 0) {
-    openStoryGroup(st.groupIdx);
+    openStoryGroup(handle);
   } else {
     viewAvatar(handle, fallbackName || handle);
   }
@@ -6441,7 +7044,7 @@ function renderStoriesBar() {
   const myGroupIdx = groups.findIndex(g => (g.handle || "").toLowerCase() === meLow);
 
   let html = `
-    <div class="story-item" onclick="${myGroupIdx >= 0 ? `openStoryGroup(${myGroupIdx})` : 'openCreateStoryModal()'}">
+    <div class="story-item" onclick="${myGroupIdx >= 0 ? `openStoryByHandle(${escapeHtml(JSON.stringify(state.user.handle))})` : 'openCreateStoryModal()'}">
       <div class="story-ring ${myGroupIdx >= 0 ? (groups[myGroupIdx].hasUnseen ? '' : 'seen') : 'add-ring'}">
         <div class="story-ring-inner">
           <div class="avatar" style="background:var(--blue);">${state.user ? avatarInnerHtml(state.user.name, state.user.handle) : '+'}</div>
@@ -6454,7 +7057,7 @@ function renderStoriesBar() {
   groups.forEach((g, idx) => {
     if ((g.handle || "").toLowerCase() === meLow) return;
     html += `
-      <div class="story-item" onclick="openStoryGroup(${idx})">
+      <div class="story-item" onclick="openStoryByHandle(${escapeHtml(JSON.stringify(g.handle))})">
         <div class="story-ring ${g.hasUnseen ? '' : 'seen'}">
           <div class="story-ring-inner">
             <div class="avatar" style="background:#0057B7;">${avatarInnerHtml(g.author, g.handle)}</div>
@@ -6559,9 +7162,10 @@ document.getElementById("publishStoryBtn")?.addEventListener("click", async () =
   toast("Сторіс опубліковано на 24 години ✨");
 });
 
-function openStoryGroup(groupIdx) {
+function openStoryGroup(handle) {
   storyGroups = buildStoryGroups();
-  if (!storyGroups[groupIdx]) return;
+  const groupIdx=storyGroups.findIndex(g=>String(g.handle).toLowerCase()===String(handle).toLowerCase());
+  if(groupIdx<0){viewAvatar(handle,handle);return;}
   activeStoryGroupIndex = groupIdx;
   const seen = getSeenStoriesSet();
   const firstUnseen = storyGroups[groupIdx].items.findIndex(i => !seen.has(i.id));
@@ -6575,7 +7179,7 @@ function showCurrentStoryItem() {
   const group = storyGroups[activeStoryGroupIndex];
   if (!group) return closeStoryViewer();
   const item = group.items[activeStoryItemIndex];
-  if (!item) return closeStoryViewer();
+  if (!item||!vukStoryIsActive(item)) return closeStoryViewer();
 
   const progWrap = document.getElementById("storyProgressWrap");
   progWrap.innerHTML = group.items.map((_, i) => {
@@ -6624,26 +7228,26 @@ function showCurrentStoryItem() {
   const mediaWrap = document.getElementById("storyMediaWrap");
   const activeFill = document.getElementById(`stProg_${activeStoryItemIndex}`);
 
-  if (item.media_type === "video") {
-    mediaWrap.innerHTML = `<video id="activeStoryVideo" src="${item.media_url}" autoplay playsinline controls style="width:100%;height:100%;object-fit:cover;"></video>`;
-    const vid = document.getElementById("activeStoryVideo");
-    vid.onended = () => nextStoryItem();
-    vid.ontimeupdate = () => {
-      if (vid.duration && activeFill) {
-        activeFill.style.transition = "none";
-        activeFill.style.width = ((vid.currentTime / vid.duration) * 100) + "%";
-      }
-    };
-  } else {
-    mediaWrap.innerHTML = `<img src="${item.media_url}" alt="">`;
-    requestAnimationFrame(() => {
-      if (activeFill) {
-        activeFill.style.transition = "width 5s linear";
-        activeFill.style.width = "100%";
-      }
-    });
-    storyProgressTimer = setTimeout(() => nextStoryItem(), 5000);
-  }
+  const loading=document.createElement("div");loading.className="vuk-story-loading";loading.textContent="Завантаження сторіс…";
+  const media=document.createElement(item.media_type==="video"?"video":"img");
+  const isCurrent=()=>media.parentNode===mediaWrap&&!document.getElementById("storyViewerModal").classList.contains("hidden");
+  const fail=()=>{if(!isCurrent())return;clearTimeout(storyProgressTimer);media.style.visibility="hidden";loading.textContent="Не вдалося відкрити сторіс";loading.classList.remove("hidden");};
+  const ready=()=>{if(!isCurrent())return;clearTimeout(storyProgressTimer);media.style.visibility="visible";loading.classList.add("hidden");
+    if(item.media_type!=="video"){
+      requestAnimationFrame(()=>{if(isCurrent()&&activeFill){activeFill.style.transition="width 5s linear";activeFill.style.width="100%";}});
+      storyProgressTimer=setTimeout(()=>{if(isCurrent())nextStoryItem();},5000);
+    }
+  };
+  media.onerror=fail;
+  if(item.media_type==="video"){
+    media.id="activeStoryVideo";media.autoplay=true;media.playsInline=true;media.controls=true;media.style.cssText="width:100%;height:100%;object-fit:cover;";
+    media.onloadeddata=ready;media.onended=()=>{if(isCurrent())nextStoryItem();};
+    media.ontimeupdate=()=>{if(media.duration&&activeFill){activeFill.style.transition="none";activeFill.style.width=(media.currentTime/media.duration*100)+"%";}};
+  }else{media.alt="Сторіс";media.onload=ready;}
+  mediaWrap.replaceChildren(media,loading);
+  storyProgressTimer=setTimeout(fail,15000);
+  media.src=item.media_url;
+
 }
 
 function nextStoryItem() {
@@ -6729,8 +7333,10 @@ updateCityDatalist("Харків", "uaCitiesList");
 updateCityDatalist("Харків", "uaEditCitiesList");
 
 initPullToRefresh();
+initVukMediaCache();
 initEmojiPicker();
 checkAuthGate();
+vukRebuildUnreadFromCache();
 renderAll();
 loadFromSupabase();
 initRealtimePresence();
