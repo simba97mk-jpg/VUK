@@ -1949,6 +1949,152 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   .nav-btn,.act-btn,.rail-btn,.pill-btn{transition:none!important;}
 }
 
+
+/* ===== ВУК 3.8.5 — Content-first, compact mobile proportions =====
+   Keep VUK's brand and labelled navigation. Put location in one accessible
+   control, free space for the original uncropped media, and respect safe areas. */
+:root{
+  --vuk-icon-standard:25px;
+  --vuk-type-body:15px;
+  --vuk-control-ink:var(--text);
+}
+html.ios-pwa{
+  --vuk-pwa-top-gap:5px;
+  --vuk-pwa-bottom-gap:max(6px,var(--sab));
+}
+html.ios-pwa #app{
+  height:100dvh;
+  height:var(--vuk-visible-height,100dvh);
+  max-height:none;
+}
+html.ios-pwa .topbar{
+  padding-top:calc(var(--sat) + 5px)!important;
+}
+.topbar{
+  padding-top:calc(var(--sat) + 3px)!important;
+  padding-bottom:0!important;
+  padding-left:calc(11px + var(--sal))!important;
+  padding-right:calc(11px + var(--sar))!important;
+  border-bottom:1px solid var(--border);
+}
+.topbar-row{min-height:46px;gap:4px;margin-bottom:0;align-items:center;}
+.topbar .brand{gap:7px;flex:1;min-width:0;}
+.topbar .brand-badge{width:33px;height:33px;flex:0 0 33px;border-radius:10px;font-size:19px;}
+.topbar .brand-title{font-size:22px;font-weight:760;letter-spacing:-.7px;}
+.topbar .brand-sub{font-size:10px;font-weight:500;letter-spacing:.2px;gap:3px;line-height:1.2;}
+.topbar .vuk-build-id{font-size:10px;font-weight:450;}
+.top-actions{gap:1px;flex:0 0 auto;}
+.top-actions .icon-btn{width:44px!important;height:44px!important;min-width:44px;min-height:44px;border:0;background:transparent;}
+.top-actions .icon-btn svg{width:25px;height:25px;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;}
+.top-actions .vuk-region-picker{
+  width:auto!important;min-width:44px;max-width:104px;
+  padding:0 8px;gap:3px;border-radius:12px;
+  justify-content:flex-start;overflow:hidden;color:var(--muted);
+}
+.top-actions .vuk-region-picker::before{
+  content:"";position:absolute;inset:6px 1px;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface);z-index:-1;
+}
+.top-actions .vuk-region-picker{isolation:isolate;}
+.top-actions .vuk-region-picker svg{width:18px;height:18px;flex:0 0 18px;stroke-width:2;}
+.vuk-current-region{
+  display:block;min-width:0;max-width:72px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+  text-overflow:ellipsis;overflow:hidden;letter-spacing:-.1px;
+}
+.vuk-region-picker.is-filtered{color:var(--accent);}
+.topbar .vuk-feed-modes{
+  display:flex;margin:0;padding:0;gap:0;width:100%;
+  border-radius:0;background:transparent;align-items:stretch;
+  border-top:0;border-bottom:0;
+}
+.topbar .vuk-feed-modes.hidden{display:none!important;}
+.topbar .vuk-feed-modes button{
+  position:relative;min-height:38px;padding:8px 3px 10px;
+  border-radius:0;background:transparent;color:var(--muted);
+  font-size:14px;font-weight:500;line-height:1.25;
+  letter-spacing:-.15px;box-shadow:none;
+}
+.topbar .vuk-feed-modes button.active{
+  color:var(--text);background:transparent;font-weight:650;box-shadow:none;
+}
+.topbar .vuk-feed-modes button.active::after{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:36px;height:2px;margin:0;border-radius:2px;
+  background:var(--blue);
+}
+/* A story starts near the header rather than below two tall filter strips. */
+.stories-bar{
+  padding:10px 11px 10px!important;gap:12px!important;
+  background:var(--bg);border-bottom:1px solid var(--border);
+}
+.story-item{min-width:88px!important;max-width:94px!important;gap:6px!important;}
+.story-ring{width:86px!important;height:86px!important;padding:2.5px!important;}
+.story-ring-inner{padding:2px!important;}
+.story-ring.add-ring{background:var(--surface);border:1.5px solid var(--border);}
+.story-add-badge{
+  width:27px!important;height:27px!important;right:0;bottom:0;
+  border:3px solid var(--bg);background:var(--blue);font-size:19px!important;
+}
+.story-name{font-size:12px!important;font-weight:500!important;line-height:1.3;}
+/* More original media, a quiet author row, and high-contrast reactions. */
+#viewFeed > .post-card{padding-top:8px;padding-bottom:2px;}
+.post-author{gap:8px;}
+.post-author .avatar{width:34px;height:34px;flex:0 0 34px;}
+.author-name{font-size:15px;font-weight:650;line-height:1.22;letter-spacing:-.12px;}
+.author-handle{font-size:12px;line-height:1.3;font-weight:400;}
+.city-tag{font-size:11px;padding:4px 7px;background:transparent;border-color:var(--border);}
+.post-more-btn svg{width:22px;height:22px;}
+#viewFeed > .post-card .post-head{min-height:44px;}
+#viewFeed > .post-card .post-body{margin:3px 0 4px;font-size:15px;line-height:1.4;}
+#viewFeed > .post-card .post-media{margin-top:3px;}
+#viewFeed > .post-card .post-actions{min-height:46px;padding-top:0;flex-wrap:wrap;}
+.post-actions button.act-btn{min-height:44px;color:var(--text);font-size:13px!important;font-weight:500;}
+.post-actions button.act-btn svg{width:25px!important;height:25px!important;stroke-width:1.9;}
+.post-actions button.act-btn>span{color:var(--muted);font-size:13px;}
+.post-actions button.act-btn.liked{color:#ff4268;}
+.post-actions button.act-btn.liked>span{color:#ff4268;}
+.post-actions button.act-btn.saved{color:var(--accent);}
+.post-actions span.act-btn{font-size:12px!important;color:var(--muted);}
+.post-actions span.act-btn svg{width:18px!important;height:18px!important;}
+/* Use five equal destinations, without oversized active SVG pills. */
+.bottom-nav,html[data-theme="light"] .bottom-nav{
+  padding-top:2px!important;
+  padding-bottom:calc(var(--sab) + 2px)!important;
+  box-shadow:none;border-top:1px solid var(--border);
+}
+html.ios-pwa .bottom-nav{padding-top:2px!important;padding-bottom:var(--vuk-pwa-bottom-gap)!important;}
+html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:2px!important;}
+.bottom-nav .nav-btn,html.ios-pwa .bottom-nav .nav-btn{
+  min-height:49px;gap:3px;font-size:10px!important;
+  font-weight:500;color:var(--muted);line-height:1.15;
+}
+.bottom-nav .nav-btn[data-tab]>svg{
+  width:27px;height:27px;padding:0;box-sizing:border-box;stroke-width:2;
+  border-radius:0;color:var(--text);
+}
+.bottom-nav .nav-btn[data-tab].active>svg{
+  padding:0;background:transparent;border-radius:0;color:var(--accent);stroke-width:2.15;
+}
+.bottom-nav .nav-btn[data-tab].active{color:var(--accent);font-weight:650;}
+.bottom-nav .nav-plus{width:39px;height:39px;border-radius:50%;box-shadow:0 2px 12px #0875f933;}
+.bottom-nav .nav-plus svg{width:25px;height:25px;}
+@media(max-width:360px){
+  .topbar{padding-left:calc(8px + var(--sal))!important;padding-right:calc(8px + var(--sar))!important;}
+  .topbar .brand-badge{width:30px;height:30px;flex-basis:30px;border-radius:9px;font-size:17px;}
+  .topbar .brand{gap:5px;}
+  .topbar .brand-title{font-size:20px;}
+  .topbar .brand-sub,.topbar .vuk-build-id{font-size:9px;letter-spacing:0;}
+  .top-actions .vuk-region-picker{max-width:86px;padding-inline:6px;}
+  .top-actions .vuk-region-picker svg{width:16px;height:16px;flex-basis:16px;}
+  .vuk-current-region{max-width:56px;font-size:10px;}
+  .topbar .vuk-feed-modes button{font-size:13px;}
+  .stories-bar{padding-inline:8px!important;gap:9px!important;}
+  .story-item{min-width:78px!important;max-width:82px!important;}
+  .story-ring{width:76px!important;height:76px!important;}
+  .bottom-nav .nav-btn[data-tab]>svg{width:26px;height:26px;}
+}
+
 </style>
 
 <script>
@@ -1963,15 +2109,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   function syncViewport(){
     // Pinch zoom should continue to work normally; don't resize the app while zoomed.
     if(viewport && Math.abs(viewport.scale-1)>0.02)return;
-    var heights=[window.innerHeight,root.clientHeight];
-    if(viewport)heights.push(viewport.height);
-    heights=heights.filter(function(h){return Number.isFinite(h)&&h>0;});
+    // The layout viewport may be taller than visualViewport in standalone iOS.
+    // Use the layout height at rest, shrink to the visual viewport for the keyboard.
+    // CSS accounts for the actual safe area once; do not add arbitrary screen pixels.
+    var heights=[window.innerHeight,root.clientHeight,viewport&&viewport.height]
+      .filter(function(h){return Number.isFinite(h)&&h>0;});
     if(!heights.length)return;
-    var visible=Math.floor(Math.min.apply(null,heights));
-    root.style.setProperty("--vuk-visible-height",visible+"px");
+    var layout=Math.floor(Math.max.apply(null,heights));
     var active=document.activeElement;
     var editing=active && active.matches("input,textarea,[contenteditable=true]");
-    root.classList.toggle("vuk-keyboard-open",!!editing && viewport && window.innerHeight-viewport.height>100);
+    var keyboard=!!(viewport && layout-viewport.height>100 &&
+      (editing || root.classList.contains("vuk-keyboard-open")));
+    var visible=keyboard?Math.floor(viewport.height):layout;
+    root.style.setProperty("--vuk-visible-height",visible+"px");
+    root.classList.toggle("vuk-keyboard-open",keyboard);
   }
   var pending=false;
   function schedule(){
@@ -2085,7 +2236,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.4</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.5</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2094,8 +2245,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         <button class="icon-btn" id="openSearchUsersBtn" aria-label="Пошук людей" title="Пошук людей">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
-        <button class="icon-btn" id="openCityModalBtn" aria-label="Обрати область" title="Обрати обласний центр">
+        <button class="icon-btn vuk-region-picker" id="openCityModalBtn" aria-label="Обрати область, Вся Україна" title="Обрати область">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span id="vukCurrentRegion" class="vuk-current-region">Вся Україна</span>
         </button>
         <button class="icon-btn" id="openMessagesBtn" aria-label="Повідомлення" title="Повідомлення та голосові">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
@@ -2103,7 +2255,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
         </button>
       </div>
     </div>
-    <div class="city-strip" id="cityStrip"></div>
     <div class="vuk-feed-modes" id="vukFeedModes" role="group" aria-label="Стрічка">
       <button type="button" data-feed-mode="forYou" class="active" aria-pressed="true">Для тебе</button>
       <button type="button" data-feed-mode="following" aria-pressed="false">Підписки</button>
@@ -4968,9 +5119,13 @@ let vukLastCityRegion=null;
 function renderCityStrip() {
   if(vukLastCityRegion===state.region)return;
   vukLastCityRegion=state.region;
-  document.getElementById("cityStrip").innerHTML = REGIONAL_CENTERS.slice(0, 8).map(c =>
-    `<button class="chip ${state.region === c ? "active" : ""}" onclick="selectRegion('${c}')">${c}</button>`
-  ).join("") + `<button class="chip" onclick="openCityModal()">Усі області...</button>`;
+  // Keep the region visible without using a full-height horizontal filter row.
+  const current=String(state.region||"Вся Україна");
+  document.getElementById("vukCurrentRegion").textContent=current;
+  const picker=document.getElementById("openCityModalBtn");
+  picker.setAttribute("aria-label","Обрати область, зараз: "+current);
+  picker.title="Обрати область · "+current;
+  picker.classList.toggle("is-filtered",current!=="Вся Україна");
 }
 function selectRegion(r) { const changed=state.region!==r;state.region = r; renderAll(); if(changed&&state.tab==="feed")document.getElementById("mainContent").scrollTop=0; }
 function openCityModal() { document.getElementById("cityModal").classList.remove("hidden"); renderCityModalList(""); }
@@ -7311,7 +7466,6 @@ function switchTab(tab) {
   ["viewFeed","viewVideo","viewNotif","viewMessages","viewProfile"].forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById({ feed:"viewFeed", video:"viewVideo", notif:"viewNotif", messages:"viewMessages", profile:"viewProfile" }[tab]).classList.remove("hidden");
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  document.getElementById("cityStrip").classList.toggle("hidden", tab === "messages" || tab === "profile" || tab === "notif");
   renderAll();
   if(previousTab!==tab)document.getElementById("mainContent").scrollTop=0;
 }
@@ -7669,7 +7823,7 @@ function renderStoriesBar() {
         </div>
         <button type="button" class="story-add-badge" onclick="event.stopPropagation();openCreateStoryModal()" title="Додати сторіс">+</button>
       </div>
-      <div class="story-name">${myGroupIdx >= 0 ? 'Ваша сторіс' : 'Додати'}</div>
+      <div class="story-name">${myGroupIdx >= 0 ? 'Моя сторіс' : 'Додати сторіс'}</div>
     </div>`;
 
   groups.forEach((g, idx) => {
