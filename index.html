@@ -1854,7 +1854,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
   <div id="dmToast" class="dm-toast hidden"></div>
 
   <!-- ========== ЕКРАН АВТОРИЗАЦІЇ ========== -->
-  <div id="authGate" class="hidden">
+  <div id="authGate">
     <div class="auth-card">
       <div class="auth-logo" style="justify-content:center;flex-direction:column;text-align:center;gap:10px;margin-bottom:6px;">
         <div class="brand-badge" style="width:62px;height:62px;font-size:28px;border-radius:18px;">В</div>
@@ -1878,6 +1878,8 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           <input id="loginPassword" class="input" type="password" placeholder="Твій пароль" autocomplete="current-password">
           <div id="loginError" class="auth-error hidden"></div>
           <button id="loginSubmitBtn" class="btn-full yellow">Увійти у ВУК</button>
+          <button type="button" id="vukForgotPass" class="pill-btn">Забув пароль?</button>
+          <p class="auth-note">Раніше був у ВУК? Обери «Реєстрація» та введи пошту свого старого профілю. Після підтвердження він відновиться.</p>
         </div>
       </div>
 
@@ -1887,15 +1889,21 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
         </p>
         <div style="display:flex;flex-direction:column;gap:12px;">
           <input id="emailInput" class="input" type="email" placeholder="Email (напр. name@gmail.com або @icloud.com)" autocomplete="email">
-          <input id="emailPassInput" class="input" type="password" placeholder="Пароль (мінімум 6 символів)" autocomplete="new-password">
+          <input id="emailPassInput" class="input" type="password" placeholder="Новий пароль (мінімум 10 символів)" autocomplete="new-password" minlength="10">
+          <input id="emailPassConfirm" class="input" type="password" placeholder="Повтори новий пароль" autocomplete="new-password" minlength="10">
           <div id="emailError" class="auth-error hidden"></div>
+          <p class="auth-note">Використовуй новий унікальний пароль. Для перенесення — email старого профілю.</p>
           <button id="emailSignInBtn" class="btn-full yellow">Зареєструватися за Email</button>
         </div>
-        <div class="auth-divider">або</div>
-        <button type="button" id="icloudSignInBtn" class="btn-full apple">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
-          Зареєструватися з iCloud
-        </button>
+      </div>
+      <div id="authStepReset" class="hidden">
+        <p class="auth-desc">Встанови новий пароль для свого акаунта.</p>
+        <label class="field-label" for="vukResetPassword">Новий пароль (від 10 символів)</label>
+        <input id="vukResetPassword" class="input" type="password" minlength="10" autocomplete="new-password">
+        <label class="field-label" for="vukResetConfirm">Повтори пароль</label>
+        <input id="vukResetConfirm" class="input" type="password" minlength="10" autocomplete="new-password">
+        <div id="vukResetError" class="auth-error hidden"></div>
+        <button id="vukResetSubmit" class="btn-full yellow">Зберегти пароль</button>
       </div>
 
       <div id="authStepProfile" class="hidden">
@@ -1903,17 +1911,12 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
         <div style="display:flex;flex-direction:column;gap:10px;">
           <input id="regName" class="input" type="text" maxlength="28" placeholder="Твоє ім'я (наприклад, Максим)">
           <input id="regHandle" class="input" type="text" maxlength="20" placeholder="Нікнейм латиницею (наприклад, max_ua)">
-          <div id="regEmailConfirmWrap" class="hidden">
-            <span class="field-label">Твій iCloud Email:</span>
-            <input id="regIcloudEmail" class="input" type="email" placeholder="name@icloud.com" style="margin-top:6px;">
-          </div>
           <span class="field-label">Твоя область (для стрічки):</span>
           <select id="regRegion" class="select"></select>
           <span class="field-label">Твоє місто / селище (у профілі):</span>
           <input id="regCityName" class="input" type="text" list="uaCitiesList" maxlength="32" placeholder="Почни вводити місто...">
           <datalist id="uaCitiesList"></datalist>
-          <span class="field-label">Пароль (для наступного входу):</span>
-          <input id="regPassword" class="input" type="password" minlength="6" placeholder="Мінімум 6 символів">
+
           <div id="regError" class="auth-error hidden"></div>
           <p class="auth-note" style="margin:4px 0;">
             Натискаючи «Зареєструватися», ви погоджуєтеся з
@@ -1921,7 +1924,8 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
             та
             <button type="button" style="color:var(--yellow);text-decoration:underline;" onclick="openLegalModal('terms')">Умовами використання</button>.
           </p>
-          <button id="finishRegBtn" class="btn-full">Зареєструватися та увійти</button>
+          <button id="finishRegBtn" class="btn-full">Створити профіль</button>
+          <button type="button" id="vukAuthCancelProfile" class="pill-btn">Увійти іншим акаунтом</button>
         </div>
       </div>
     </div>
@@ -1937,7 +1941,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.7.5</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2101,6 +2105,9 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
       <div class="sheet-body">
         <textarea id="editPostText" class="textarea" placeholder="Новий текст..."></textarea>
         <input id="editPostMusic" class="input hidden" placeholder="Назва треку (для відео)">
+        <label class="field-label" for="editPostMedia">Замінити медіа (необов’язково)</label>
+        <input id="editPostMedia" class="input" type="file" accept="image/*">
+        <div id="editPostMediaStatus" style="font-size:12px;color:var(--muted);line-height:1.45" role="status">Якщо обрати новий файл, він замінить попереднє медіа. Лайки та коментарі залишаться.</div>
         <span class="field-label">Обласний центр стрічки:</span>
         <select id="editPostRegion" class="select"></select>
         <button id="saveEditPostBtn" class="btn-full">Зберегти зміни</button>
@@ -2391,7 +2398,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
         <span class="field-label">Номер телефону (+380...):</span>
         <input id="secPhone" class="input" type="tel" placeholder="+380671234567">
         <span class="field-label">Gmail / Email:</span>
-        <input id="secEmail" class="input" type="email" placeholder="name@gmail.com">
+        <input id="secEmail" class="input" type="email" readonly placeholder="name@gmail.com">
         <span class="field-label">Новий пароль (від 6 символів):</span>
         <input id="secNewPass" class="input" type="password" placeholder="Залиш порожнім, якщо не змінюєш">
         <button id="saveSecurityBtn" class="btn-full">Зберегти зміни</button>
@@ -2448,7 +2455,7 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           </div>
         </div>
         <input id="editName" class="input" placeholder="Ім'я">
-        <input id="editHandle" class="input" placeholder="Нікнейм">
+        <input id="editHandle" class="input" placeholder="Нікнейм" readonly>
         <span class="field-label">Обласний центр:</span>
         <select id="editRegion" class="select"></select>
         <span class="field-label">Твоє місто / селище:</span>
@@ -2604,8 +2611,9 @@ function isAdminUser() {
 const SUPABASE_URL = "https://kiltyqfpoyhfdbahexfv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpbHR5cWZwb3loZmRiYWhleGZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDc5MDcsImV4cCI6MjExMzkyMzkwN30.A_q7EiOquIPX_rUxGdzjHNwuntYbEL1dwocRVIKIPeE";
 const STORAGE_BUCKET = "vuk_media";
-const TG_OTP_ENDPOINT = "https://kiltyqfpoyhfdbahexfv.supabase.co/functions/v1/send-tg-otp";
 
+const vukInitialAuthType=new URLSearchParams(location.hash.slice(1)).get("type");
+const vukAuthRedirect="https://simba97mk-jpg.github.io/VUK/";
 let sb = null;
 let presenceChannel = null;
 let chatChannel = null;
@@ -2690,27 +2698,22 @@ function openSecurityModal() {
 }
 
 document.getElementById("saveSecurityBtn").addEventListener("click", async () => {
-  if (!state.user) return;
-  const phone = document.getElementById("secPhone").value.trim();
-  const email = document.getElementById("secEmail").value.trim();
-  const newPass = document.getElementById("secNewPass").value;
-
-  if (newPass && newPass.length < 6) return toast("Пароль має бути від 6 символів");
-  if (email && !email.includes("@")) return toast("Вкажи коректний Email");
-
-  state.user.phone = phone;
-  state.user.email = email;
-  if (newPass) {
-    state.user.password = newPass;
-    if (sb) {
-      try { await sb.auth.updateUser({ password: newPass }); } catch (e) {}
-    }
-  }
-  lsSet("vuk_user_auth", state.user);
-  await syncUserToSupabase(state.user);
-  closeOverlay("securityModal");
-  renderProfile();
-  toast("Дані входу оновлено ✓");
+  if(!state.user||!sb)return;
+  const btn=document.getElementById("saveSecurityBtn"),owner=state.user.handle;
+  const phone=document.getElementById("secPhone").value.trim();
+  const newPass=document.getElementById("secNewPass").value;
+  if(newPass&&newPass.length<10)return toast("Пароль має бути від 10 символів");
+  btn.disabled=true;
+  try{
+    if(newPass){const {error}=await sb.auth.updateUser({password:newPass});if(error)throw error;document.getElementById("secNewPass").value="";}
+    if(state.user?.handle!==owner)return;
+    const updated={...state.user,phone};
+    const res=await syncUserToSupabase(updated);
+    if(!res.ok)throw res.error||new Error("Не вдалося зберегти профіль");
+    state.user=updated;lsSet("vuk_user_auth",state.user);
+    closeOverlay("securityModal");renderProfile();toast("Дані оновлено ✓");
+  }catch(e){toast(e?.message||"Не вдалося оновити дані");}
+  finally{btn.disabled=false;}
 });
 
 function clearLocalCache() {
@@ -3462,8 +3465,11 @@ function getAllPeople() {
   return [...map.values()];
 }
 
+const vukOldLocalOwner=String(lsGet("vuk_user_auth",null)?.handle||lsGet("vuk_local_owner","")||"").toLowerCase();
+if(vukOldLocalOwner)lsSet("vuk_local_owner",vukOldLocalOwner);
+localStorage.removeItem("vuk_user_auth");
 let state = {
-  user: lsGet("vuk_user_auth", null),
+  user: null,
   region: "Вся Україна",
   tab: "feed",
   msgMode: "chats",
@@ -3488,7 +3494,7 @@ let state = {
   createPhotoFile: null,
   createPhotoData: null,
   micOn: false,
-  authMethod: "telegram",
+  authMethod: "email",
   pendingPhone: "",
   pendingEmail: ""
 };
@@ -3996,6 +4002,27 @@ async function vukUploadVideoFile(file,makePreview,opts={}){
   return url;
 }
 
+// 3.7.6: do not create posts that reference unavailable storage objects.
+async function vukVerifyPublishedMedia(url){
+  if(!vukPublicPhotoUrl(url))throw new Error("Невірне посилання на завантажений файл.");
+  let lastError;
+  for(let i=0;i<2;i++){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+    try{
+      const res=await fetch(url,{method:"HEAD",cache:"no-store",signal:controller.signal,credentials:"omit"});
+      if(res.ok&&Number(res.headers.get("content-length")||"1")>0)return true;
+      // Some storage gateways do not support HEAD; verify via GET without consuming the file.
+      if(res.status===405||res.status===501){
+        const get=await fetch(url,{headers:{Range:"bytes=0-0"},cache:"no-store",signal:controller.signal,credentials:"omit"});
+        try{if(get.ok)return true;}finally{get.body?.cancel().catch(()=>{});}
+      }
+      lastError=new Error("Файл недоступний у сховищі ("+res.status+").");
+    }catch(e){lastError=e;}
+    finally{clearTimeout(timer);}
+    if(i===0)await new Promise(resolve=>setTimeout(resolve,700));
+  }
+  throw new Error("Не вдалося підтвердити доступність медіа. Повтори завантаження.");
+}
 async function uploadPhotoToStorage(file,makePreview=false,opts={}){
   if(!sb||!file)return null;
   if(vukVideoMime(file)){
@@ -4367,49 +4394,15 @@ async function loadFromSupabase(){
 }
 
 // ========== ОНОВЛЕНА ФУНКЦІЯ (НЕ СТВОРЮЄ ДУБЛІКАТИ ПРИ ЗМІНІ НІКНЕЙМУ) ==========
-async function syncUserToSupabase(u, oldHandle = null) {
-  if (!sb || !u) return { ok: true };
-  try {
-    const payload = {
-      handle: u.handle,
-      name: u.name,
-      city: u.city,
-      region: u.region,
-      phone: u.phone || "",
-      email: u.email || "",
-      auth_method: u.authMethod || "telegram",
-      verified_phone: !!u.verifiedPhone,
-      bio: u.bio || "",
-      avatar: u.avatar || null
-    };
-    if (u.password) {
-      payload.password = u.password;
-    }
-
-    let error = null;
-
-    if (oldHandle && oldHandle !== u.handle) {
-      const res = await sb
-        .from("vuk_users")
-        .update(payload)
-        .eq("handle", oldHandle);
-      error = res.error;
-    } else {
-      const res = await sb
-        .from("vuk_users")
-        .upsert(payload, { onConflict: "handle" });
-      error = res.error;
-    }
-
-    if (error) {
-      toast("Помилка оновлення профілю: " + (error.message || "спробуй інший нікнейм"));
-      return { ok: false, error };
-    }
-    setDbStatus(true);
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: e };
-  }
+async function syncUserToSupabase(u,oldHandle=null){
+  if(!sb||!u||state.user?.handle!==u.handle||oldHandle&&oldHandle!==u.handle)return {ok:false,error:new Error("Нікнейм не змінюється під час міграції")};
+  try{
+    const payload={name:u.name,city:u.city,region:u.region,phone:u.phone||"",bio:u.bio||"",avatar:u.avatar||null};
+    const res=await sb.from("vuk_users").update(payload).eq("handle",u.handle).select("handle");
+    if(res.error)throw res.error;
+    if(!Array.isArray(res.data)||res.data.length!==1)throw new Error("Не підтверджено доступ до профілю");
+    setDbStatus(true);return {ok:true};
+  }catch(e){toast("Помилка профілю: "+(e?.message||"Спробуй ще раз"));return {ok:false,error:e};}
 }
 
 async function syncPostToSupabase(p) {
@@ -4448,7 +4441,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden"); }
+function closeOverlay(id) { if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden"); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -4473,256 +4466,130 @@ function postLocationLabel(p) {
   return reg;
 }
 
-/* ========== АВТОРИЗАЦІЯ (РЕАЛЬНИЙ TELEGRAM OTP) ========== */
-function checkAuthGate() {
-  const gate = document.getElementById("authGate");
-  if (!state.user) {
-    gate.classList.remove("hidden");
-    fillRegionSelect("regRegion", "Харків", false);
-    updateCityDatalist("Харків", "uaCitiesList");
-  } else {
-    gate.classList.add("hidden");
-  }
+/* ВУК 3.8 — Supabase Auth, verified email, server-side profile ownership */
+let vukAuthWorking=false,vukAuthReset=false,vukAuthRestoreSeq=0;
+function checkAuthGate(){
+  document.getElementById("authGate").classList.toggle("hidden",!!state.user&&!vukAuthReset);
+  if(!state.user){fillRegionSelect("regRegion","Харків",false);updateCityDatalist("Харків","uaCitiesList");}
   updateAdminOnlineUI();
 }
-function setAuthTab(mode) {
-  document.getElementById("tabAuthLogin")?.classList.toggle("active", mode === "login");
-  document.getElementById("tabAuthTg")?.classList.toggle("active", mode === "tg");
-  document.getElementById("tabAuthEmail")?.classList.toggle("active", mode === "email");
-  document.getElementById("authStepLogin")?.classList.toggle("hidden", mode !== "login");
-  document.getElementById("authStepTgPhone")?.classList.toggle("hidden", mode !== "tg");
-  document.getElementById("authStepTgCode")?.classList.add("hidden");
-  document.getElementById("authStepEmail")?.classList.toggle("hidden", mode !== "email");
-  document.getElementById("authStepProfile")?.classList.add("hidden");
+function setAuthTab(mode){
+  document.getElementById("authModeTabs").classList.toggle("hidden",mode==="profile"||mode==="reset");
+  document.getElementById("tabAuthLogin").classList.toggle("active",mode==="login");
+  document.getElementById("tabAuthEmail").classList.toggle("active",mode==="email");
+  for(const [id,m] of [["authStepLogin","login"],["authStepEmail","email"],["authStepProfile","profile"],["authStepReset","reset"]])document.getElementById(id).classList.toggle("hidden",mode!==m);
 }
-document.getElementById("tabAuthLogin")?.addEventListener("click", () => setAuthTab("login"));
-document.getElementById("tabAuthTg")?.addEventListener("click", () => setAuthTab("tg"));
-document.getElementById("tabAuthEmail")?.addEventListener("click", () => setAuthTab("email"));
-
-document.getElementById("loginSubmitBtn")?.addEventListener("click", async () => {
-  const rawIdent = document.getElementById("loginIdentifier").value.trim();
-  const pass = document.getElementById("loginPassword").value;
-  const err = document.getElementById("loginError");
-  err.classList.add("hidden");
-
-  if (!rawIdent) { err.textContent = "Введи номер телефону, Email або @нікнейм."; err.classList.remove("hidden"); return; }
-  if (!pass || pass.length < 4) { err.textContent = "Введи пароль."; err.classList.remove("hidden"); return; }
-
-  const btn = document.getElementById("loginSubmitBtn");
-  btn.disabled = true;
-  btn.textContent = "Перевірка...";
-
-  try {
-    if (!sb) throw new Error("Немає підключення до бази даних.");
-    let identClean = rawIdent.replace(/^@/, "").trim();
-    const digitsOnly = rawIdent.replace(/\D/g, "");
-    let phoneNorm = "";
-    if (digitsOnly.length === 12 && digitsOnly.startsWith("380")) phoneNorm = "+" + digitsOnly;
-    else if (digitsOnly.length === 10 && digitsOnly.startsWith("0")) phoneNorm = "+38" + digitsOnly;
-    else if (digitsOnly.length === 9 && UA_OP_CODES.has(digitsOnly.slice(0, 2))) phoneNorm = "+380" + digitsOnly;
-
-    let query = sb.from("vuk_users").select("*").limit(5);
-    if (phoneNorm) {
-      query = query.or(`phone.eq.${phoneNorm},handle.ilike.${identClean}`);
-    } else if (identClean.includes("@")) {
-      query = query.or(`email.ilike.${identClean},handle.ilike.${identClean}`);
-    } else {
-      query = query.ilike("handle", identClean);
-    }
-
-    const { data, error } = await query;
-    if (error) throw new Error(error.message || "Помилка запиту до бази.");
-    if (!data || !data.length) throw new Error("Користувача не знайдено. Перевір логін або зареєструйся.");
-
-    const u = data.find(x => (x.password || "") === pass);
-    if (!u) {
-      throw new Error("Невірний пароль.");
-    }
-
-    state.user = {
-      name: u.name || u.handle,
-      handle: u.handle,
-      city: u.city || "Україна",
-      region: u.region || u.city || "Україна",
-      phone: u.phone || "",
-      email: u.email || "",
-      authMethod: u.auth_method || "password",
-      verifiedPhone: !!u.verified_phone,
-      bio: u.bio || "Користувач ВУК — В УКРАЇНІ",
-      avatar: u.avatar || null,
-      password: u.password || pass
-    };
-    lsSet("vuk_user_auth", state.user);
-    document.getElementById("authGate").classList.add("hidden");
-    initRealtimePresence();
-    initRealtimeChat();
-    initCallSignaling();
-    await loadFromSupabase();
-    updateAdminOnlineUI();
-    renderAll();
-    toast(`З поверненням, ${state.user.name}!`);
-  } catch (e) {
-    err.textContent = e.message || "Не вдалося увійти.";
-    err.classList.remove("hidden");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "🔑 Увійти у ВУК";
-  }
-});
-document.getElementById("phoneInput")?.addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
-document.getElementById("regPhoneInput")?.addEventListener("input", (e) => { e.target.value = formatUaDigits(e.target.value); });
-
-function normalizeUaPhoneInput(raw) {
-  let d = String(raw || "").replace(/\D/g, "");
-  if (d.startsWith("380") && d.length >= 12) d = d.slice(3, 12);
-  else if (d.startsWith("0") && d.length >= 10) d = d.slice(1, 10);
-  else if (d.length > 9) d = d.slice(-9);
-  return d;
+function vukAuthNotice(id,message,ok=false){
+  const el=document.getElementById(id);if(!el)return;
+  el.textContent=message;el.style.color=ok?"#39d4a7":"";el.classList.remove("hidden");
 }
-
-document.getElementById("sendTgCodeBtn")?.addEventListener("click", async () => {
-  const digits = normalizeUaPhoneInput(document.getElementById("phoneInput").value);
-  const err = document.getElementById("phoneError");
-  err.classList.add("hidden");
-
-  if (digits.length !== 9) {
-    err.textContent = "Введи 9 цифр номера після +380 (напр. 67 123 45 67).";
-    err.classList.remove("hidden");
-    return;
+function vukAuthError(e){
+  const msg=String(e?.message||"");
+  if(/PGRST202|function.*not found|could not find.*function/i.test(String(e?.code||"")+" "+msg))return "Потрібно виконати SQL міграцію ВУК 3.8 у Supabase.";
+  if(/email not confirmed/i.test(msg))return "Підтвердь пошту через лист.";
+  if(/invalid login credentials/i.test(msg))return "Невірна пошта або пароль. Якщо ти старий користувач, створи новий пароль через «Реєстрація».";
+  if(/rate limit/i.test(msg))return "Ліміт листів або запитів. Спробуй пізніше.";
+  if(e?.code==="23505")return "Цей нікнейм уже зайнятий.";
+  return msg||"Не вдалося виконати запит. Спробуй ще раз.";
+}
+function vukClearLocalForOtherOwner(handle){
+  const old=String(lsGet("vuk_local_owner",vukOldLocalOwner)||"").toLowerCase();
+  if(old===String(handle).toLowerCase())return;
+  // Не переносимо локальні приватні дані між різними акаунтами.
+  // Серверні профілі й повідомлення не змінюються.
+  state.chats={};state.unreadChats={};state.notifications=[];state.likedIds=new Set();state.savedIds=new Set();
+  state.activeChatId=null;
+  for(const key of ["vuk_chats","vuk_unread_chats","vuk_notifs","vuk_liked_ids","vuk_saved_ids","vuk_pinned_chats","vuk_archived_chats","vuk_archived_ids","vuk_blocked_users","vuk_dm_seen","vuk_seen_stories","vuk_settings"]){
+    const previous=localStorage.getItem(key);
+    if(old&&previous!==null){try{localStorage.setItem("vuk_owner_cache_"+old+"_"+key,previous);}catch(e){}}
+    const next=localStorage.getItem("vuk_owner_cache_"+String(handle).toLowerCase()+"_"+key);
+    if(next!==null){try{localStorage.setItem(key,next);}catch(e){localStorage.removeItem(key);}}
+    else localStorage.removeItem(key);
   }
-  const op = digits.slice(0, 2);
-  if (!UA_OP_CODES.has(op)) {
-    err.textContent = `Код «0${op}» не належить мобільним операторам України.`;
-    err.classList.remove("hidden");
-    return;
-  }
-
-  state.authMethod = "telegram";
-  state.pendingPhone = "+380" + digits;
-  lsSet("vuk_pending_phone", state.pendingPhone);
-  const btn = document.getElementById("sendTgCodeBtn");
-  btn.disabled = true;
-  btn.textContent = "Відправка в Telegram...";
-
-  try {
-    const res = await fetch(TG_OTP_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "send", phone: state.pendingPhone })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "Спочатку натисни Start у нашому Telegram-боті та поділись номером. Якщо вже поділився — зачекай 2–3 сек і натисни ще раз.");
+  state.chats=lsGet("vuk_chats",{});state.unreadChats=lsGet("vuk_unread_chats",{});
+  state.notifications=lsGet("vuk_notifs",[]);state.likedIds=new Set(lsGet("vuk_liked_ids",[]));state.savedIds=new Set(lsGet("vuk_saved_ids",[]));
+}
+function vukApplyVerifiedProfile(p){
+  if(!p?.handle)throw new Error("Сервер не повернув профіль.");
+  vukClearLocalForOtherOwner(p.handle);
+  state.user={handle:p.handle,name:p.name||p.handle,city:p.city||"Україна",region:p.region||"Україна",bio:p.bio||"",avatar:p.avatar||null,phone:p.phone||"",email:p.email||"",authMethod:"email",verifiedPhone:!!p.verified_phone};
+  lsSet("vuk_local_owner",p.handle);lsSet("vuk_user_auth",state.user);
+  vukAuthReset=false;checkAuthGate();
+  initRealtimePresence();initRealtimeChat();initCallSignaling();
+  vukRebuildUnreadFromCache();renderAll();loadFromSupabase().catch(()=>{});
+}
+async function vukAdoptAuthSession(){
+  const seq=++vukAuthRestoreSeq;
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(seq!==vukAuthRestoreSeq||vukAuthReset)return;
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session){state.user=null;checkAuthGate();setAuthTab("login");return;}
+  const {data,error}=await sb.rpc("vuk_my_profile_38");
+  if(seq!==vukAuthRestoreSeq||vukAuthReset)return;
+  if(error)throw error;
+  if(data){vukApplyVerifiedProfile(data);return;}
+  state.user=null;checkAuthGate();setAuthTab("profile");
+}
+function vukShowPasswordReset(){
+  ++vukAuthRestoreSeq;state.user=null;vukAuthReset=true;checkAuthGate();setAuthTab("reset");
+}
+document.getElementById("tabAuthLogin").onclick=()=>{if(!vukAuthWorking)setAuthTab("login");};
+document.getElementById("tabAuthEmail").onclick=()=>{if(!vukAuthWorking)setAuthTab("email");};
+async function vukAuthAction(btn,errorId,fn){
+  if(vukAuthWorking)return;
+  if(!sb)return vukAuthNotice(errorId,"Немає підключення до Supabase.");
+  vukAuthWorking=true;btn.disabled=true;document.getElementById(errorId)?.classList.add("hidden");
+  try{await fn();}catch(e){vukAuthNotice(errorId,vukAuthError(e));}
+  finally{vukAuthWorking=false;btn.disabled=false;}
+}
+document.getElementById("loginSubmitBtn").onclick=()=>vukAuthAction(document.getElementById("loginSubmitBtn"),"loginError",async()=>{
+  const email=document.getElementById("loginIdentifier").value.trim(),password=document.getElementById("loginPassword").value;
+  if(!email.includes("@")||!password)throw new Error("Введи пошту та пароль.");
+  try{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;await vukAdoptAuthSession();}
+  finally{document.getElementById("loginPassword").value="";}
+});
+document.getElementById("emailSignInBtn").onclick=()=>vukAuthAction(document.getElementById("emailSignInBtn"),"emailError",async()=>{
+  const email=document.getElementById("emailInput").value.trim(),password=document.getElementById("emailPassInput").value,confirm=document.getElementById("emailPassConfirm").value;
+  if(!email.includes("@")||password.length<10||password!==confirm)throw new Error("Введи пошту та два однакові паролі від 10 символів.");
+  try{
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:vukAuthRedirect}});if(error)throw error;
+    if(data?.session){await vukAdoptAuthSession();return;}
+    vukAuthNotice("emailError","Перевір пошту та папку «Спам». Після підтвердження увійди з новим паролем.",true);
+  }finally{document.getElementById("emailPassInput").value=document.getElementById("emailPassConfirm").value="";}
+});
+document.getElementById("vukForgotPass").onclick=()=>vukAuthAction(document.getElementById("vukForgotPass"),"loginError",async()=>{
+  const email=document.getElementById("loginIdentifier").value.trim();if(!email.includes("@"))throw new Error("Спочатку введи свою електронну пошту.");
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:vukAuthRedirect});if(error)throw error;
+  vukAuthNotice("loginError","Перевір пошту: якщо акаунт існує, надійде посилання для зміни пароля.",true);
+});
+document.getElementById("vukResetSubmit").onclick=()=>vukAuthAction(document.getElementById("vukResetSubmit"),"vukResetError",async()=>{
+  const password=document.getElementById("vukResetPassword").value;
+  if(password.length<10||password!==document.getElementById("vukResetConfirm").value)throw new Error("Паролі мають збігатися й містити від 10 символів.");
+  const {error}=await sb.auth.updateUser({password});if(error)throw error;
+  document.getElementById("vukResetPassword").value=document.getElementById("vukResetConfirm").value="";
+  vukAuthReset=false;await vukAdoptAuthSession();
+});
+document.getElementById("finishRegBtn").onclick=()=>vukAuthAction(document.getElementById("finishRegBtn"),"regError",async()=>{
+  const p_name=document.getElementById("regName").value.trim(),p_handle=document.getElementById("regHandle").value.trim(),p_region=document.getElementById("regRegion").value,p_city=document.getElementById("regCityName").value.trim()||p_region;
+  if(p_name.length<2||! /^[a-zA-Z0-9_]{3,20}$/.test(p_handle))throw new Error("Введи ім’я та нікнейм латиницею (3–20 символів).");
+  const {data,error}=await sb.rpc("vuk_create_profile_38",{p_name,p_handle,p_city,p_region});if(error)throw error;
+  vukApplyVerifiedProfile(data);
+});
+document.getElementById("vukAuthCancelProfile").onclick=()=>logoutUser();
+async function vukRestoreAuth(){
+  if(!sb)return vukAuthNotice("loginError","Немає підключення до Supabase.");
+  sb.auth.onAuthStateChange((event)=>{
+    if(event==="PASSWORD_RECOVERY"){vukAuthReset=true;setTimeout(vukShowPasswordReset,0);}
+    if(event==="SIGNED_OUT"){setTimeout(()=>{++vukAuthRestoreSeq;stopVukPresence(false);state.user=null;vukAuthReset=false;localStorage.removeItem("vuk_user_auth");checkAuthGate();setAuthTab("login");},0);}
+  });
+  try{
+    if(vukInitialAuthType==="recovery"||vukInitialAuthType==="invite"){
+      const {data}=await sb.auth.getSession();
+      if(data?.session){vukShowPasswordReset();return;}
     }
-    document.getElementById("confirmPhoneLabel").textContent = `+380 ${formatUaDigits(digits)}`;
-    document.getElementById("otpInput").value = "";
-    document.getElementById("authModeTabs").classList.add("hidden");
-    document.getElementById("authStepTgPhone").classList.add("hidden");
-    document.getElementById("authStepTgCode").classList.remove("hidden");
-    toast("Код надіслано у твій Telegram ✓");
-  } catch (e) {
-    err.textContent = e.message;
-    err.classList.remove("hidden");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "✈️ Отримати код у Telegram";
-  }
-});
-
-document.getElementById("backToPhoneBtn")?.addEventListener("click", () => {
-  document.getElementById("authModeTabs").classList.remove("hidden");
-  document.getElementById("authStepTgCode").classList.add("hidden");
-  document.getElementById("authStepTgPhone").classList.remove("hidden");
-});
-
-document.getElementById("verifyCodeBtn")?.addEventListener("click", async () => {
-  const val = document.getElementById("otpInput").value.trim();
-  const err = document.getElementById("otpError");
-  err.classList.add("hidden");
-  if (val.length !== 4) {
-    err.textContent = "Введи 4-значний код із Telegram.";
-    err.classList.remove("hidden");
-    return;
-  }
-
-  const btn = document.getElementById("verifyCodeBtn");
-  btn.disabled = true;
-  btn.textContent = "Перевірка...";
-
-  try {
-    const res = await fetch(TG_OTP_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "verify", phone: state.pendingPhone, code: val })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "Невірний код підтвердження.");
-    }
-    document.getElementById("authStepTgCode").classList.add("hidden");
-    document.getElementById("regPhoneWrap").classList.add("hidden");
-    document.getElementById("authStepProfile").classList.remove("hidden");
-  } catch (e) {
-    err.textContent = e.message;
-    err.classList.remove("hidden");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Підтвердити код";
-  }
-});
-
-document.getElementById("icloudSignInBtn")?.addEventListener("click", () => {
-  state.authMethod = "icloud"; state.pendingEmail = ""; state.pendingPhone = "";
-  document.getElementById("authModeTabs")?.classList.add("hidden");
-  document.getElementById("authStepEmail")?.classList.add("hidden");
-  document.getElementById("regEmailConfirmWrap")?.classList.remove("hidden");
-  document.getElementById("authStepProfile")?.classList.remove("hidden");
-});
-document.getElementById("emailSignInBtn")?.addEventListener("click", () => {
-  const email = document.getElementById("emailInput").value.trim(), pass = document.getElementById("emailPassInput").value, err = document.getElementById("emailError");
-  err.classList.add("hidden");
-  if (!email.includes("@") || pass.length < 6) { err.textContent = "Вкажи коректний Email і пароль (від 6 символів)."; err.classList.remove("hidden"); return; }
-  state.authMethod = email.toLowerCase().endsWith("@icloud.com") ? "icloud" : "email";
-  state.pendingEmail = email; state.pendingPhone = "";
-  const regPassEl = document.getElementById("regPassword");
-  if (regPassEl) regPassEl.value = pass;
-  document.getElementById("authModeTabs")?.classList.add("hidden");
-  document.getElementById("authStepEmail")?.classList.add("hidden");
-  document.getElementById("regEmailConfirmWrap")?.classList.add("hidden");
-  document.getElementById("authStepProfile")?.classList.remove("hidden");
-});
-document.getElementById("finishRegBtn").addEventListener("click", () => {
-  const name = document.getElementById("regName").value.trim();
-  const handle = document.getElementById("regHandle").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
-  const region = document.getElementById("regRegion").value;
-  const city = document.getElementById("regCityName").value.trim() || region;
-  const regPass = (document.getElementById("regPassword")?.value || "").trim();
-  const err = document.getElementById("regError"); err.classList.add("hidden");
-  if (name.length < 2) { err.textContent = "Вкажи ім'я (мінімум 2 символи)."; err.classList.remove("hidden"); return; }
-  if (regPass.length < 6) { err.textContent = "Придумай пароль (мінімум 6 символів)."; err.classList.remove("hidden"); return; }
-  if (handle.length < 3) { err.textContent = "Нікнейм — мінімум 3 латинські символи."; err.classList.remove("hidden"); return; }
-  if (handle.toLowerCase() === ADMIN_HANDLE && (!state.user || state.user.handle.toLowerCase() !== ADMIN_HANDLE)) {
-    err.textContent = "Цей нікнейм зарезервований адміністратором.";
-    err.classList.remove("hidden");
-    return;
-  }
-  let emailFinal = state.pendingEmail || "";
-  if (state.authMethod === "icloud" && !emailFinal) {
-    const ic = (document.getElementById("regIcloudEmail")?.value || "").trim();
-    if (!ic.includes("@")) { err.textContent = "Вкажи свій iCloud Email (наприклад, name@icloud.com)."; err.classList.remove("hidden"); return; }
-    emailFinal = ic;
-  }
-  state.user = { name, handle, city, region, phone: "", email: emailFinal, password: regPass, authMethod: state.authMethod, verifiedPhone: false, bio: "Користувач ВУК — В УКРАЇНІ", avatar: null };
-  lsSet("vuk_user_auth", state.user);
-  syncUserToSupabase(state.user).then(() => loadFromSupabase());
-  document.getElementById("authGate").classList.add("hidden");
-  initRealtimePresence();
-  initRealtimeChat();
-  loadAllMyMessages();
-  updateAdminOnlineUI();
-  renderAll();
-  toast(`Вітаємо у ВУК, ${name} (${city})!`);
-});
+    if(!vukAuthReset)await vukAdoptAuthSession();
+  }catch(e){state.user=null;checkAuthGate();setAuthTab("login");vukAuthNotice("loginError",vukAuthError(e));}
+}
 
 /* ========== КЕРУВАННЯ ПОСТАМИ ТА ВІДЕО ========== */
 function canManagePost(p) {
@@ -4730,12 +4597,15 @@ function canManagePost(p) {
   return (p.handle || "").toLowerCase() === (state.user.handle || "").toLowerCase() || isAdminUser();
 }
 
-let _editingPostId = null;
+let _editingPostId = null, vukEditPostBusy=false, vukEditMediaUpload=null;
 
 function openEditPost(id) {
   const p = state.posts.find(x => x.id === id);
   if (!p || !canManagePost(p)) return;
-  _editingPostId = id;
+  if(vukEditPostBusy)return;
+  _editingPostId = id;vukEditMediaUpload=null;
+  const input=document.getElementById("editPostMedia");input.value="";input.accept=vukIsVideo(p)||p.type==="video"?"video/*":"image/*";
+  document.getElementById("editPostMediaStatus").textContent="Обрати новий файл, щоб замінити попереднє медіа. Лайки та коментарі залишаться.";
   document.getElementById("editPostText").value = p.text || "";
   const musicInp = document.getElementById("editPostMusic");
   if (p.type === "video") {
@@ -4748,21 +4618,55 @@ function openEditPost(id) {
   document.getElementById("editPostModal").classList.remove("hidden");
 }
 
+document.getElementById("editPostMedia").addEventListener("change",()=>{
+  vukEditMediaUpload=null;
+  const f=document.getElementById("editPostMedia").files[0];
+  document.getElementById("editPostMediaStatus").textContent=f?"Новий файл: "+f.name:"Медіа не змінюється.";
+});
 document.getElementById("saveEditPostBtn").addEventListener("click", async () => {
-  const p = state.posts.find(x => x.id === _editingPostId);
-  if (!p) return;
-  const newText = document.getElementById("editPostText").value.trim();
-  if (!newText&&!p.image&&!p.poll) return toast("Додай текст або медіа");
-  p.text = newText;
-  p.region = document.getElementById("editPostRegion").value;
-  if (p.type === "video") {
-    p.music = document.getElementById("editPostMusic").value.trim() || "Оригінальний звук ВУК";
+  const p=state.posts.find(x=>x.id===_editingPostId);
+  if(!p||!canManagePost(p)||vukEditPostBusy)return;
+  if(!sb)return toast("Немає з’єднання з базою");
+  const owner=state.user?.handle, modal=document.getElementById("editPostModal");
+  const btn=document.getElementById("saveEditPostBtn"),status=document.getElementById("editPostMediaStatus");
+  const file=document.getElementById("editPostMedia").files[0];
+  const patch={text:document.getElementById("editPostText").value.trim(),region:document.getElementById("editPostRegion").value};
+  if(!patch.text&&!p.image&&!p.poll&&!file)return toast("Додай текст або медіа");
+  if(p.type==="video")patch.music=document.getElementById("editPostMusic").value.trim()||"Оригінальний звук ВУК";
+  vukEditPostBusy=true;
+  const controls=[...modal.querySelectorAll("input,textarea,select,button")];
+  const prior=controls.map(el=>el.disabled);controls.forEach(el=>el.disabled=true);
+  try{
+    if(file){
+      const expectsVideo=vukIsVideo(p)||p.type==="video";
+      if(expectsVideo?!vukVideoMime(file):!file.type.startsWith("image/"))throw new Error(expectsVideo?"Обери відеофайл":"Обери фотографію");
+      btn.textContent="Завантаження…";status.textContent="Завантажую новий файл…";
+      if(!vukEditMediaUpload){
+        const url=await uploadPhotoToStorage(file,true,{onProgress:(loaded,total,label)=>{status.textContent=label||(total?Math.round(loaded/total*100)+"%":"Завантаження…");},onError:message=>{status.textContent=message;}});
+        if(!url)throw new Error("Не вдалося завантажити новий файл.");
+        vukEditMediaUpload=url;
+      }
+      status.textContent="Перевіряю доступність файлу…";
+      try{await vukVerifyPublishedMedia(vukEditMediaUpload);}catch(e){vukEditMediaUpload=null;throw e;}
+      patch.image=vukEditMediaUpload;
+    }
+    if(state.user?.handle!==owner)throw new Error("Акаунт змінився. Відкрий допис ще раз.");
+    btn.textContent="Збереження…";
+    // Patch only editable columns, leaving concurrent reactions and comments untouched.
+    const result=await sb.from("vuk_posts").update(patch).eq("id",p.id).eq("handle",p.handle).select("id,image,text,region,music");
+    if(result.error)throw result.error;
+    if(!Array.isArray(result.data)||result.data.length!==1)throw new Error("База не підтвердила зміни.");
+    if(state.user?.handle!==owner)return;
+    const current=state.posts.find(x=>x.id===p.id);
+    if(current)Object.assign(current,patch);
+    saveAll();vukEditMediaUpload=null;document.getElementById("editPostMedia").value="";
+    modal.classList.add("hidden");renderAll();toast("Допис оновлено ✓");
+  }catch(e){
+    status.textContent=(e?.message||"Не вдалося зберегти зміни")+" Зміни не підтверджено. Онови стрічку перед повторною спробою.";
+    toast("Не вдалося зберегти допис");
+  }finally{
+    vukEditPostBusy=false;controls.forEach((el,i)=>el.disabled=prior[i]);btn.textContent="Зберегти зміни";
   }
-  saveAll();
-  await syncPostToSupabase(p);
-  closeOverlay("editPostModal");
-  renderAll();
-  toast("Допис оновлено ✓");
 });
 
 async function deletePost(id) {
@@ -5801,6 +5705,9 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
         });
       }
       if(!item.uploaded)throw new Error("upload");
+      btn.textContent="Перевірка "+(i+1)+"/"+items.length+"…";
+      try{await vukVerifyPublishedMedia(item.uploaded);}
+      catch(e){item.uploaded=null;item.uploadSession=null;errorDetail=e.message;throw e;}
       urls.push(item.uploaded);
       if(owner!==vukStudioGetOwner())throw new Error("account");
     }
@@ -7004,6 +6911,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
   }
 
   const finalHandle = newHandle || oldHandle;
+  if(finalHandle!==oldHandle)return toast("Під час перенесення нікнейм залишається незмінним.");
 
   if (finalHandle.toLowerCase() !== oldHandle.toLowerCase()) {
     const taken = (state.realUsers || []).some(
@@ -7047,18 +6955,17 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
   toast("Профіль оновлено ✓");
 });
 
-function logoutUser() {
-  vukMessageSelection=null;vukForwardDraft=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
-  stopVukPresence();state.user = null;
-  localStorage.removeItem("vuk_user_auth");
-  closeSettings();
-  document.getElementById("authModeTabs")?.classList.remove("hidden");
-  document.getElementById("authStepProfile")?.classList.add("hidden");
-  document.getElementById("authStepTgCode")?.classList.add("hidden");
-  document.getElementById("authStepEmail")?.classList.add("hidden");
-  setAuthTab("login");
-  checkAuthGate();
-  toast("Ви вийшли з акаунта");
+async function logoutUser(){
+  if(vukAuthWorking)return;
+  try{
+    if(sb){const {error}=await sb.auth.signOut({scope:"local"});if(error)throw error;}
+    ++vukAuthRestoreSeq;stopVukPresence(false);if(sb)sb.removeAllChannels().catch(()=>{});
+    vukMessageSelection=null;vukForwardDraft=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
+    document.querySelectorAll(".overlay").forEach(el=>el.classList.add("hidden"));
+    state.activeChatId=null;
+    state.user=null;vukAuthReset=false;localStorage.removeItem("vuk_user_auth");
+    closeSettings();setAuthTab("login");checkAuthGate();toast("Ви вийшли з акаунта");
+  }catch(e){toast("Не вдалося завершити сеанс. Спробуй ще раз.");}
 }
 
 const vukTabHistory=[];
@@ -7716,12 +7623,8 @@ initPullToRefresh();
 initVukMediaCache();
 initEmojiPicker();
 checkAuthGate();
-vukRebuildUnreadFromCache();
 renderAll();
-loadFromSupabase();
-initRealtimePresence();
-initRealtimeChat();
-initCallSignaling();
+vukRestoreAuth();
 
 // ========== ЮРИДИЧНІ ТЕКСТИ (PRIVACY / TERMS) ==========
 function openLegalModal(type) {
@@ -7748,38 +7651,10 @@ function openLegalModal(type) {
 }
 
 // ========== ВИДАЛЕННЯ АКАУНТА (вимога Google Play / App Store) ==========
-function deleteMyAccount() {
-  if (!state.user || !state.user.handle) return;
-  const handleEl = document.getElementById("confirmDeleteHandle");
-  if (handleEl) handleEl.textContent = "@" + state.user.handle;
-  document.getElementById("confirmDeleteModal")?.classList.remove("hidden");
+function deleteMyAccount(){
+  toast("Видалення акаунта доступне через адміністратора ВУК. Автоматичне видалення тимчасово вимкнено.");
 }
-
-async function executeDeleteMyAccount() {
-  if (!state.user || !state.user.handle) return;
-  const myHandle = state.user.handle;
-  closeOverlay("confirmDeleteModal");
-  closeSettings();
-
-  if (sb) {
-    try {
-      await sb.from("vuk_posts").delete().ilike("handle", myHandle);
-      await sb.from("vuk_stories").delete().ilike("handle", myHandle);
-      await sb.from("vuk_follows").delete().or(`follower_handle.ilike.${myHandle},following_handle.ilike.${myHandle}`);
-      await sb.from("vuk_messages").delete().or(`sender_handle.ilike.${myHandle},receiver_handle.ilike.${myHandle}`);
-      await sb.from("vuk_users").delete().ilike("handle", myHandle);
-    } catch (e) {}
-  }
-
-  stopVukPresence(false);localStorage.clear();
-  state.user = null;
-  state.posts = [];
-  state.stories = [];
-  state.chats = {};
-  state.follows = [];
-  checkAuthGate();
-  toast("Твій акаунт і всі дані видалено");
-}
+async function executeDeleteMyAccount(){closeOverlay("confirmDeleteModal");deleteMyAccount();}
 
 // ========== СКАРГА (REPORT) НА ПОСТ ==========
 async function reportPost(postId) {
@@ -7817,23 +7692,6 @@ function toggleBlockUser(handle) {
 </script>
 
 <script>
-// === ВІДНОВЛЕННЯ НОМЕРА ПІСЛЯ ПОВЕРНЕННЯ З TELEGRAM У PWA ===
-(function restorePendingPhone() {
-  try {
-    const saved = localStorage.getItem("vuk_pending_phone");
-    if (saved && !state.user) {
-      const p = JSON.parse(saved);
-      if (p) {
-        state.pendingPhone = p;
-        const inp = document.getElementById("phoneInput");
-        if (inp && !inp.value) {
-          inp.value = formatUaDigits(p.replace(/^\+380/, ""));
-        }
-      }
-    }
-  } catch (e) {}
-})();
-
 // === ФОНОВЕ ОНОВЛЕННЯ ДАНИХ БЕЗ ПЕРЕЗАВАНТАЖЕННЯ ===
 (function initBackgroundRefresh() {
   const badge = document.createElement("div");
