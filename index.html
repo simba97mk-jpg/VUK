@@ -1762,6 +1762,17 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
 #vukForwardSend:disabled{opacity:.5;}
 .vuk-chat-row.vuk-message-highlight .msg{outline:2px solid var(--accent);outline-offset:2px;}
 
+/* ВУК 3.7.2 — upload progress and diagnostics */
+.vuk-upload-panel{display:flex;flex-direction:column;gap:7px;border:1px solid var(--border);border-radius:13px;padding:12px;background:var(--surface);}
+.vuk-upload-panel.hidden{display:none!important;}
+.vuk-upload-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:650;color:var(--text);}
+.vuk-upload-panel progress{width:100%;height:8px;display:block;accent-color:var(--blue);border:0;border-radius:99px;overflow:hidden;}
+.vuk-upload-panel progress::-webkit-progress-bar{background:var(--border);border-radius:99px;}
+.vuk-upload-panel progress::-webkit-progress-value{background:var(--blue);border-radius:99px;}
+.vuk-upload-error{font-size:12px;line-height:1.4;color:var(--danger);overflow-wrap:anywhere;}
+/* 3.7.3 follow status and database errors */
+.vuk-follow-error{color:var(--danger);background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:9px 0;padding:10px 12px;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
+[data-vuk-profile-follow]:disabled,[data-vuk-follow]:disabled{opacity:.75;cursor:wait;}
 </style>
 
 <script>
@@ -2041,6 +2052,11 @@ img[data-vuk-cache-src]:not([src]),img[data-vuk-media-state="error"],img[data-vu
           <input id="pollOpt2" class="input" placeholder="Варіант 2">
         </div>
         <div class="vuk-studio-bottom"><button type="button" class="pill-btn" id="vukSaveDraftBtn">Зберегти чернетку</button><button type="button" class="pill-btn danger" id="vukClearDraftBtn">Очистити</button></div>
+        <div id="vukUploadPanel" class="vuk-upload-panel hidden" role="status" aria-live="polite">
+          <div class="vuk-upload-head"><span id="vukUploadLabel">Підготовка…</span><span id="vukUploadPercent"></span></div>
+          <progress id="vukUploadProgress" max="100" value="0" aria-label="Прогрес завантаження"></progress>
+          <div class="vuk-upload-error hidden" id="vukUploadError"></div>
+        </div>
         <button id="publishPostBtn" class="btn-full"><span style="display:inline-flex;align-items:center;gap:8px;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Опублікувати</span></span></button>
       </div>
     </div>
@@ -3185,72 +3201,146 @@ function formatAgo(iso) {
 
 
 // ========== ПІДПИСНИКИ ТА ПІДПИСКИ (vuk_follows) ==========
-function isFollowing(targetHandle) {
-  if (!state.user?.handle || !targetHandle) return false;
-  const me = state.user.handle.toLowerCase();
-  const target = targetHandle.toLowerCase();
-  return (state.follows || []).some(
-    f => (f.follower_handle || "").toLowerCase() === me && (f.following_handle || "").toLowerCase() === target
-  );
+// 3.7.3 — verified, idempotent follow/unfollow with one request per account/target.
+const vukPendingFollows=new Set(),vukFollowErrors=new Map(),vukFollowChanges=new Map();
+let vukFollowRevision=0,vukFollowsLoadSeq=0;
+const vukFollowLow=h=>String(h||"").toLowerCase();
+const vukFollowPairKey=(a,b)=>vukFollowLow(a)+"|"+vukFollowLow(b);
+function vukFollowPairMatches(row,a,b){
+  return vukFollowLow(row?.follower_handle)===vukFollowLow(a)&&vukFollowLow(row?.following_handle)===vukFollowLow(b);
 }
-
-function getFollowersList(handle) {
-  if (!handle) return [];
-  const low = handle.toLowerCase();
-  return (state.follows || [])
-    .filter(f => (f.following_handle || "").toLowerCase() === low)
-    .map(f => f.follower_handle);
+function vukUniqueFollowRows(rows){
+  const map=new Map();for(const row of rows||[])if(row?.follower_handle&&row?.following_handle){
+    const key=vukFollowPairKey(row.follower_handle,row.following_handle);if(!map.has(key))map.set(key,row);
+  }return [...map.values()];
 }
-
-function getFollowingList(handle) {
-  if (!handle) return [];
-  const low = handle.toLowerCase();
-  return (state.follows || [])
-    .filter(f => (f.follower_handle || "").toLowerCase() === low)
-    .map(f => f.following_handle);
+function isFollowing(targetHandle){
+  return !!state.user?.handle&&!!targetHandle&&(state.follows||[]).some(f=>vukFollowPairMatches(f,state.user.handle,targetHandle));
 }
-
-async function loadFollowsFromSupabase() {
-  if (!sb) return;
-  try {
-    const { data, error } = await sb.from("vuk_follows").select("follower_handle,following_handle").limit(1000);
-    if (!error && Array.isArray(data)) {
-      const pending=typeof vukPendingFollows!=="undefined"?vukPendingFollows:new Set();
-      const me=(state.user?.handle||"").toLowerCase();
-      const inFlight=f=>(f.follower_handle||"").toLowerCase()===me&&pending.has((f.following_handle||"").toLowerCase());
-      state.follows = data.filter(f=>!inFlight(f)).concat((state.follows||[]).filter(inFlight));
-      lsSet("vuk_follows", state.follows);
-    }
-  } catch (e) {}
+function vukUniqueHandles(handles){
+  return [...new Map(handles.filter(Boolean).map(h=>[vukFollowLow(h),h])).values()];
 }
-
-
-async function toggleFollow(targetHandle){
-  if(!state.user?.handle||!targetHandle)return;
-  const me=state.user.handle,meLow=me.toLowerCase(),targetLow=targetHandle.toLowerCase();
-  if(meLow===targetLow)return;
-  const matches=f=>(f.follower_handle||"").toLowerCase()===meLow&&(f.following_handle||"").toLowerCase()===targetLow;
-  const already=isFollowing(targetHandle);
-  const original=(state.follows||[]).filter(matches);
-  state.follows=(state.follows||[]).filter(f=>!matches(f));
-  if(!already)state.follows.push({follower_handle:me,following_handle:targetHandle});
-  lsSet("vuk_follows",state.follows);
+function getFollowersList(handle){
+  const low=vukFollowLow(handle);if(!low)return [];
+  return vukUniqueHandles((state.follows||[]).filter(f=>vukFollowLow(f.following_handle)===low).map(f=>f.follower_handle));
+}
+function getFollowingList(handle){
+  const low=vukFollowLow(handle);if(!low)return [];
+  return vukUniqueHandles((state.follows||[]).filter(f=>vukFollowLow(f.follower_handle)===low).map(f=>f.following_handle));
+}
+async function vukFollowRequest(query){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
   try{
-    if(sb){
-      const res=already?await sb.from("vuk_follows").delete().ilike("follower_handle",me).ilike("following_handle",targetHandle):await sb.from("vuk_follows").insert({follower_handle:me,following_handle:targetHandle});
-      if(res?.error)throw res.error;
-    }
-    toast(already?`Ви відписалися від @${targetHandle}`:`Ви підписалися на @${targetHandle} ✓`);
-  }catch(e){
-    state.follows=(state.follows||[]).filter(f=>!matches(f)).concat(original);
-    lsSet("vuk_follows",state.follows);
-    toast("Не вдалося змінити підписку. Спробуй ще раз.");
-  }
-  const pane=document.getElementById("userProfilePane");
-  const search=document.getElementById("searchUsersModal");
-  if(pane&&!pane.classList.contains("hidden")&&search.classList.contains("hidden"))openUserProfile(targetHandle);
-  renderAll();refreshVukSearchButtons();
+    if(typeof query.abortSignal==="function")query=query.abortSignal(controller.signal);
+    const result=await vukBounded(Promise.resolve(query),16000);
+    if(!result)throw {code:"TIMEOUT",message:"Сервер не відповів"};
+    if(result.error)throw result.error;
+    return result.data;
+  }finally{clearTimeout(timer);}
 }
+async function vukReadFollowPair(me,target){
+  const rows=await vukFollowRequest(sb.from("vuk_follows").select("follower_handle,following_handle").ilike("follower_handle",me).ilike("following_handle",target));
+  // ILIKE treats underscores as wildcards: always compare the actual values before any mutation.
+  return (Array.isArray(rows)?rows:[]).filter(row=>vukFollowPairMatches(row,me,target));
+}
+async function vukFindCanonicalFollowHandle(handle){
+  const rows=await vukFollowRequest(sb.from("vuk_users").select("handle").ilike("handle",handle).limit(100));
+  return (rows||[]).find(u=>vukFollowLow(u.handle)===vukFollowLow(handle))?.handle||null;
+}
+function vukReplaceFollowPair(me,target,rows){
+  state.follows=vukUniqueFollowRows((state.follows||[]).filter(f=>!vukFollowPairMatches(f,me,target)).concat(rows||[]));
+  vukFollowChanges.set(vukFollowPairKey(me,target),++vukFollowRevision);
+  lsSet("vuk_follows",state.follows);
+}
+async function loadFollowsFromSupabase(){
+  if(!sb)return;
+  const seq=++vukFollowsLoadSeq,rev=vukFollowRevision,owner=state.user?.handle;
+  try{
+    const data=await vukFollowRequest(sb.from("vuk_follows").select("follower_handle,following_handle").limit(1000));
+    if(!Array.isArray(data)||seq!==vukFollowsLoadSeq||owner!==state.user?.handle)return;
+    const pendingKey=f=>vukFollowLow(f.follower_handle)===vukFollowLow(owner)&&vukPendingFollows.has(vukFollowLow(f.following_handle));
+    const preserve=f=>pendingKey(f)||(vukFollowChanges.get(vukFollowPairKey(f.follower_handle,f.following_handle))||0)>rev;
+    state.follows=vukUniqueFollowRows(data.filter(f=>!preserve(f)).concat((state.follows||[]).filter(preserve)));
+    lsSet("vuk_follows",state.follows);
+    vukRefreshFollowViews(false);
+  }catch(e){console.warn("[VUK follows] load",e?.code||"",e?.message||"");}
+}
+function vukFollowErrorMessage(error){
+  const code=String(error?.code||error?.status||"");
+  const raw=String(error?.message||"");
+  let message;
+  if(["42P01","PGRST205"].includes(code)||/could not find.*vuk_follows|relation.*does not exist/i.test(raw))message="У Supabase не знайдено таблицю vuk_follows.";
+  else if(["42703","PGRST204"].includes(code)||/column.*does not exist/i.test(raw))message="Структура таблиці vuk_follows не відповідає застосунку.";
+  else if(["42501","401","403"].includes(code)||/row.level security|permission denied|not authorized/i.test(raw))message="Supabase не дозволяє змінити підписку. Потрібно перевірити права таблиці.";
+  else if(code==="23503")message="База не знаходить один з акаунтів у зв’язку підписки.";
+  else if(code==="23502")message="У таблиці підписок є обов’язкове поле без значення.";
+  else if(code==="23505")message="Запис підписки вже існує, але його не вдалося підтвердити.";
+  else if(code==="VUK_VERIFY")message="База не підтвердила зміну підписки. Перевір права читання та запису.";
+  else if(code==="TIMEOUT"||/abort|fetch|network|timeout/i.test(raw))message="Сервер не відповів. Спробуй ще раз.";
+  else message=raw?raw.slice(0,160):"Не вдалося змінити підписку.";
+  return message+(code?" ("+code+")":"");
+}
+function vukRefreshFollowViews(all=true){
+  refreshVukSearchButtons();
+  const pane=document.getElementById("userProfilePane"),search=document.getElementById("searchUsersModal");
+  if(pane&&!pane.classList.contains("hidden")&&pane.dataset.vukProfileHandle&&search?.classList.contains("hidden")){
+    openUserProfile(pane.dataset.vukProfileHandle);
+  }
+  if(all)renderAll();
+}
+async function toggleFollow(targetHandle){
+  if(!state.user?.handle||!targetHandle)return false;
+  const owner=state.user.handle,low=vukFollowLow(targetHandle);
+  if(vukFollowLow(owner)===low||vukPendingFollows.has(low))return false;
+  if(!sb){toast("Немає з’єднання з базою підписок");return false;}
+  const desired=!isFollowing(targetHandle);
+  vukPendingFollows.add(low);vukFollowErrors.delete(low);vukRefreshFollowViews(false);
+  try{
+    let pair=await vukReadFollowPair(owner,targetHandle);
+    if(state.user?.handle!==owner)return false;
+    if(desired&&!pair.length){
+      let me=owner;
+      let target=(state.realUsers||[]).find(u=>vukFollowLow(u.handle)===low)?.handle||targetHandle;
+      try{await vukFollowRequest(sb.from("vuk_follows").insert({follower_handle:me,following_handle:target}));}
+      catch(e){
+        if(String(e?.code)==="23503"){
+          const canonicalMe=await vukFindCanonicalFollowHandle(me),canonicalTarget=await vukFindCanonicalFollowHandle(target);
+          if(state.user?.handle!==owner)return false;
+          if(!canonicalMe||!canonicalTarget||(canonicalMe===me&&canonicalTarget===target))throw e;
+          me=canonicalMe;target=canonicalTarget;
+          await vukFollowRequest(sb.from("vuk_follows").insert({follower_handle:me,following_handle:target}));
+        }else if(String(e?.code)!=="23505")throw e;
+        // A concurrent device may have created the same subscription; read it below.
+      }
+      pair=await vukReadFollowPair(owner,targetHandle);
+    }else if(!desired&&pair.length){
+      // Delete only the exact rows returned by the server, never wildcard-match a handle.
+      for(const row of vukUniqueExactFollowRows(pair)){
+        if(state.user?.handle!==owner)return false;
+        await vukFollowRequest(sb.from("vuk_follows").delete().eq("follower_handle",row.follower_handle).eq("following_handle",row.following_handle));
+      }
+      pair=await vukReadFollowPair(owner,targetHandle);
+    }
+    if(state.user?.handle!==owner)return false;
+    vukReplaceFollowPair(owner,targetHandle,pair);
+    if(!!pair.length!==desired)throw {code:"VUK_VERIFY",message:"Subscription state was not confirmed"};
+    toast(desired?"Ви підписалися на @"+targetHandle+" ✓":"Ви відписалися від @"+targetHandle);
+    return true;
+  }catch(e){
+    if(state.user?.handle!==owner)return false;
+    const message=vukFollowErrorMessage(e);
+    vukFollowErrors.set(low,message);console.warn("[VUK follows]",e?.code||"",e?.message||"");
+    toast(message);return false;
+  }finally{
+    vukPendingFollows.delete(low);
+    if(state.user?.handle===owner)vukRefreshFollowViews();
+  }
+}
+function vukUniqueExactFollowRows(rows){
+  return [...new Map(rows.map(row=>[JSON.stringify([row.follower_handle,row.following_handle]),row])).values()];
+}
+
 
 function openFollowsModal(handle, mode) {
   const handles = mode === "followers" ? getFollowersList(handle) : getFollowingList(handle);
@@ -3387,7 +3477,6 @@ function saveAll() {
 
 let vukSearchSeq=0;
 let vukSearchResults=[];
-const vukPendingFollows=new Set();
 function filterVukUsers(list,query){
   const q=query.trim().toLowerCase().replace(/^@/,"");
   return (list||[]).filter(u=>!q||[u.name,u.handle,u.city,u.region].some(x=>String(x||"").toLowerCase().includes(q)));
@@ -3404,7 +3493,7 @@ function mergeVukUsers(users){
 function refreshVukSearchButtons(){
   document.querySelectorAll("#searchUsersResults [data-vuk-follow]").forEach(btn=>{
     const h=btn.dataset.vukFollow,following=isFollowing(h);
-    btn.textContent=following?"✓ Підписані":"Підписатися";
+    btn.textContent=vukPendingFollows.has(h.toLowerCase())?"Зачекай…":following?"✓ Підписані":"Підписатися";
     btn.classList.toggle("primary",!following);btn.classList.toggle("is-following",following);
     btn.disabled=vukPendingFollows.has(h.toLowerCase());
     btn.setAttribute("aria-pressed",String(following));
@@ -3412,13 +3501,7 @@ function refreshVukSearchButtons(){
 }
 async function toggleVukSearchFollow(btn){
   const h=btn.dataset.vukFollow;if(!h||!state.user)return;
-  const k=h.toLowerCase();if(vukPendingFollows.has(k))return;
-  vukPendingFollows.add(k);
-  try{
-    const pending=toggleFollow(h);
-    refreshVukSearchButtons();
-    await pending;
-  }finally{vukPendingFollows.delete(k);refreshVukSearchButtons();}
+  await toggleFollow(h);
 }
 async function loadRealUsers(query = ""){
   const trimmed=query.trim(),seq=++vukSearchSeq;
@@ -3720,15 +3803,172 @@ async function createVukVideoPoster(file){
     canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
     const ctx=canvas.getContext("2d");if(!ctx)return null;
     ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    return await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.72));
+    return await vukBounded(new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.72)),1200);
   }catch(e){return null;}finally{
     clearTimeout(timer);
     if(video){video.removeAttribute("src");video.load();}
     if(url)URL.revokeObjectURL(url);
   }
 }
-async function uploadPhotoToStorage(file,makePreview=false){
+// 3.7.2: bounded mobile uploads with real progress and resumable TUS for large videos.
+const VUK_VIDEO_LIMIT=50*1024*1024,VUK_TUS_CHUNK=6*1024*1024;
+const VUK_VIDEO_MIMES={mp4:"video/mp4",mov:"video/quicktime",m4v:"video/mp4",webm:"video/webm","3gp":"video/3gpp","3g2":"video/3gpp2",mkv:"video/x-matroska",avi:"video/x-msvideo"};
+function vukVideoMime(file){
+  const type=String(file?.type||"").toLowerCase(),ext=String(file?.name||"").split(".").pop().toLowerCase();
+  return type.startsWith("video/")?type:(VUK_VIDEO_MIMES[ext]||null);
+}
+function vukVideoFile(file){
+  const mime=vukVideoMime(file);
+  if(!mime||file.type===mime)return file;
+  return new File([file],file.name,{type:mime,lastModified:file.lastModified});
+}
+function vukUploadError(message,status=0){const err=new Error(message);err.status=status;return err;}
+function vukUploadFriendly(error){
+  const status=Number(error?.status||error?.statusCode),message=String(error?.message||"");
+  if(status===413||/too large|size limit|maximum allowed|payload too large|entity too large/i.test(message))return "Файл перевищує ліміт сховища. Перевір Global file size limit та ліміт бакета vuk_media.";
+  if(status===415||/mime type|mime-type|unsupported media/i.test(message))return "Сховище не приймає цей тип відео. Перевір дозволені MIME-типи (MP4/MOV) бакета vuk_media.";
+  if(status===401||status===403||/row.level security|not authorized|unauthorized|permission denied/i.test(message))return "Supabase відхилив завантаження через права доступу.";
+  if(status===429)return "Забагато запитів до сховища. Спробуй трохи пізніше.";
+  if(status===409)return "Файл із таким шляхом вже існує. Спробуй замінити вибране відео.";
+  if(status>=500)return "Помилка сервера Supabase ("+status+"). Спробуй ще раз.";
+  if(/timeout|network|abort|connection|fetch/i.test(message))return "З’єднання зірвалося або сервер не відповів. Спробуй ще раз.";
+  return (message||"Невідома помилка завантаження").slice(0,220);
+}
+function vukStorageHost(){
+  const u=new URL(SUPABASE_URL);
+  if(/^[a-z0-9-]+\.supabase\.co$/i.test(u.hostname))u.hostname=u.hostname.replace(".supabase.co",".storage.supabase.co");
+  return u.origin;
+}
+function vukSafeTusUrl(location,base){
+  try{
+    const url=new URL(location,base),allowed=[new URL(SUPABASE_URL).origin,vukStorageHost()];
+    return allowed.includes(url.origin)&&url.protocol==="https:"&&url.pathname.startsWith("/storage/v1/upload/resumable/")&&!url.username&&!url.password?url.href:null;
+  }catch(e){return null;}
+}
+async function vukUploadHeaders(){
+  let token=SUPABASE_KEY;
+  try{const session=await vukBounded(sb.auth?.getSession?.()||Promise.resolve(null),1200);if(session?.data?.session?.access_token)token=session.data.session.access_token;}catch(e){}
+  return {apikey:SUPABASE_KEY,Authorization:"Bearer "+token};
+}
+function vukStorageRequest(method,url,headers={},body=null,progress=null,stall=45000){
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();let timer,done=false;
+    const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(result);};
+    const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{finish(vukUploadError("Upload timeout"));xhr.abort();},stall);};
+    try{
+      xhr.open(method,url,true);
+      for(const [k,v] of Object.entries(headers))xhr.setRequestHeader(k,v);
+      if(xhr.upload)xhr.upload.onprogress=e=>{reset();if(progress)progress(e.loaded,e.total);};
+      xhr.onprogress=reset;
+      xhr.onload=()=>{
+        let message=xhr.statusText||"HTTP "+xhr.status;
+        if(xhr.status<200||xhr.status>=300){try{const data=JSON.parse(xhr.responseText);message=data.message||data.error||message;let code=Number(data.statusCode);if(Number.isFinite(code)&&code>=400){finish(vukUploadError(message,code));return;}}catch(e){}finish(vukUploadError(message,xhr.status));return;}
+        finish(null,{status:xhr.status,header:name=>xhr.getResponseHeader(name)});
+      };
+      xhr.onerror=()=>finish(vukUploadError("Network error"));
+      xhr.onabort=()=>finish(vukUploadError("Upload aborted"));
+      reset();xhr.send(body);
+    }catch(e){finish(e);}
+  });
+}
+function vukStorageObjectUrl(path){return new URL(SUPABASE_URL).origin+"/storage/v1/object/"+encodeURIComponent(STORAGE_BUCKET)+"/"+path.split("/").map(encodeURIComponent).join("/");}
+function vukUploadPause(ms){return new Promise(r=>setTimeout(r,ms));}
+function vukUploadRetryable(error){return !error.status||[408,409,423,429].includes(error.status)||error.status>=500;}
+async function vukStandardVideoUpload(file,path,headers,progress){
+  await vukStorageRequest("POST",vukStorageObjectUrl(path),{...headers,"Content-Type":vukVideoMime(file)||file.type||"application/octet-stream","Cache-Control":"max-age=31536000","x-upsert":"false"},file,(loaded)=>progress?.(loaded,file.size,"Завантаження відео"));
+  progress?.(file.size,file.size,"Відео завантажено");
+}
+async function vukTusVideoUpload(file,path,headers,session,onSession,progress){
+  const endpoint=vukStorageHost()+"/storage/v1/upload/resumable",tus={...headers,"Tus-Resumable":"1.0.0"};
+  let location=session.url&&vukSafeTusUrl(session.url,endpoint),offset=0;
+  const setLocation=url=>{session.url=url;onSession?.(session);};
+  const getOffset=async()=>{
+    const response=await vukStorageRequest("HEAD",location,tus);
+    const value=response.header("Upload-Offset"),length=response.header("Upload-Length");
+    if(value===null||value===""||!Number.isSafeInteger(Number(value))||Number(value)<0||Number(value)>file.size||(length!==null&&Number(length)!==file.size))throw vukUploadError("Invalid upload offset");
+    return Number(value);
+  };
+  if(location){
+    try{offset=await getOffset();}
+    catch(e){if([404,410].includes(e.status)){location=null;setLocation(null);}else throw e;}
+  }
+  if(!location){
+    const meta={bucketName:STORAGE_BUCKET,objectName:path,contentType:vukVideoMime(file)||file.type,cacheControl:"31536000"};
+    const metadata=Object.entries(meta).map(([k,v])=>k+" "+btoa(String(v))).join(",");
+    let result;
+    try{result=await vukStorageRequest("POST",endpoint,{...tus,"Upload-Length":String(file.size),"Upload-Metadata":metadata,"x-upsert":"false"});}
+    catch(e){e.tusCreation=true;throw e;}
+    location=vukSafeTusUrl(result.header("Location"),endpoint);
+    if(!location){const error=vukUploadError("Upload endpoint did not return a valid Location");error.tusCreation=true;throw error;}
+    setLocation(location);
+  }
+  progress?.(offset,file.size,"Завантаження відео частинами");
+  let failures=0;
+  while(offset<file.size){
+    const start=offset,part=file.slice(start,Math.min(file.size,start+VUK_TUS_CHUNK));
+    try{
+      const response=await vukStorageRequest("PATCH",location,{...tus,"Upload-Offset":String(start),"Content-Type":"application/offset+octet-stream"},part,loaded=>progress?.(Math.min(start+loaded,file.size),file.size,"Завантаження відео частинами"));
+      const next=response.header("Upload-Offset");
+      if(next===null||next===""||Number(next)!==start+part.size){offset=await getOffset();if(offset<=start)throw vukUploadError("Invalid upload offset");}
+      else offset=Number(next);
+      failures=0;progress?.(offset,file.size,"Завантаження відео частинами");
+    }catch(e){
+      if(!vukUploadRetryable(e)||++failures>3)throw e;
+      progress?.(start,file.size,"Відновлюю з’єднання…");await vukUploadPause(failures*1500);
+      try{offset=await getOffset();if(offset>start)failures=0;}
+      catch(headError){if(!vukUploadRetryable(headError))throw headError;offset=start;}
+    }
+  }
+  progress?.(file.size,file.size,"Відео завантажено");
+}
+async function vukUploadVideoFile(file,makePreview,opts={}){
+  file=vukVideoFile(file);
+  if(!file.size)throw vukUploadError("Відеофайл порожній");
+  if(file.size>VUK_VIDEO_LIMIT)throw vukUploadError("Файл перевищує ліміт 50 МБ",413);
+  const ext=(file.name.split(".").pop()||"mp4").replace(/[^a-zA-Z0-9]/g,"")||"mp4";
+  const fingerprint=[file.name,file.size,file.lastModified,file.type].join("|");
+  let session=opts.session;
+  if(!session||session.fingerprint!==fingerprint||!/^videos\/[a-zA-Z0-9_.]+$/.test(session.path||"")){
+    const token=Date.now()+"_"+Math.random().toString(36).slice(2,9);
+    session={fingerprint,path:"videos/"+token+"."+ext,url:null};
+    const headers=await vukUploadHeaders();
+    if(makePreview){
+      opts.onProgress?.(0,file.size,"Готую обкладинку…");
+      // Preview is optional and cannot block the actual video upload.
+      const preview=await vukBounded(createVukVideoPoster(file),5500);
+      if(preview&&preview.size){
+        const previewPath="videos/vuk33_"+token+"_preview";
+        try{
+          await vukStorageRequest("POST",vukStorageObjectUrl(previewPath),{...headers,"Content-Type":"image/jpeg","Cache-Control":"max-age=31536000","x-upsert":"false"},preview,null,10000);
+          session.path="videos/vuk33_"+token+"_full."+ext;
+        }catch(e){}
+      }
+    }
+    opts.onSession?.(session);
+  }
+  const headers=await vukUploadHeaders(),progress=opts.onProgress;
+  if(file.size>VUK_TUS_CHUNK){
+    try{await vukTusVideoUpload(file,session.path,headers,session,opts.onSession,progress);}
+    catch(e){
+      // Compatibility fallback only when the resumable endpoint itself cannot be reached.
+      // Authorization, bucket limits and MIME errors are never bypassed.
+      if(!session.url&&e.tusCreation&&[0,404,405,501].includes(e.status||0)){
+        progress?.(0,file.size,"Завантажую звичайним способом…");
+        await vukStandardVideoUpload(file,session.path,headers,progress);
+      }else throw e;
+    }
+  }else await vukStandardVideoUpload(file,session.path,headers,progress);
+  const url=sb.storage.from(STORAGE_BUCKET).getPublicUrl(session.path).data?.publicUrl;
+  if(!url)throw vukUploadError("Supabase не повернув посилання на відео");
+  return url;
+}
+
+async function uploadPhotoToStorage(file,makePreview=false,opts={}){
   if(!sb||!file)return null;
+  if(vukVideoMime(file)){
+    try{return await vukUploadVideoFile(file,makePreview,opts);}
+    catch(e){const message=vukUploadFriendly(e);opts.onError?.(message);toast(message);return null;}
+  }
   try{
     const original=file;
     const isVideo=file.type.startsWith("video/");
@@ -5238,10 +5478,20 @@ async function vukStudioDBWrite(owner,record){
     tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false);
   }catch(e){resolve(false);}});
 }
+function vukStudioUploadUi(loaded,total,label,error=""){
+  const panel=document.getElementById("vukUploadPanel"),bar=document.getElementById("vukUploadProgress");
+  panel.classList.remove("hidden");
+  document.getElementById("vukUploadLabel").textContent=label;
+  const percent=total>0?Math.min(100,Math.max(0,Math.round(loaded/total*100))):null;
+  document.getElementById("vukUploadPercent").textContent=percent===null?"":percent+"%";
+  if(percent===null)bar.removeAttribute("value");else bar.value=percent;
+  const note=document.getElementById("vukUploadError");note.textContent=error;note.classList.toggle("hidden",!error);
+}
+function vukStudioHideUpload(){document.getElementById("vukUploadPanel").classList.add("hidden");}
 function vukStudioSetStatus(text){document.getElementById("vukStudioStatus").textContent=text;}
 function vukStudioSnapshot(){
   const fields=Object.fromEntries(vukStudioFields.map(id=>[id,document.getElementById(id).value]));
-  return {version:1,savedAt:Date.now(),postId:vukStudioPostId,type:state.createType,fields,items:vukStudioItems.map(({file,rotation,filter,uploaded})=>({file,rotation,filter,uploaded:uploaded||null}))};
+  return {version:1,savedAt:Date.now(),postId:vukStudioPostId,type:state.createType,fields,items:vukStudioItems.map(({file,rotation,filter,uploaded,uploadSession})=>({file,rotation,filter,uploaded:uploaded||null,uploadSession:uploadSession||null}))};
 }
 async function vukStudioSaveDraft(showToast=false){
   const owner=vukStudioOwner;if(!owner||owner!==vukStudioGetOwner())return false;
@@ -5251,7 +5501,7 @@ async function vukStudioSaveDraft(showToast=false){
     localStorage.setItem("vuk_studio_draft_"+owner,JSON.stringify({...draft,mediaCount:draft.items.length,items:[]}));textOK=true;
   }catch(e){}
   const fullOK=await vukStudioDBWrite(owner,draft);
-  if(vukStudioOwner===owner&&!vukStudioBusy){
+  if(vukStudioOwner===owner&&!vukStudioBusy&&draft.postId===vukStudioPostId){
     const msg=fullOK||(!draft.items.length&&textOK)?"Збережено на пристрої":textOK?"Збережено лише текст":"Не вдалося зберегти";
     vukStudioSetStatus(msg);
     if(showToast)toast(msg);
@@ -5268,8 +5518,9 @@ async function vukStudioDeleteDraft(owner){
   try{localStorage.setItem("vuk_studio_draft_"+owner,JSON.stringify({cleared:true,savedAt:Date.now()}));}catch(e){}
   if(await vukStudioDBWrite(owner,null)){try{localStorage.removeItem("vuk_studio_draft_"+owner);}catch(e){}}
 }
-function vukStudioItem(file,rotation=0,filter="original",uploaded=null){
-  return {file,url:URL.createObjectURL(file),rotation:((Number(rotation)||0)%360+360)%360,filter:VUK_STUDIO_FILTERS[filter]?filter:"original",uploaded};
+function vukStudioItem(file,rotation=0,filter="original",uploaded=null,uploadSession=null){
+  file=vukVideoMime(file)?vukVideoFile(file):file;
+  return {file,url:URL.createObjectURL(file),rotation:((Number(rotation)||0)%360+360)%360,filter:VUK_STUDIO_FILTERS[filter]?filter:"original",uploaded,uploadSession};
 }
 function vukStudioRelease(){
   for(const item of vukStudioItems)if(item.url)URL.revokeObjectURL(item.url);
@@ -5277,7 +5528,7 @@ function vukStudioRelease(){
 }
 function vukStudioSetType(type,clearIncompatible=true){
   type=type==="video"?"video":"post";
-  if(clearIncompatible&&vukStudioItems.length&&(vukStudioItems[0].file.type.startsWith("video/")!==(type==="video"))){
+  if(clearIncompatible&&vukStudioItems.length&&(!!vukVideoMime(vukStudioItems[0].file)!==(type==="video"))){
     if(!confirm("Змінити тип публікації та очистити вибрані файли?"))return;
     vukStudioRelease();
   }
@@ -5285,8 +5536,8 @@ function vukStudioSetType(type,clearIncompatible=true){
   document.getElementById("typePostBtn").classList.toggle("active",type==="post");
   document.getElementById("typeVideoBtn").classList.toggle("active",type==="video");
   document.getElementById("createMusic").classList.toggle("hidden",type!=="video");
-  const input=document.getElementById("createPhotoInput");input.accept=type==="video"?"video/*":"image/*";input.multiple=type==="post";
-  document.getElementById("vukPickMediaText").textContent=type==="video"?"Обрати відео":"Обрати фото (до 10)";
+  const input=document.getElementById("createPhotoInput");input.accept=type==="video"?"video/*,.mp4,.mov,.m4v,.webm,.3gp,.3g2":"image/*";input.multiple=type==="post";
+  document.getElementById("vukPickMediaText").textContent=type==="video"?"Обрати відео (до 50 МБ)":"Обрати фото (до 10)";
   vukStudioRender();
 }
 function vukStudioEditable(item){return item&&["image/jpeg","image/png","image/webp"].includes(item.file.type);}
@@ -5298,7 +5549,7 @@ function vukStudioRender(){
   document.getElementById("replaceMediaBtn").disabled=vukStudioBusy||(state.createType==="post"&&vukStudioItems.length>=10);
   if(!has){pr.innerHTML="";return;}
   vukStudioIndex=Math.min(vukStudioItems.length-1,Math.max(0,vukStudioIndex));
-  const item=vukStudioItems[vukStudioIndex],video=item.file.type.startsWith("video/");
+  const item=vukStudioItems[vukStudioIndex],video=!!vukVideoMime(item.file);
   const source=escapeHtml(item.url),filter=VUK_STUDIO_FILTERS[item.filter].css;
   if(video){
     pr.innerHTML=`<div class="vuk-studio-stage"><video src="${source}" controls muted playsinline preload="metadata"></video></div><div class="vuk-studio-head" style="margin-top:6px;"><span class="vuk-studio-status">${escapeHtml(item.file.name)} · ${(item.file.size/1048576).toFixed(1)} МБ</span></div>`;
@@ -5312,7 +5563,7 @@ function vukStudioRender(){
     ${editable?`<div class="vuk-studio-filters" style="margin-top:6px;">${Object.entries(VUK_STUDIO_FILTERS).map(([key,f])=>`<button type="button" class="${item.filter===key?"active":""}" data-studio-filter="${key}">${f.label}</button>`).join("")}</div>`:""}`;
 }
 function clearSelectedMedia(){
-  vukStudioRelease();state.createPhotoFile=null;state.createPhotoData=null;
+  vukStudioRelease();vukStudioHideUpload();state.createPhotoFile=null;state.createPhotoData=null;
   document.getElementById("createPhotoInput").value="";vukStudioRender();
 }
 function vukStudioResetFields(){
@@ -5331,7 +5582,7 @@ async function vukStudioOpen(){
     if(draft&&!draft.cleared){
       vukStudioPostId=typeof draft.postId==="string"?draft.postId:null;
       for(const id of vukStudioFields)if(typeof draft.fields?.[id]==="string")document.getElementById(id).value=draft.fields[id];
-      for(const it of (draft.items||[]).slice(0,10))if(it.file instanceof Blob&&typeof it.file.name==="string")vukStudioItems.push(vukStudioItem(it.file,it.rotation,it.filter,it.uploaded));
+      for(const it of (draft.items||[]).slice(0,10))if(it.file instanceof Blob&&typeof it.file.name==="string")vukStudioItems.push(vukStudioItem(it.file,it.rotation,it.filter,it.uploaded,it.uploadSession));
       vukStudioSetType(draft.type,false);vukStudioSetStatus(draft.mediaCount&&!vukStudioItems.length?"Відновлено лише текст":"Чернетку відновлено");
     }else vukStudioSetStatus("На цьому пристрої");
   }
@@ -5346,8 +5597,9 @@ document.getElementById("removeMediaBtn").addEventListener("click",()=>{if(!vukS
 document.getElementById("createPhotoInput").addEventListener("change",e=>{
   const files=[...e.target.files];e.target.value="";
   if(vukStudioBusy||!files.length)return;
-  const videos=files.filter(f=>f.type.startsWith("video/")),images=files.filter(f=>f.type.startsWith("image/"));
-  if(videos.length){if(files.length!==1)return toast("Обери одне відео окремо від фото");vukStudioRelease();vukStudioItems.push(vukStudioItem(videos[0]));vukStudioSetType("video",false);}
+  const videos=files.filter(f=>vukVideoMime(f)),images=files.filter(f=>f.type.startsWith("image/")&&!vukVideoMime(f));
+  vukStudioHideUpload();
+  if(videos.length){if(files.length!==1)return toast("Обери одне відео окремо від фото");if(!videos[0].size)return toast("Відеофайл порожній");if(videos[0].size>VUK_VIDEO_LIMIT)return toast("Відео більше 50 МБ");vukStudioRelease();vukStudioItems.push(vukStudioItem(videos[0]));vukStudioSetType("video",false);}
   else if(images.length){
     if(state.createType==="video"){vukStudioRelease();vukStudioSetType("post",false);}
     const remaining=10-vukStudioItems.length;
@@ -5414,36 +5666,52 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
   const owner=vukStudioGetOwner(),author={...state.user},type=state.createType,fields=Object.fromEntries(vukStudioFields.map(id=>[id,document.getElementById(id).value.trim()]));
   const text=fields.createText,o1=fields.pollOpt1,o2=fields.pollOpt2,items=[...vukStudioItems];
   if((o1&&!o2)||(!o1&&o2))return toast("Додай обидва варіанти опитування");
-  if(type==="video"&&(!items.length||!items[0].file.type.startsWith("video/")))return toast("Спочатку обери відео");
+  if(type==="video"&&(!items.length||!vukVideoMime(items[0].file)))return toast("Спочатку обери відео");
   if(!text&&!items.length&&!(o1&&o2))return toast("Додай текст, фото або опитування");
   if(!sb)return toast("Немає з'єднання з базою. Збережи чернетку.");
   const btn=document.getElementById("publishPostBtn"),originalLabel=btn.innerHTML;
   vukStudioLock(true);clearTimeout(vukStudioDraftTimer);
+  let errorDetail="";
+  vukStudioUploadUi(0,0,"Підготовка…");
   try{
     btn.textContent="Підготовка…";
     if(!vukStudioPostId)vukStudioPostId="p"+Date.now()+Math.random().toString(36).slice(2,5);
-    await vukStudioSaveDraft();
+    // Saving a large local draft must not indefinitely block the network upload.
+    vukStudioSaveDraft().catch(()=>{});
     const urls=[];
     for(let i=0;i<items.length;i++){
       const item=items[i];btn.textContent="Завантаження "+(i+1)+"/"+items.length+"…";
-      if(!item.uploaded){const file=await vukStudioExport(item);item.uploaded=await uploadPhotoToStorage(file,true);}
+      if(!item.uploaded){
+        const file=await vukStudioExport(item);
+        item.uploaded=await uploadPhotoToStorage(file,true,{
+          session:item.uploadSession,
+          onSession:session=>{item.uploadSession=session;},
+          onProgress:(loaded,total,label)=>{vukStudioUploadUi(loaded,total,label);},
+          onError:message=>{errorDetail=message;}
+        });
+      }
       if(!item.uploaded)throw new Error("upload");
       urls.push(item.uploaded);
       if(owner!==vukStudioGetOwner())throw new Error("account");
     }
-    btn.textContent="Публікація…";
+    btn.textContent="Публікація…";vukStudioUploadUi(0,0,"Зберігаю публікацію…");
     const chosenRegion=fields.createRegion;
     const newPost={id:vukStudioPostId,type,author:author.name,handle:author.handle,city:author.city||chosenRegion,region:chosenRegion,color:"#0057B7",grad:"linear-gradient(160deg,#0057B7 0%,#091529 60%,#000000 100%)",music:fields.createMusic||"Оригінальний звук ВУК",time:"щойно",createdAt:new Date().toISOString(),text,image:vukPackGallery(urls),likes:0,views:0,liked:false,saved:false,comments:[],poll:o1&&o2?{options:[{text:o1,votes:0},{text:o2,votes:0}],votedIndex:null}:null};
-    if(owner!==vukStudioGetOwner()||!await syncPostToSupabase(newPost))throw new Error("publish");
+    if(owner!==vukStudioGetOwner())throw new Error("account");
+    if(!await syncPostToSupabase(newPost)){errorDetail="Файл завантажено, але база не зберегла публікацію. Спробуй опублікувати ще раз.";throw new Error("publish");}
     state.posts=state.posts.filter(p=>p.id!==newPost.id);state.posts.unshift(newPost);
-    saveAll();vukStudioResetFields();await vukStudioDeleteDraft(owner);
+    saveAll();vukStudioResetFields();vukBounded(vukStudioDeleteDraft(owner),1800).catch(()=>{});
     vukStudioLock(false);btn.innerHTML=originalLabel;vukStudioSetStatus("На цьому пристрої");document.getElementById("createModal").classList.add("hidden");
-    if(type==="post"){state.feedMode="forYou";state.region=chosenRegion;vukResetFeedOrder();}
+    state.region=chosenRegion;
+    if(type==="post"){state.feedMode="forYou";vukResetFeedOrder();}
     switchTab(type==="video"?"video":"feed");document.getElementById("mainContent").scrollTop=0;
+    if(type==="video")document.getElementById("viewVideo").scrollTop=0;
     toast("Опубліковано!");
   }catch(e){
     vukStudioLock(false);btn.innerHTML=originalLabel;vukStudioRender();
-    const saved=await vukStudioSaveDraft();toast(saved?"Не вдалося опублікувати. Чернетка залишилася — спробуй ще раз.":"Не вдалося опублікувати. Фото поки в студії — не закривай застосунок.");
+    const message=errorDetail||"Не вдалося опублікувати. Перевір інтернет або спробуй ще раз.";
+    vukStudioUploadUi(0,0,"Завантаження не завершено",message);
+    vukStudioSaveDraft().catch(()=>{});toast(message);
   }finally{if(vukStudioBusy)vukStudioLock(false);btn.innerHTML=originalLabel;}
 });
 
@@ -6902,6 +7170,7 @@ function openUserProfile(handle) {
   const loc = u.city && u.region && u.city !== u.region ? `${u.city} (${u.region})` : (u.city || u.region || "Україна");
   const userPosts = state.posts.filter(p => (p.handle || "").toLowerCase() === low);
 
+  document.getElementById("userProfilePane").dataset.vukProfileHandle=u.handle;
   document.getElementById("userProfileHeader").textContent = "@" + u.handle;
   const userProfileMarkup = `
     <div class="profile-head">
@@ -6916,10 +7185,11 @@ function openUserProfile(handle) {
           </div>`;
         })()}
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-          <button class="pill-btn ${isFollowing(u.handle) ? '' : 'primary'}" onclick="toggleFollow('${escapeHtml(u.handle)}')">${isFollowing(u.handle) ? '✓ Ви підписані' : '+ Підписатися'}</button>
+          <button type="button" class="pill-btn ${isFollowing(u.handle) ? '' : 'primary'}" data-vuk-profile-follow="${escapeHtml(u.handle)}" onclick="toggleFollow(this.dataset.vukProfileFollow)" ${vukPendingFollows.has(low)?"disabled":""} aria-pressed="${isFollowing(u.handle)}">${vukPendingFollows.has(low)?"Зачекай…":isFollowing(u.handle) ? '✓ Ви підписані' : '+ Підписатися'}</button>
           <button class="pill-btn primary" onclick="document.getElementById('userProfilePane').classList.add('hidden');openChat('${escapeHtml(u.handle)}')">💬 Написати</button>
         </div>
       </div>
+      ${vukFollowErrors.has(low)?'<div class="vuk-follow-error" role="alert">'+escapeHtml(vukFollowErrors.get(low))+'</div>':""}
       <div class="vuk-profile-info">
         <div class="vuk-profile-name" style="font-weight:800;">${escapeHtml(u.name || u.handle)}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(u.handle)} • ${escapeHtml(loc)}</div>
@@ -7086,7 +7356,7 @@ document.getElementById("storyMediaInput")?.addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
   storyMediaFile = file;
-  const isVid = file.type.startsWith("video/");
+  const isVid = !!vukVideoMime(file);
   const pr = document.getElementById("storyMediaPreview");
   if (isVid) {
     const url = URL.createObjectURL(file);
@@ -7111,7 +7381,7 @@ document.getElementById("publishStoryBtn")?.addEventListener("click", async () =
   btn.disabled = true;
   btn.textContent = "Публікація...";
 
-  const isVid = storyMediaFile && storyMediaFile.type.startsWith("video/");
+  const isVid = storyMediaFile && !!vukVideoMime(storyMediaFile);
   let mediaUrl = storyMediaData || null;
   if (storyMediaFile && sb) {
     const uploaded = await uploadPhotoToStorage(storyMediaFile);
