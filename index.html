@@ -2285,6 +2285,43 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 #createStoryModal.vuk-story-editor-busy .vuk-story-editor-icon,#createStoryModal.vuk-story-editor-busy .vuk-story-editor-caption{opacity:.5;pointer-events:none;}
 @media(max-width:350px){#createStoryModal .vuk-story-editor-top{padding-left:8px;padding-right:8px;gap:6px;}#createStoryModal .vuk-story-editor-tools{gap:4px;}#createStoryModal .vuk-story-editor-title{font-size:13px;}#createStoryModal .vuk-story-palette{gap:5px;}}
 
+/* 3.8.24 – named likes and public reposts */
+.post-actions .act-group{gap:5px!important;min-width:0;}
+.post-actions .act-group:first-child{flex:0 1 auto;}
+.post-actions .act-group:last-child{gap:4px!important;}
+.vuk-engage-unit{display:inline-flex;align-items:center;gap:0;flex-shrink:0;color:var(--text);}
+.vuk-engage-unit.is-liked{color:#ff4268;}
+.vuk-engage-unit.is-reposted{color:#42caa1;}
+.vuk-engage-icon,.vuk-engage-count{border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 2px;cursor:pointer;}
+.vuk-engage-icon{min-width:30px;}
+.vuk-engage-icon svg{width:24px;height:24px;flex-shrink:0;}
+.vuk-engage-count{min-width:22px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
+.vuk-engage-icon:disabled{opacity:.45;}
+.vuk-engage-rail{flex-direction:column;gap:0;color:#fff;text-shadow:0 1px 4px #0009;}
+.vuk-engage-rail .vuk-engage-icon{min-width:48px;min-height:34px;}
+.vuk-engage-rail .vuk-engage-icon svg{width:28px;height:28px;filter:drop-shadow(0 1px 3px #0008);}
+.vuk-engage-rail .vuk-engage-count{min-height:25px;min-width:48px;font-size:12px;}
+.video-card .video-rail{gap:3px;}
+#vukEngagementModal{z-index:157;}
+#vukEngagementModal .sheet{max-height:min(76%,620px);}
+#vukEngagementModal .sheet-body{min-height:0;overflow:auto;padding-bottom:calc(16px + var(--sab,0px));}
+.vuk-engage-tabs{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);}
+.vuk-engage-tabs button{flex:1;border-radius:9px;min-height:42px;background:var(--surface);color:var(--muted);font-size:14px;font-weight:650;}
+.vuk-engage-tabs button[aria-pressed="true"]{background:var(--blue);color:#fff;}
+.vuk-engage-note{font-size:13px;color:var(--muted);line-height:1.45;}
+.vuk-engage-error{color:#ff6b84;}
+.vuk-engage-row{display:flex;align-items:center;text-align:left;width:100%;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text);background:transparent;}
+.vuk-engage-row .avatar,.vuk-engage-mini{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;}
+.vuk-engage-mini{background:var(--surface);color:var(--blue);font-size:21px;border-radius:10px;}
+.vuk-engage-row>div:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.vuk-engage-row strong,.vuk-engage-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vuk-engage-row strong{font-size:14px;}
+.vuk-engage-row small{font-size:12px;color:var(--muted);}
+.vuk-engage-row>span{font-size:22px;color:var(--muted);}
+.vuk-profile-reposts-btn{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 14px 12px;width:calc(100% - 28px);min-height:44px;}
+.vuk-profile-reposts-btn svg{width:20px;height:20px;}
+@media(max-width:350px){.post-actions .act-group{gap:2px!important;}.vuk-engage-icon svg{width:22px;height:22px;}.vuk-engage-icon{min-width:25px;}.vuk-engage-count{min-width:18px;font-size:12px;}.post-actions button.act-btn{min-width:34px!important;}}
+
 /* 3.8.23 — artist submissions and simplified rights form. */
 #vukMusicHubModal{z-index:180;justify-content:stretch;background:var(--bg);min-height:0;}
 #vukMusicHubModal .sheet{width:100%;height:100%;max-height:100%!important;border:0;border-radius:0;min-height:0;box-shadow:none;background:var(--bg);}
@@ -2526,7 +2563,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.23</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.24</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2717,6 +2754,20 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div class="chat-input-bar">
         <input id="commentInput" class="input" placeholder="Написати коментар...">
         <button id="sendCommentBtn" class="pill-btn primary">Надісл.</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vukEngagementModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vukEngagementTitle" onclick="if(event.target===this)closeOverlay('vukEngagementModal')">
+    <div class="sheet">
+      <div class="sheet-head"><span id="vukEngagementTitle">Реакції на публікацію</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vukEngagementModal')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div id="vukEngagementTabs" class="vuk-engage-tabs" role="group" aria-label="Тип реакцій"><button type="button" data-vuk-engage-tab="like" aria-pressed="true">Вподобання</button><button type="button" data-vuk-engage-tab="repost" aria-pressed="false">Репости</button></div>
+      <div class="sheet-body">
+        <p id="vukEngagementLegacy" class="vuk-engage-note hidden"></p>
+        <div id="vukEngagementStatus" role="status" aria-live="polite" class="vuk-engage-note"></div>
+        <div id="vukEngagementRows"></div>
+        <button type="button" id="vukEngagementMore" class="pill-btn hidden">Показати ще</button>
+        <button type="button" id="vukEngagementRetry" class="pill-btn primary hidden">Повторити</button>
       </div>
     </div>
   </div>
@@ -5213,19 +5264,11 @@ function vukLoadFeedPosts(){
     if(postsRes.error||!Array.isArray(postsRes.data))return false;
     if (!postsRes.error && Array.isArray(postsRes.data)) {
       setDbStatus(true);
-      state.posts = postsRes.data.map(r => ({
-        id: r.id, type: r.type, author: r.author, handle: r.handle,
-        city: r.city, region: r.region, color: r.color || "#0057B7",
-        grad: r.grad || "linear-gradient(160deg, #003a80 0%, #0a192f 55%, #000000 100%)",
-        music: r.music || "Оригінальний звук ВУК",
-        time: formatAgo(r.created_at), createdAt:r.created_at, text: r.text, image: r.image || null,
-        likes: r.likes || 0,
-        views: r.views || 0,
-        liked: state.likedIds.has(r.id),
-        saved: state.savedIds.has(r.id),
-        comments: Array.isArray(r.comments) ? r.comments : [],
-        poll: r.poll || null
-      }));
+      const previous=new Map(state.posts.map(p=>[String(p.id),p]));
+      state.posts=postsRes.data.map(r=>vukEngagementRow(r,previous.get(String(r.id))));
+      const extra=previous.get(String(vukOpenPostId));
+      if(extra?.vukExtraPost&&!state.posts.some(p=>p.id===extra.id))state.posts.push(extra);
+      if(state.user){vukScheduleRender();await vukRefreshPostEngagement(postsRes.data.map(r=>r.id));}
     }
 
 
@@ -5320,7 +5363,7 @@ async function syncPostToSupabase(p) {
       id: p.id, type: p.type, author: p.author, handle: p.handle,
       city: p.city, region: p.region, color: p.color || "#0057B7",
       grad: p.grad || "", music: p.music || "", text: p.text,
-      image: p.image || null, likes: p.likes || 0, views: p.views || 0,
+      image: p.image || null, likes: Math.max(0,Number(p.legacyLikes??p.likes)||0), views: p.views || 0,
       comments: p.comments || [], poll: p.poll || null
     });
     if(res.error)return false;setDbStatus(true);return true;
@@ -5349,7 +5392,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -5400,7 +5443,7 @@ function vukAuthError(e){
 function vukClearLocalForOtherOwner(handle){
   const old=String(lsGet("vuk_local_owner",vukOldLocalOwner)||"").toLowerCase();
   if(old===String(handle).toLowerCase())return;
-  vukResetStoryExperience();
+  vukResetStoryExperience();vukEngagementClose();
   // Не переносимо локальні приватні дані між різними акаунтами.
   // Серверні профілі й повідомлення не змінюються.
   state.chats={};state.unreadChats={};state.notifications=[];state.likedIds=new Set();state.savedIds=new Set();
@@ -5635,7 +5678,7 @@ function filteredPosts(type) {
   const archivedSet=new Set(lsGet("vuk_archived_ids",[])),blocked=getBlockedUsers();
   const mode=type==="post"?state.feedMode:"forYou";
   const region=type==="post"&&mode==="popular"&&state.region==="Вся Україна"?(state.user?.region||state.user?.city||state.region):state.region;
-  const list=state.posts.filter(p=>p.type===type&&!archivedSet.has(p.id)&&!blocked.has((p.handle||"").toLowerCase())&&(region==="Вся Україна"||(p.region||p.city)===region));
+  const list=state.posts.filter(p=>p.type===type&&!p.vukExtraPost&&!archivedSet.has(p.id)&&!blocked.has((p.handle||"").toLowerCase())&&(region==="Вся Україна"||(p.region||p.city)===region));
   if(type!=="post")return list;
   const orderKey=[state.user?.handle,state.region,region,mode].join("|");
   const ranked=vukRankPosts(list,mode,state.user,state.follows||[],state.posts);
@@ -6085,8 +6128,9 @@ function renderPostCard(p,deferMedia=false) {
       ${p.poll || String(p.text || "").length>55 || String(p.text || "").split("\n").length>2 ? `<button type="button" class="vuk-feed-more" data-vuk-post="${escapeHtml(p.id)}">${p.poll ? "Відкрити опитування" : "Читати далі"} ›</button>` : ""}
       <div class="post-actions">
         <div class="act-group" style="gap:18px;">
-          <button class="act-btn ${p.liked ? "liked" : ""}" aria-label="Вподобати" aria-pressed="${!!p.liked}" onclick="toggleLike('${p.id}')">${VUK_ICONS.heart(p.liked)}<span>${p.likes}</span></button>
+          ${vukEngagementMarkup(p,"like")}
           <button class="act-btn" aria-label="Коментарі" onclick="openComments('${p.id}')">${VUK_ICONS.comment}<span>${(p.comments || []).length}</span></button>
+          ${vukEngagementMarkup(p,"repost")}
           <button class="act-btn" aria-label="Поділитися" onclick="openShare('${p.id}')">${VUK_ICONS.share}</button>
         </div>
         <div class="act-group" style="gap:12px;">
@@ -6163,7 +6207,7 @@ function vukWatchFeedViews(list){
   vukSyncFeedObserver(vukFeedObserver,vukFeedViewObserved,desired);
 }
 function vukFeedSignature(p){
-  return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.type];
+  return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.reposts,p.reposted,vukEngagementReady(p),vukEngagementBusy(p),p.type];
 }
 let vukFeedResizeObserver=null,vukFeedStoryObserved=null,vukFeedFirstObserved=null;
 function vukFirstPhotoLimit(pageHeight,storyHeight,cardHeight,mediaHeight){
@@ -6300,9 +6344,10 @@ function renderVukVideoCard(v){
         <div class="music-pill">🎵 ${escapeHtml(v.music || "Оригінальний звук ВУК")}</div>
       </div>
       <div class="video-rail">
-        <button class="rail-btn ${v.liked ? "is-liked" : ""}" aria-label="Вподобати" onclick="toggleLike('${v.id}')">${VUK_ICONS.heart(v.liked)}<span>${v.likes}</span></button>
+        ${vukEngagementMarkup(v,"like",true)}
         <button class="rail-btn" onclick="openComments('${v.id}')">${VUK_ICONS.comment}<span>${(v.comments || []).length}</span></button>
         <div class="rail-btn" style="cursor:default;">${VUK_ICONS.eye}<span>${v.views || 0}</span></div>
+        ${vukEngagementMarkup(v,"repost",true)}
         <button class="rail-btn" onclick="openShare('${v.id}')">${VUK_ICONS.share}<span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')">${VUK_ICONS.bookmark(v.saved)}</button>
         ${canManagePost(v) ? `
@@ -6313,14 +6358,164 @@ function renderVukVideoCard(v){
     </section>`;
 }
 function vukHaptic(){try{if(navigator.vibrate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)navigator.vibrate(8);}catch(e){}}
-function toggleLike(id) {
-  vukHaptic();
-  const p = state.posts.find(x => x.id === id); if (!p) return;
-  p.liked = !p.liked;
-  if (p.liked) state.likedIds.add(id); else state.likedIds.delete(id);
-  p.likes = Math.max(0, p.likes + (p.liked ? 1 : -1));
-  saveAll(); syncPostToSupabase(p); renderAll();
+// Verified public engagements, independent of the old anonymous numeric like counter.
+const VUK_ENGAGEMENT_PAGE=40;
+const VUK_REPOST_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 3-4 4 4 4M3 7h13a4 4 0 0 1 4 4v1M17 21l4-4-4-4m4 4H8a4 4 0 0 1-4-4v-1"/></svg>';
+const vukEngagementPending=new Set(),vukEngagementRevision=new Map();
+let vukEngageList=null;
+function vukEngagementKey(id,owner=state.user?.handle){return JSON.stringify([owner,id]);}
+function vukEngagementReady(p){return !!state.user&&p.engagementOwner===state.user.handle&&p.engagementReady===true;}
+function vukEngagementBusy(p){return vukEngagementPending.has(vukEngagementKey(p.id));}
+function vukEngagementRow(r,old=null){
+  const legacyLikes=Math.max(0,Number(r.likes)||0);
+  const keep=old&&vukEngagementReady(old);
+  return {id:r.id,type:r.type,author:r.author,handle:r.handle,city:r.city,region:r.region,color:r.color||"#0057B7",grad:r.grad||"linear-gradient(160deg,#003a80 0%,#0a192f 55%,#000000 100%)",
+    music:r.music||"Оригінальний звук ВУК",time:formatAgo(r.created_at),createdAt:r.created_at,text:r.text,image:r.image||null,legacyLikes,
+    likes:keep?old.likes:0,reposts:keep?old.reposts:0,liked:keep?old.liked:false,reposted:keep?old.reposted:false,engagementReady:!!keep,engagementOwner:keep?old.engagementOwner:null,
+    views:r.views||0,saved:state.savedIds.has(r.id),comments:Array.isArray(r.comments)?r.comments:[],poll:r.poll||null};
 }
+async function vukRefreshPostEngagement(ids,force=false){
+  const owner=state.user?.handle;
+  if(!sb||!owner)return false;
+  const unique=[...new Set(ids.map(String))].filter(id=>force||!vukEngagementPending.has(vukEngagementKey(id,owner))).slice(0,100);
+  if(!unique.length)return true;
+  const revisions=new Map(unique.map(id=>[id,vukEngagementRevision.get(vukEngagementKey(id,owner))||0]));
+  try{
+    const result=await vukTimedDataQuery(sb.rpc("vuk_post_engagement_stats",{p_ids:unique,p_viewer:owner}));
+    if(result.error||!Array.isArray(result.data))throw result.error||new Error("missing stats");
+    if(state.user?.handle!==owner)return false;
+    const byId=new Map(result.data.map(r=>[String(r.post_id),r]));
+    let complete=true,updated=false;
+    for(const id of unique){
+      const key=vukEngagementKey(id,owner);
+      if(revisions.get(id)!==(vukEngagementRevision.get(key)||0)||(!force&&vukEngagementPending.has(key)))continue;
+      const p=state.posts.find(x=>String(x.id)===id),r=byId.get(id);
+      if(!p)continue;
+      if(!r){complete=false;p.engagementReady=false;continue;}
+      p.likes=Math.max(0,Number(r.likes_count)||0);p.reposts=Math.max(0,Number(r.reposts_count)||0);
+      p.liked=r.my_like===true;p.reposted=r.my_repost===true;p.engagementReady=true;p.engagementOwner=owner;
+      if(p.liked)state.likedIds.add(p.id);else state.likedIds.delete(p.id);
+      updated=true;
+    }
+    if(updated){lsSet("vuk_liked_ids",[...state.likedIds]);lsSet("vuk_posts",state.posts);}
+    if(state.user)vukScheduleRender();
+    return complete;
+  }catch(e){return false;}
+}
+function vukEngagementMarkup(p,kind,rail=false){
+  const ready=vukEngagementReady(p),active=ready&&(kind==="like"?p.liked:p.reposted),busy=vukEngagementBusy(p);
+  const id=escapeHtml(p.id),count=ready?Math.max(0,Number(kind==="like"?p.likes:p.reposts)||0):"—";
+  const action=kind==="like"?(active?"Прибрати вподобання":"Вподобати"):(active?"Скасувати публічний репост":"Зробити публічний репост");
+  const list=kind==="like"?"Хто вподобав":"Хто зробив репост";
+  return '<div class="vuk-engage-unit '+(rail?"vuk-engage-rail":"")+' '+(active?(kind==="like"?"is-liked":"is-reposted"):"")+'"><button type="button" class="vuk-engage-icon" data-vuk-engage="toggle" data-engage-kind="'+kind+'" data-engage-id="'+id+'" aria-label="'+action+'" title="'+action+'" aria-pressed="'+!!active+'" '+(busy?"disabled":"")+'>'+(kind==="like"?VUK_ICONS.heart(active):VUK_REPOST_ICON)+'</button><button type="button" class="vuk-engage-count" data-vuk-engage="list" data-engage-kind="'+kind+'" data-engage-id="'+id+'" aria-label="'+list+': '+count+'" title="'+list+'">'+count+'</button></div>';
+}
+async function vukToggleEngagement(id,kind){
+  const owner=state.user?.handle;let p=state.posts.find(x=>String(x.id)===String(id));
+  if(!owner||!sb||!p||!["like","repost"].includes(kind))return;
+  const key=vukEngagementKey(id,owner);
+  if(vukEngagementPending.has(key))return;
+  if(!vukEngagementReady(p)){
+    if(!await vukRefreshPostEngagement([id]))return toast("Не вдалося перевірити реакції. Спробуй ще раз.");
+    p=state.posts.find(x=>String(x.id)===String(id));
+    if(!p||!vukEngagementReady(p)||state.user?.handle!==owner)return;
+  }
+  if(vukEngagementPending.has(key))return;
+  const active=kind==="like"?p.liked:p.reposted;
+  vukHaptic();vukEngagementPending.add(key);vukEngagementRevision.set(key,(vukEngagementRevision.get(key)||0)+1);renderAll();
+  let wrote=false;
+  try{
+    const table=sb.from("vuk_post_engagement");
+    const query=active?table.delete().eq("post_id",id).eq("handle",owner).eq("kind",kind):table.upsert({post_id:id,handle:owner,kind},{onConflict:"post_id,kind,handle",ignoreDuplicates:true});
+    const result=await vukTimedDataQuery(query);
+    if(result.error)throw result.error;
+    wrote=true;
+  }catch(e){if(state.user?.handle===owner)toast("Не вдалося підтвердити дію. Оновлюю реакції…");}
+  finally{
+    vukEngagementRevision.set(key,(vukEngagementRevision.get(key)||0)+1);
+    if(state.user?.handle===owner){
+      const ok=await vukRefreshPostEngagement([id],true);
+      if(!ok){const item=state.posts.find(x=>String(x.id)===String(id));if(item)item.engagementReady=false;}
+      if(wrote&&kind==="repost")toast(ok?(active?"Репост скасовано":"Репост додано до профілю"):"Репост збережено. Онови стрічку для перевірки.");
+    }
+    vukEngagementPending.delete(key);
+    if(state.user?.handle===owner){renderAll();if(vukEngageList?.postId===String(id)&&vukEngageList.kind===kind)vukReloadEngagementList();}
+  }
+}
+function vukEngagementClose(){
+  vukEngageList=null;document.getElementById("vukEngagementModal").classList.add("hidden");
+  document.getElementById("vukEngagementRows").replaceChildren();
+}
+function vukEngagementListCurrent(h){return vukEngageList===h&&state.user?.handle===h.owner&&!document.getElementById("vukEngagementModal").classList.contains("hidden");}
+function vukEngagementListStatus(text,error=false){
+  const el=document.getElementById("vukEngagementStatus");el.textContent=text;el.classList.toggle("hidden",!text);el.classList.toggle("vuk-engage-error",error);
+}
+function vukStartEngagementList(h){
+  if(!state.user||!sb)return toast("Увійди у ВУК");
+  vukEngageList={...h,owner:state.user.handle,offset:0,loading:false,posts:new Map(),rendered:0};
+  const modal=document.getElementById("vukEngagementModal");modal.classList.remove("hidden");
+  document.getElementById("vukEngagementTitle").textContent=h.profileHandle?"Репости @"+h.profileHandle:"Реакції на публікацію";
+  document.getElementById("vukEngagementTabs").classList.toggle("hidden",!!h.profileHandle);
+  for(const b of document.querySelectorAll("[data-vuk-engage-tab]"))b.setAttribute("aria-pressed",String(b.dataset.vukEngageTab===h.kind));
+  document.getElementById("vukEngagementRows").replaceChildren();
+  document.getElementById("vukEngagementMore").classList.add("hidden");
+  document.getElementById("vukEngagementRetry").classList.add("hidden");
+  document.getElementById("vukEngagementLegacy").classList.add("hidden");
+  vukLoadEngagementList(vukEngageList);
+}
+function openVukEngagement(id,kind){if(!["like","repost"].includes(kind))return;vukStartEngagementList({postId:String(id),kind});}
+function openVukProfileReposts(handle){if(handle)vukStartEngagementList({profileHandle:handle,kind:"repost"});}
+function vukReloadEngagementList(){if(vukEngageList){const {postId,kind,profileHandle}=vukEngageList;vukStartEngagementList({postId,kind,profileHandle});}}
+async function vukLoadEngagementList(h){
+  if(!vukEngagementListCurrent(h)||h.loading)return;
+  h.loading=true;vukEngagementListStatus("Завантаження…");
+  const more=document.getElementById("vukEngagementMore"),retry=document.getElementById("vukEngagementRetry"),rows=document.getElementById("vukEngagementRows");
+  more.classList.add("hidden");retry.classList.add("hidden");
+  try{
+    let q=sb.from("vuk_post_engagement").select(h.profileHandle?"post_id,created_at,vuk_posts(*)":"handle,created_at,vuk_users(handle,name,avatar,city,region,bio)",{count:"exact"}).eq("kind",h.kind);
+    q=h.profileHandle?q.eq("handle",h.profileHandle):q.eq("post_id",h.postId);
+    const result=await vukTimedDataQuery(q.order("created_at",{ascending:false}).order(h.profileHandle?"post_id":"handle",{ascending:true}).range(h.offset,h.offset+VUK_ENGAGEMENT_PAGE-1));
+    if(!vukEngagementListCurrent(h))return;
+    if(result.error||!Array.isArray(result.data))throw result.error||new Error("list");
+    const blocked=getBlockedUsers();
+    const visible=result.data.filter(r=>!blocked.has(String(h.profileHandle?r.vuk_posts?.handle:r.handle).toLowerCase())&&(!h.profileHandle||r.vuk_posts));
+    if(h.profileHandle){
+      for(const r of visible){const p=r.vuk_posts;h.posts.set(String(p.id),p);
+        rows.insertAdjacentHTML("beforeend",'<button type="button" class="vuk-engage-row" data-vuk-engage="open-repost" data-engage-id="'+escapeHtml(p.id)+'"><div class="vuk-engage-mini">'+(p.type==="video"?"▶":"↻")+'</div><div><strong>'+escapeHtml(p.author||p.handle)+'</strong><small>'+escapeHtml(p.text?String(p.text).slice(0,90):p.type==="video"?"Рілс":"Публікація")+'</small></div><span aria-hidden="true">›</span></button>');}
+    }else{
+      mergeVukUsers(visible.map(r=>r.vuk_users).filter(Boolean));
+      for(const r of visible){const u=r.vuk_users||{name:r.handle,handle:r.handle};rows.insertAdjacentHTML("beforeend",'<button type="button" class="vuk-engage-row" data-vuk-engage="profile" data-engage-handle="'+escapeHtml(r.handle)+'"><div class="avatar" style="background:#1e599e">'+avatarInnerHtml(u.name,r.handle)+'</div><div><strong>'+escapeHtml(u.name||r.handle)+'</strong><small>@'+escapeHtml(r.handle)+'</small></div><span aria-hidden="true">›</span></button>');}
+    }
+    h.rendered+=visible.length;h.offset+=result.data.length;vukBindMedia(rows);
+    const canMore=result.count!=null?h.offset<result.count:result.data.length===VUK_ENGAGEMENT_PAGE;
+    more.classList.toggle("hidden",!canMore);
+    vukEngagementListStatus(h.rendered?"":canMore?"На цій сторінці немає видимих записів.":h.kind==="like"?"Поки немає підтверджених вподобань.":"Поки немає публічних репостів.");
+    if(!h.profileHandle&&h.kind==="like"){
+      const legacy=Math.max(0,Number(state.posts.find(x=>String(x.id)===h.postId)?.legacyLikes)||0),el=document.getElementById("vukEngagementLegacy");
+      el.textContent=legacy?"До оновлення: "+legacy+" вподобань без збережених імен. Вони не входять до нового списку.":"";
+      el.classList.toggle("hidden",!legacy);
+    }
+    if(h.postId)vukRefreshPostEngagement([h.postId]);
+  }catch(e){if(vukEngagementListCurrent(h)){vukEngagementListStatus("Не вдалося завантажити список.",true);retry.classList.remove("hidden");}}
+  finally{if(vukEngagementListCurrent(h))h.loading=false;}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-vuk-engage]");if(!b||b.disabled)return;
+  const {vukEngage:action,engageId:id,engageKind:kind,engageHandle:handle}=b.dataset;
+  if(action==="toggle")vukToggleEngagement(id,kind);
+  if(action==="list")openVukEngagement(id,kind);
+  if(action==="profile"){vukEngagementClose();closeVukPost();openUserProfile(handle);}
+  if(action==="profile-reposts")openVukProfileReposts(handle);
+  if(action==="open-repost"){
+    const row=vukEngageList?.posts.get(id);if(!row)return;
+    if(!state.posts.some(x=>String(x.id)===id)){const p=vukEngagementRow(row);p.vukExtraPost=true;state.posts.push(p);vukRefreshPostEngagement([id]);}
+    vukEngagementClose();document.getElementById("userProfilePane").classList.add("hidden");openVukPost(id);
+  }
+});
+document.querySelectorAll("[data-vuk-engage-tab]").forEach(b=>b.onclick=()=>{if(vukEngageList?.postId)openVukEngagement(vukEngageList.postId,b.dataset.vukEngageTab);});
+document.getElementById("vukEngagementMore").onclick=()=>{if(vukEngageList)vukLoadEngagementList(vukEngageList);};
+document.getElementById("vukEngagementRetry").onclick=()=>{if(vukEngageList)vukLoadEngagementList(vukEngageList);};
+
+function toggleLike(id){return vukToggleEngagement(id,"like");}
 function toggleSave(id) {
   const p = state.posts.find(x => x.id === id); if (!p) return;
   p.saved = !p.saved;
@@ -6854,7 +7049,7 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
     const newPost={id:vukStudioPostId,type,author:author.name,handle:author.handle,city:author.city||chosenRegion,region:chosenRegion,color:"#0057B7",grad:"linear-gradient(160deg,#0057B7 0%,#091529 60%,#000000 100%)",music:fields.createMusic||"Оригінальний звук ВУК",time:"щойно",createdAt:new Date().toISOString(),text,image:vukPackGallery(urls),likes:0,views:0,liked:false,saved:false,comments:[],poll:o1&&o2?{options:[{text:o1,votes:0},{text:o2,votes:0}],votedIndex:null}:null};
     if(owner!==vukStudioGetOwner())throw new Error("account");
     if(!await syncPostToSupabase(newPost)){errorDetail="Файл завантажено, але база не зберегла публікацію. Спробуй опублікувати ще раз.";throw new Error("publish");}
-    state.posts=state.posts.filter(p=>p.id!==newPost.id);state.posts.unshift(newPost);
+    state.posts=state.posts.filter(p=>p.id!==newPost.id);state.posts.unshift(newPost);newPost.legacyLikes=0;vukRefreshPostEngagement([newPost.id]);
     saveAll();vukStudioResetFields();vukBounded(vukStudioDeleteDraft(owner),1800).catch(()=>{});
     vukStudioLock(false);btn.innerHTML=originalLabel;vukStudioSetStatus("На цьому пристрої");document.getElementById("createModal").classList.add("hidden");
     state.region=chosenRegion;
@@ -7970,7 +8165,7 @@ function renderProfile() {
   const myPosts = state.posts.filter(p => p.handle === state.user.handle && !archivedSet.has(p.id));
   const savedPosts = state.posts.filter(p => p.saved);
   const archivedPosts = state.posts.filter(p => p.handle === state.user.handle && archivedSet.has(p.id));
-  const likedPosts = state.posts.filter(p => p.liked);
+  const likedPosts = state.posts.filter(p => vukEngagementReady(p)&&p.liked);
 
   const listMap = { posts: myPosts, saved: savedPosts, archive: archivedPosts, liked: likedPosts };
   const emptyMap = {
@@ -8016,6 +8211,7 @@ function renderProfile() {
         <button type="button" class="pill-btn" onclick="openStoryCollection(state.user.handle,'archive')">Архів сторіс</button>
       </div>
     </div>
+    <button type="button" class="pill-btn vuk-profile-reposts-btn" data-vuk-engage="profile-reposts" data-engage-handle="${escapeHtml(state.user.handle)}">${VUK_REPOST_ICON} Репости</button>
     <div class="tiktok-tabs">
       <button class="tt-tab ${state.profileTab === "posts" ? "active" : ""}" onclick="state.profileTab='posts';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Пости</span></button>
       <button class="tt-tab ${state.profileTab === "saved" ? "active" : ""}" onclick="state.profileTab='saved';renderProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Збережені</span></button>
@@ -8104,7 +8300,7 @@ async function logoutUser(){
     if(sb){const {error}=await sb.auth.signOut({scope:"local"});if(error)throw error;}
     ++vukAuthRestoreSeq;stopVukPresence(false);if(sb)sb.removeAllChannels().catch(()=>{});
     vukMessageSelection=null;vukForwardDraft=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
-    vukDiscardMediaReview();vukClearStoryMedia();
+    vukDiscardMediaReview();vukClearStoryMedia();vukEngagementClose();
     document.querySelectorAll(".overlay").forEach(el=>el.classList.add("hidden"));
     state.activeChatId=null;
     state.user=null;vukAuthReset=false;localStorage.removeItem("vuk_user_auth");
@@ -8367,6 +8563,7 @@ function openUserProfile(handle) {
         <button type="button" class="pill-btn" data-vuk-story-handle="${escapeHtml(u.handle)}" onclick="openStoryCollection(this.dataset.vukStoryHandle,'highlights')">☆ Актуальні сторіс</button>
       </div>
     </div>
+    <button type="button" class="pill-btn vuk-profile-reposts-btn" data-vuk-engage="profile-reposts" data-engage-handle="${escapeHtml(u.handle)}">${VUK_REPOST_ICON} Репости</button>
     ${userPosts.length ? '<div class="vuk-profile-grid-head">Публікації</div>'+renderVukProfileGrid(userPosts) : '<div style="padding:36px 20px;text-align:center;color:var(--muted);">У цього користувача ще немає публікацій.</div>'}
   `;
   document.getElementById("userProfilePane").classList.remove("hidden");
