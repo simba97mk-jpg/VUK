@@ -2678,7 +2678,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.29</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.30</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -6676,6 +6676,7 @@ function openPostMenu(postId) {
   const body = document.getElementById("postMenuBody");
   if (!body) return;
   const manage = canManagePost(p);
+  const canReport = !!state.user && String(p.handle||"").toLowerCase() !== String(state.user.handle||"").toLowerCase();
   body.innerHTML = `
     <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:2px 4px 6px;">
       ${VUK_ICONS.eye} <span>${p.views || 0} переглядів • ${escapeHtml(postLocationLabel(p))}</span>
@@ -6684,9 +6685,10 @@ function openPostMenu(postId) {
       <button class="post-menu-item" onclick="closeOverlay('postMenuModal');openEditPost('${p.id}')">${VUK_ICONS.edit}<span>Редагувати допис</span></button>
       <button class="post-menu-item" onclick="closeOverlay('postMenuModal');toggleArchivePost('${p.id}')">${VUK_ICONS.archive}<span>В архів / З архіву</span></button>
       <button class="post-menu-item danger" onclick="closeOverlay('postMenuModal');deletePost('${p.id}')">${VUK_ICONS.trash}<span>Видалити допис</span></button>
-    ` : `
-      <button class="post-menu-item danger" onclick="closeOverlay('postMenuModal');reportPost('${p.id}')">${VUK_ICONS.flag}<span>Поскаржитися на допис</span></button>
-    `}
+    ` : ""}
+    ${canReport ? `
+      <button type="button" class="post-menu-item danger" data-vm-report-post="${escapeHtml(p.id)}" onclick="closeOverlay('postMenuModal')">${VUK_ICONS.flag}<span>Поскаржитися на публікацію</span></button>
+    ` : ""}
   `;
   document.getElementById("postMenuModal").classList.remove("hidden");
 }
@@ -11184,7 +11186,7 @@ async function executeDeleteMyAccount(){closeOverlay("confirmDeleteModal");delet
 
 // ========== СКАРГА (REPORT) НА ПОСТ ==========
 function reportPost(postId){
- const p=state.posts.find(x=>String(x.id)===String(postId));if(p)vmReportOpen("post",p.id,"","@"+p.handle);
+ const p=state.posts.find(x=>String(x.id)===String(postId));if(!p)return;if(state.user&&String(p.handle||"").toLowerCase()===String(state.user.handle||"").toLowerCase())return toast("На власну публікацію не можна подати скаргу.");vmReportOpen("post",p.id,"","@"+p.handle);
 }
 
 // ========== БЛОКУВАННЯ КОРИСТУВАЧІВ ==========
