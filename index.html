@@ -2073,6 +2073,120 @@ html,body{-webkit-font-smoothing:antialiased;}
   #viewFeed .city-tag{max-width:70px;}
 }
 
+/* ===== ВУК 3.8.8 — calibrated iPhone proportions =====
+   Keep the Ukrainian brand, city filters, feed modes and every action.
+   Draw larger optical glyphs without enlarging the surrounding panels. */
+:root{
+  --vuk-icon-standard:28px;
+  --vuk-icon-small:19px;
+  --vuk-type-body:14px;
+  --vuk-type-meta:11.5px;
+  --vuk-type-small:12px;
+}
+#app{height:100vh;height:100dvh;}
+/* Only the keyboard should reduce the standalone document below its dynamic
+   viewport. A transient smaller VisualViewport otherwise leaves a bottom gap. */
+html.ios-pwa:not(.vuk-keyboard-open) #app{height:100vh;height:100dvh;}
+html.ios-pwa.vuk-keyboard-open #app{height:min(100dvh,var(--vuk-visible-height,100dvh));}
+html.ios-pwa:not(.vuk-keyboard-open) #authGate{height:100%;}
+html.ios-pwa .topbar{
+  padding-top:calc(var(--sat) + 12px)!important;
+}
+html.ios-pwa .bottom-nav{
+  padding-top:2px!important;
+  padding-bottom:max(8px,var(--sab))!important;
+}
+html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
+/* Compact header, separate scrollable cities and feed modes. */
+.topbar{padding-bottom:4px!important;}
+.topbar-row{min-height:44px;margin-bottom:3px;gap:5px;}
+.brand-title{font-size:22px;letter-spacing:-.55px;font-weight:750;}
+.brand-sub{font-size:9.5px;font-weight:500;}
+.top-actions{gap:1px;}
+.top-actions .icon-btn{width:44px!important;height:44px!important;}
+.top-actions .icon-btn svg{width:28px;height:28px;stroke-width:1.85;}
+.city-strip{gap:5px;}
+.city-strip .chip{min-height:30px;padding:4px 9px;font-size:12px!important;}
+.vuk-feed-modes{margin-top:4px;padding:2px;gap:2px;}
+.vuk-feed-modes button{min-height:30px;font-size:13px;padding:4px 2px;}
+/* Story circles are content, not a toolbar: increase their optical size. */
+#viewFeed > .stories-bar{padding:5px 12px 6px!important;gap:12px!important;}
+#viewFeed .story-item{min-width:89px!important;max-width:89px!important;gap:4px!important;}
+#viewFeed .story-ring{width:86px!important;height:86px!important;padding:2.5px!important;}
+#viewFeed .story-name{font-size:11.5px!important;font-weight:450!important;line-height:1.25;}
+#viewFeed .story-add-badge{width:25px!important;height:25px!important;font-size:18px!important;}
+/* Reclaim space around a photo without shrinking the real tap targets. */
+#viewFeed > .post-card,#viewFeed > .stories-bar + .post-card,
+#mainContent.vuk-feed-short #viewFeed > .post-card{padding:4px 11px 6px;}
+#viewFeed > .post-card .post-head{min-height:44px;margin-bottom:1px;}
+#viewFeed .post-author{gap:8px;}
+#viewFeed .post-author .avatar{width:32px;height:32px;flex-basis:32px;}
+#viewFeed .author-name{font-size:14px;font-weight:650;line-height:1.2;}
+#viewFeed .author-handle{font-size:11.5px;font-weight:400;line-height:1.25;}
+#viewFeed .city-tag{font-size:11px;padding:3px 7px;}
+#viewFeed .post-more-btn svg{width:25px;height:25px;stroke-width:1.8;}
+#viewFeed > .post-card .post-body{font-size:14px;line-height:1.35;margin:2px 0 3px;}
+#viewFeed > .post-card .post-media,
+#mainContent.vuk-feed-short #viewFeed > .post-card .post-media{
+  width:calc(100% + 22px);margin:2px -11px 0;
+}
+/* Intrinsic aspect ratio always wins. For the first post, reserve actual
+   measured space for stories, author, reactions and caption before sizing it. */
+#viewFeed > .post-card{
+  --vuk-photo-limit:clamp(120px,calc(var(--vuk-feed-page,65vh) - 120px),600px);
+}
+#viewFeed > .stories-bar + .post-card{
+  --vuk-photo-limit:var(--vuk-first-photo-limit,clamp(120px,calc(var(--vuk-feed-page,65vh) - var(--vuk-feed-stories,100px) - 126px),600px));
+}
+#viewFeed > .post-card .vuk-gallery:not([data-vuk-photo-state="ready"]) > .post-media-btn{
+  min-height:0;height:min(62vw,var(--vuk-photo-limit));
+}
+#viewFeed > .post-card .vuk-gallery img.post-img,
+#viewFeed > .post-card .post-media > video.post-img{
+  width:100%;height:auto;max-height:var(--vuk-photo-limit)!important;
+  object-fit:contain!important;object-position:center;
+}
+#viewFeed > .post-card .vuk-gallery:not([data-vuk-photo-state="ready"]) img.post-img{height:100%;visibility:hidden;}
+/* One coherent optical scale: 28px glyphs, 44px minimum buttons. */
+#viewFeed > .post-card .post-actions{min-height:44px;gap:2px;}
+#viewFeed > .post-card .post-actions .act-group{gap:4px!important;}
+#viewFeed > .post-card .post-actions button.act-btn{
+  font-size:13px!important;font-weight:550;gap:4px;min-height:44px;min-width:44px;color:var(--text);
+}
+#viewFeed > .post-card .post-actions button.act-btn svg{
+  width:28px!important;height:28px!important;stroke-width:1.8;flex-shrink:0;
+}
+#viewFeed > .post-card .post-actions button.act-btn.liked{color:#ff4268;}
+#viewFeed > .post-card .post-actions button.act-btn.saved{color:var(--accent);}
+#viewFeed > .post-card .post-actions span.act-btn{font-size:11px!important;}
+#viewFeed > .post-card .post-actions span.act-btn svg{width:19px!important;height:19px!important;}
+/* A small blue indicator instead of a heavy active tile; keep all labels.
+   The create button remains recognisably VUK, but now matches its neighbours. */
+.bottom-nav .nav-btn,html.ios-pwa .bottom-nav .nav-btn{
+  min-height:52px;gap:2px;font-size:10px!important;line-height:1.15;font-weight:500;
+  border-radius:0;
+}
+.bottom-nav .nav-btn[data-tab]>svg,.bottom-nav .nav-btn[data-tab].active>svg{
+  width:28px;height:28px;padding:0;box-sizing:content-box;background:transparent;border-radius:0;stroke-width:1.85;
+}
+.bottom-nav .nav-btn[data-tab].active{color:var(--accent);font-weight:650;}
+.bottom-nav .nav-btn[data-tab].active>svg{background:transparent;}
+.bottom-nav .nav-plus{width:34px;height:34px;border-radius:10px;background:var(--blue);box-shadow:none;}
+.bottom-nav .nav-plus svg{width:26px;height:26px;stroke-width:2.05;}
+@media(max-width:360px){
+  .top-actions{gap:0;}
+  .topbar .brand-badge{width:30px;height:30px;flex-basis:30px;}
+  .brand-title{font-size:20px;}
+  .top-actions .icon-btn svg{width:26px;height:26px;}
+  .city-strip .chip{font-size:11.5px!important;padding-inline:8px;}
+  #viewFeed .story-item{min-width:79px!important;max-width:79px!important;}
+  #viewFeed .story-ring{width:76px!important;height:76px!important;}
+  #viewFeed > .post-card .post-actions .act-group{gap:1px!important;}
+  #viewFeed > .post-card .post-actions button.act-btn{font-size:12px!important;gap:2px;padding-inline:1px;}
+  #viewFeed > .post-card .post-actions button.act-btn svg{width:26px!important;height:26px!important;}
+  .bottom-nav .nav-btn[data-tab]>svg,.bottom-nav .nav-btn[data-tab].active>svg{width:27px;height:27px;}
+}
+
 </style>
 
 <script>
@@ -2209,7 +2323,7 @@ html,body{-webkit-font-smoothing:antialiased;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.7</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.8</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -5639,14 +5753,31 @@ function vukWatchFeedViews(list){
 function vukFeedSignature(p){
   return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.type];
 }
-let vukFeedResizeObserver=null,vukFeedStoryObserved=null;
+let vukFeedResizeObserver=null,vukFeedStoryObserved=null,vukFeedFirstObserved=null;
+function vukFirstPhotoLimit(pageHeight,storyHeight,cardHeight,mediaHeight){
+  // The media may shrink to accommodate a full first-screen post, but never
+  // become unusably tiny on small displays. The rest of the feed scrolls normally.
+  const overhead=Math.max(0,cardHeight-mediaHeight);
+  return Math.max(120,Math.min(600,Math.floor(pageHeight-storyHeight-overhead-3)));
+}
 function syncVukFeedPages(){
   const main=document.getElementById("mainContent"),feed=document.getElementById("viewFeed");
   if(!main||!feed||main.dataset.tab!=="feed"||!main.clientHeight)return;
   const story=feed.querySelector(":scope > .stories-bar");
   const height=main.clientHeight,storyHeight=story?story.offsetHeight:0;
-  feed.style.setProperty("--vuk-feed-page",height+"px");
-  feed.style.setProperty("--vuk-feed-stories",storyHeight+"px");
+  const first=feed.querySelector(":scope > .stories-bar + .post-card");
+  const media=first?.querySelector(".post-media");
+  const setSize=(name,value)=>{
+    const px=value+"px";
+    if(feed.style.getPropertyValue(name)!==px)feed.style.setProperty(name,px);
+  };
+  setSize("--vuk-feed-page",height);
+  setSize("--vuk-feed-stories",storyHeight);
+  if(first&&media&&first.offsetHeight>0){
+    setSize("--vuk-first-photo-limit",vukFirstPhotoLimit(height,storyHeight,first.offsetHeight,media.offsetHeight));
+  }else if(feed.style.getPropertyValue("--vuk-first-photo-limit")){
+    feed.style.removeProperty("--vuk-first-photo-limit");
+  }
   main.classList.toggle("vuk-feed-short",height-storyHeight<260);
   if("ResizeObserver" in window){
     if(!vukFeedResizeObserver){vukFeedResizeObserver=new ResizeObserver(syncVukFeedPages);vukFeedResizeObserver.observe(main);}
@@ -5654,6 +5785,11 @@ function syncVukFeedPages(){
       if(vukFeedStoryObserved)vukFeedResizeObserver.unobserve(vukFeedStoryObserved);
       if(story)vukFeedResizeObserver.observe(story);
       vukFeedStoryObserved=story;
+    }
+    if(first!==vukFeedFirstObserved){
+      if(vukFeedFirstObserved)vukFeedResizeObserver.unobserve(vukFeedFirstObserved);
+      if(first)vukFeedResizeObserver.observe(first);
+      vukFeedFirstObserved=first;
     }
   }
 }
