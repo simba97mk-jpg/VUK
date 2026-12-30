@@ -2524,6 +2524,24 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 #createStoryModal .vuk-story-fx-actions{display:flex;justify-content:space-between;gap:8px;}
 #createStoryModal .vuk-story-fx-actions button{flex:1;}
 @media(max-width:350px){#createStoryModal .vuk-story-editor-top{gap:5px;}#createStoryModal .vuk-story-editor-tools .vuk-story-editor-icon{width:40px;min-width:40px;}.vuk-story-quick-emoji button{font-size:17px;}}
+#vukModAdminModal{z-index:172}#vukModReportModal{z-index:173}#vukModStatusModal{z-index:214}
+.vm-modal .sheet{max-height:min(89dvh,790px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.vm-body{display:flex;flex-direction:column;gap:12px;overflow:auto;padding:14px 16px 18px}
+.vm-body label,.vm-decision label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.vm-body textarea{width:100%;min-height:70px;font-size:15px}
+.vm-tabs{display:flex;gap:5px;padding:8px 12px;overflow-x:auto;flex-shrink:0}
+.vm-tabs button{padding:10px 12px;border-radius:13px;background:var(--surface);color:var(--muted);white-space:nowrap;font-size:13px;font-weight:600;min-height:40px}
+.vm-tabs button[aria-pressed=true]{background:var(--blue);color:white}
+.vm-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vm-toolbar .input{flex:1;min-width:120px}
+.vm-body select{border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;padding:10px;min-height:40px;max-width:100%}
+.vm-rows{display:flex;flex-direction:column;gap:10px}.vm-card,.vm-banner{display:flex;flex-direction:column;gap:9px;border:1px solid var(--border);background:var(--surface);padding:13px;border-radius:16px;overflow-wrap:anywhere}
+.vm-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.vm-card-top span,.vm-muted,.vm-card small,.vm-banner small{color:var(--muted);font-size:12px}.vm-card p,.vm-banner p{margin:0;line-height:1.45;white-space:pre-wrap;font-size:14px}
+.vm-card .vm-note,.vm-note{background:var(--card);border-radius:12px;padding:10px;color:var(--muted);font-size:13px;display:block;white-space:pre-wrap}
+.vm-decision{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px}
+.vm-decision .pill-btn,.vm-open-target{align-self:flex-start}.vm-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:14px}.vm-form-note{font-size:13px;line-height:1.45;color:var(--muted)}
+.vm-form-note:empty{display:none}.vm-danger{border-color:var(--danger);background:var(--card)}.vm-danger b,.vm-red{color:var(--danger)!important}.vm-story-buttons{display:flex;gap:8px;align-items:center}.vm-story-buttons #storyReplyBtn{flex:1}.vm-story-report{min-width:44px;min-height:40px}
+.vm-comment-target{outline:2px solid var(--blue);outline-offset:-2px;border-radius:10px}
+
 </style>
 
 <script>
@@ -2660,7 +2678,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.28</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.29</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2851,6 +2869,32 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div class="chat-input-bar">
         <input id="commentInput" class="input" placeholder="Написати коментар...">
         <button id="sendCommentBtn" class="pill-btn primary">Надісл.</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vukModReportModal" class="overlay hidden vm-modal" role="dialog" aria-modal="true" aria-labelledby="vmReportTitle" onclick="if(event.target===this)closeOverlay(this.id)">
+    <div class="sheet"><div class="sheet-head"><span id="vmReportTitle">Подати скаргу</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vukModReportModal')">✕</button></div>
+      <form class="sheet-body vm-body" id="vmReportForm"><div class="vm-note" id="vmReportContext"></div>
+        <label>Що порушує правила?<textarea id="vmReportReason" class="textarea" rows="4" minlength="5" maxlength="800" required placeholder="Спам, образи, шахрайство, небезпечний контент…"></textarea></label>
+        <p class="vm-muted">Скаргу побачить лише модерація. Автору не показується, хто її подав.</p><button class="btn-full" type="submit" id="vmReportSend">Надіслати скаргу</button><div id="vmReportError" class="vm-form-note" role="status"></div>
+      </form></div>
+  </div>
+  <div id="vukModAdminModal" class="overlay hidden vm-modal" role="dialog" aria-modal="true" aria-labelledby="vmAdminTitle" onclick="if(event.target===this)closeOverlay(this.id)">
+    <div class="sheet"><div class="sheet-head"><span id="vmAdminTitle">Модерація</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vukModAdminModal')">✕</button></div>
+      <div class="vm-tabs"><button type="button" data-vm-admin-tab="reports">Скарги</button><button type="button" data-vm-admin-tab="accounts">Акаунти</button><button type="button" data-vm-admin-tab="appeals">Апеляції</button><button type="button" data-vm-admin-tab="history">Історія</button></div>
+      <div class="sheet-body vm-body">
+        <div class="vm-toolbar"><select id="vmAdminFilter" aria-label="Статус"><option value="pending">На розгляді</option><option value="all">Усі записи</option></select><button type="button" class="pill-btn" id="vmAdminRefresh">Оновити</button></div>
+        <form class="vm-toolbar hidden" id="vmAdminSearchRow"><input class="input" id="vmAdminSearch" placeholder="Ім’я або нікнейм" maxlength="80"><button type="submit" class="pill-btn primary">Знайти</button></form>
+        <div id="vmAdminNote" class="vm-form-note" role="status"></div><div id="vmAdminRows" class="vm-rows"></div><button class="pill-btn hidden" id="vmAdminMore" type="button">Показати ще</button>
+      </div>
+    </div>
+  </div>
+  <div id="vukModStatusModal" class="overlay hidden vm-modal" role="dialog" aria-modal="true" aria-labelledby="vmStatusTitle" onclick="if(event.target===this)closeOverlay(this.id)">
+    <div class="sheet"><div class="sheet-head"><span id="vmStatusTitle">Стан акаунта</span><button type="button" class="vuk-icon-control" id="vmStatusClose" aria-label="Закрити" onclick="closeOverlay('vukModStatusModal')">✕</button></div>
+      <div class="sheet-body vm-body"><div id="vmStatusBanner"></div><div class="vm-tabs"><button type="button" data-vm-status-tab="actions">Рішення та апеляції</button><button type="button" data-vm-status-tab="reports">Мої скарги</button></div>
+        <div class="vm-toolbar"><button type="button" class="pill-btn" id="vmStatusRefresh">Оновити статус</button><button type="button" class="pill-btn hidden" id="vmStatusLogout">Вийти з акаунта</button></div>
+        <div id="vmStatusNote" class="vm-form-note" role="status"></div><div id="vmStatusRows" class="vm-rows"></div>
       </div>
     </div>
   </div>
@@ -3118,12 +3162,16 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><div class="settings-title">Офіційний акаунт</div><div class="settings-sub" id="vukBadgeApplySettingsSub">Подати заявку та перевірити статус</div></div></div>
         <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
+      <button type="button" class="settings-row" id="vmStateSettings">
+ <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="M12 8v5m0 3h.01"/></svg></span><div><div class="settings-title">Стан акаунта</div><div class="settings-sub" id="vmStateSub">Рішення модерації та апеляції</div></div></div><svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       <div id="vukBadgeSettingsGroup" class="hidden">
         <div class="settings-group-label">Модерація</div>
         <button type="button" class="settings-row" id="vukBadgeSettingsBtn">
           <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><div class="settings-title">Офіційні акаунти</div><div class="settings-sub">Керувати позначками та заявками</div></div></div>
           <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
         </button>
+<button type="button" class="settings-row" id="vmAdminSettings">
+ <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="M12 8v5m0 3h.01"/></svg></span><div><div class="settings-title">Скарги та обмеження</div><div class="settings-sub" >Користувачі, апеляції та історія</div></div></div><svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div class="settings-group-label">Музична бібліотека</div>
       <button type="button" class="settings-row" id="vukMusicManageSettings">
@@ -3455,7 +3503,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <button type="button" class="vuk-story-emoji" data-vuk-story-emoji="❤️" aria-label="Подобається" aria-pressed="false">❤️</button><button type="button" class="vuk-story-emoji" data-vuk-story-emoji="🔥" aria-label="Вогонь" aria-pressed="false">🔥</button><button type="button" class="vuk-story-emoji" data-vuk-story-emoji="😂" aria-label="Сміх" aria-pressed="false">😂</button><button type="button" class="vuk-story-emoji" data-vuk-story-emoji="👍" aria-label="Супер" aria-pressed="false">👍</button><button type="button" class="vuk-story-emoji" data-vuk-story-emoji="😮" aria-label="Здивування" aria-pressed="false">😮</button><button type="button" class="vuk-story-emoji" data-vuk-story-emoji="😢" aria-label="Сум" aria-pressed="false">😢</button>
         </div>
         <div id="storyReactionStatus" class="vuk-story-reaction-status hidden"><span id="storyReactionStatusText" role="status" aria-live="polite"></span><button type="button" id="storyClearReaction">Прибрати реакцію</button></div>
-        <button type="button" class="pill-btn vuk-story-interaction-btn" id="storyReplyBtn">Відповісти автору</button>
+        <div class="vm-story-buttons"><button type="button" class="pill-btn vuk-story-interaction-btn" id="storyReplyBtn">Відповісти автору</button><button class="pill-btn vm-story-report" type="button" id="vmReportStory" aria-label="Поскаржитися на сторіс">⚑</button></div>
       </div>
     </div>
   </div>
@@ -5839,7 +5887,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(["vukModAdminModal","vukModReportModal","vukModStatusModal"].includes(id)){vmClose(id);return;} if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -5860,11 +5908,208 @@ function postLocationLabel(p) {
   return reg;
 }
 
+/* VUK 3.8.29 — verified moderation, private reporting and appeals */
+const VM_TYPES={post:"Публікація / рілс",story:"Сторіс",comment:"Коментар",account:"Акаунт"};
+const VM_KINDS={warning:"Попередження",suspend:"Тимчасове блокування",ban:"Безстрокове блокування",lift:"Обмеження знято"};
+const VM_STATES={pending:"На розгляді",resolved:"Розглянуто",dismissed:"Відхилено",accepted:"Схвалено",rejected:"Відхилено"};
+const VM_CHOICES=[["warning","Попередження"],["suspend_1","Блокування на 24 години"],["suspend_7","Блокування на 7 днів"],["suspend_30","Блокування на 30 днів"],["ban","Безстрокове блокування"]];
+const VM_REPORT_FIELDS="id,reporter_handle,subject_handle,target_type,target_id,parent_id,reason,status,review_note,created_at,reviewed_at";
+const VM_ACTION_FIELDS="id,subject_handle,kind,reason,report_id,created_at,ends_at";
+const VM_APPEAL_FIELDS="id,action_id,subject_handle,reason,status,review_note,created_at,reviewed_at";
+const vmEl=id=>document.getElementById(id);
+const vmEsc=escapeHtml;
+const vmDate=d=>d?new Date(d).toLocaleString("uk-UA",{dateStyle:"medium",timeStyle:"short"}):"Безстроково";
+let vmState=null,vmReport=null,vmAdmin=null;
+function vmEnsure(){
+ const owner=state.user?.handle;
+ if(!owner||!sb)return null;
+ if(vmState?.owner!==owner)vmState={owner,restricted:false,active:null,checked:false,inflight:null,loading:false,tab:"actions",seq:0};
+ return vmState;
+}
+function vmCurrent(s){return !!s&&s===vmState&&s.owner===state.user?.handle;}
+function vmReset(){vmState=null;vmReport=null;vmAdmin=null;for(const id of ["vukModAdminModal","vukModReportModal","vukModStatusModal"]){vmEl(id)?.classList.add("hidden");}for(const id of ["vmAdminRows","vmStatusRows"])vmEl(id)?.replaceChildren();if(vmEl("vmReportReason"))vmEl("vmReportReason").value="";}
+function vmError(e){
+ const m=String(e?.message||e?.code||"");
+ if(e?.code==="23505")return "Цю скаргу або апеляцію вже подано.";
+ const errors={VUK_MOD_AUTH:"Увійди до підтвердженого акаунта.",VUK_MOD_ADMIN_PROTECTED:"Адміністратор захищений від блокування.",VUK_MOD_ADMIN:"Недостатньо прав модератора.",VUK_MOD_TARGET:"Об’єкт або підтверджений акаунт більше недоступний.",VUK_MOD_SELF:"Не можна скаржитися на власний контент.",VUK_MOD_RATE:"Ліміт скарг на сьогодні вичерпано.",VUK_MOD_FINAL:"Рішення вже ухвалено. Онови список.",VUK_MOD_NO_RESTRICTION:"Акаунт уже не обмежений.",VUK_MOD_APPEAL_OWNER:"Це рішення недоступне для оскарження.",VUK_MOD_APPEAL_FORMAT:"Опиши причину апеляції (10–800 символів).",VUK_MOD_REASON:"Вкажи причину (5–800 символів).",VUK_MOD_REPORT_FORMAT:"Вкажи причину (5–800 символів).",VUK_ACCOUNT_RESTRICTED:"На акаунті діють обмеження."};
+ return Object.entries(errors).find(([k])=>m.includes(k))?.[1]||"Не вдалося виконати дію. Перевір підключення та спробуй ще раз.";
+}
+async function vmQuery(q){const res=await vukTimedDataQuery(q);if(res.error)throw res.error;return res.data;}
+function vmShow(id,show){vmEl(id).classList.toggle("hidden",!show);}
+function vmNote(id,text){vmEl(id).textContent=text||"";}
+function vmClose(id){
+ if(id==="vukModStatusModal"&&vmEnsure()?.restricted)return;
+ if(id==="vukModReportModal"){if(vmReport?.busy)return;vmReport=null;vmEl("vmReportReason").value="";}
+ if(id==="vukModAdminModal"){if(vmAdmin?.busy)return;vmAdmin=null;}
+ vmShow(id,false);
+}
+function vmReportOpen(type,target,parent="",display=""){
+ if(!vmEnsure())return toast("Увійди, щоб подати скаргу.");
+ if(vmState.restricted)return vmOpenStatus();
+ if(!VM_TYPES[type]||!target)return;
+ vmReport={owner:state.user.handle,type,target:String(target),parent:String(parent||""),busy:false};
+ vmNote("vmReportContext",VM_TYPES[type]+(display?" · "+display:""));vmEl("vmReportReason").value="";vmEl("vmReportSend").disabled=false;vmNote("vmReportError","");vmShow("vukModReportModal",true);
+}
+async function vmSendReport(e){
+ e.preventDefault();const r=vmReport;if(!r||r.busy||r.owner!==state.user?.handle)return;
+ const reason=vmEl("vmReportReason").value.trim();if(reason.length<5)return vmNote("vmReportError","Опиши проблему (не менше 5 символів).");
+ r.busy=true;vmEl("vmReportSend").disabled=true;vmNote("vmReportError","");
+ try{await vmQuery(sb.rpc("vuk_report_3829",{p_type:r.type,p_target:r.target,p_parent:r.parent,p_reason:reason}));if(vmReport!==r)return;r.busy=false;vmClose("vukModReportModal");toast("Скаргу надіслано. Статус — у налаштуваннях акаунта.");}
+ catch(err){if(vmReport===r)vmNote("vmReportError",vmError(err));}
+ finally{if(vmReport===r){r.busy=false;vmEl("vmReportSend").disabled=false;}}
+}
+function vmStatusHeader(s){
+ const a=s.active;vmEl("vmStatusClose").disabled=s.restricted;
+ vmNote("vmStatusTitle",s.restricted?"Акаунт обмежено":"Стан акаунта");
+ vmEl("vmStatusBanner").innerHTML=s.restricted&&a?
+  '<div class="vm-banner vm-danger"><b>'+vmEsc(VM_KINDS[a.kind])+'</b><p>'+vmEsc(a.reason)+'</p><small>'+(a.ends_at?"До "+vmEsc(vmDate(a.ends_at)):"Безстроково")+' · Публікації, реакції та повідомлення недоступні. Можна подати апеляцію нижче.</small></div>':
+  '<div class="vm-banner"><b>'+(s.checked?"Активних обмежень немає":"Перевіряємо стан…")+'</b><p>Тут зберігаються рішення модерації та твої скарги.</p></div>';
+ vmEl("vmStatusLogout").classList.toggle("hidden",!s.restricted);
+}
+async function vmRefreshStatus(){
+ const s=vmEnsure();if(!s||s.inflight)return s?.inflight;
+ const job=(async()=>{try{
+ const d=await vmQuery(sb.rpc("vuk_my_moderation_3829"));if(!vmCurrent(s))return;
+ const changed=!s.checked||s.restricted!==!!d?.restricted||s.active?.id!==d?.active?.id;
+ s.checked=true;s.restricted=!!d?.restricted;s.active=d?.active||null;
+ const btn=vmEl("vmStateSub");if(btn)btn.textContent=s.restricted?"Є активне обмеження":"Рішення модерації та апеляції";
+ if(s.restricted&&vmEl("vukModStatusModal").classList.contains("hidden")){
+  if(vukStoryPlayback)closeStoryViewer();stopVukVideoPlayback();document.querySelectorAll("#viewFeed video").forEach(v=>v.pause());
+  vmOpenStatus("actions",true);
+ }else if(changed&&!vmEl("vukModStatusModal").classList.contains("hidden")){vmStatusHeader(s);vmLoadStatus(s);}
+ }catch(e){if(vmCurrent(s)&&!vmEl("vukModStatusModal").classList.contains("hidden"))vmNote("vmStatusNote",vmError(e));}
+ })();
+ s.inflight=job;try{await job;}finally{if(vmCurrent(s))s.inflight=null;}
+}
+function vmOpenStatus(tab="actions",alreadyChecked=false){
+ const s=vmEnsure();if(!s)return toast("Увійди до акаунта.");
+ s.tab=s.restricted?"actions":tab;vmShow("vukModStatusModal",true);vmStatusHeader(s);vmLoadStatus(s);
+ if(!alreadyChecked)vmRefreshStatus();
+}
+function vmTabs(scope,active){document.querySelectorAll("[data-vm-"+scope+"-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset["vm"+scope[0].toUpperCase()+scope.slice(1)+"Tab"]===active)));}
+function vmReadCard(r,extra=""){return '<article class="vm-card"><div class="vm-card-top"><b>'+vmEsc(VM_KINDS[r.kind]||VM_TYPES[r.target_type]||"Апеляція")+'</b><span>'+vmEsc(VM_STATES[r.status]||vmDate(r.created_at))+'</span></div>'+(r.subject_handle?'<div class="vm-muted">@'+vmEsc(r.subject_handle)+'</div>':"")+'<p>'+vmEsc(r.reason)+'</p>'+(r.ends_at?'<small>До '+vmEsc(vmDate(r.ends_at))+'</small>':"")+(r.review_note?'<p class="vm-note">Рішення: '+vmEsc(r.review_note)+'</p>':"")+extra+'</article>';}
+async function vmLoadStatus(s){
+ if(!vmCurrent(s))return;const seq=++s.seq,tab=s.tab;
+ vmTabs("status",tab);vmNote("vmStatusNote","Завантаження…");vmEl("vmStatusRows").replaceChildren();
+ try{
+ let html="";
+ if(tab==="reports"){const rows=await vmQuery(sb.rpc("vuk_my_reports_3829"));html=(rows||[]).map(r=>vmReadCard(r,'<small>'+vmEsc(vmDate(r.created_at))+'</small>')).join("");}
+ else{
+ const [a,b]=await Promise.all([vmQuery(sb.from("vuk_moderation_actions").select(VM_ACTION_FIELDS).eq("subject_handle",s.owner).order("created_at",{ascending:false}).limit(50)),vmQuery(sb.from("vuk_moderation_appeals").select(VM_APPEAL_FIELDS).eq("subject_handle",s.owner).order("created_at",{ascending:false}).limit(50))]);
+ const rows=a||[],appeals=new Map((b||[]).map(r=>[r.action_id,r]));
+ if(s.active&&!rows.some(r=>r.id===s.active.id))rows.unshift(s.active);
+ html=rows.map(r=>{const ap=appeals.get(r.id);const extra=ap?'<div class="vm-note"><b>Апеляція: '+vmEsc(VM_STATES[ap.status])+'</b><p>'+vmEsc(ap.reason)+'</p>'+(ap.review_note?'<small>'+vmEsc(ap.review_note)+'</small>':"")+'</div>':r.kind!=="lift"?'<form class="vm-decision" data-vm-appeal="'+vmEsc(r.id)+'"><label>Оскаржити рішення<textarea class="textarea" name="reason" required minlength="10" maxlength="800" rows="2" placeholder="Чому вважаєш рішення неправильним?"></textarea></label><button class="pill-btn primary" type="submit">Подати апеляцію</button><div class="vm-form-note" role="status"></div></form>':"";
+ return vmReadCard(r,extra);
+ }).join("");
+ }
+ if(!vmCurrent(s)||s.seq!==seq)return;
+ vmEl("vmStatusRows").innerHTML=html||'<div class="vm-empty">'+(tab==="reports"?"Ти ще не подавав(-ла) скарг.":"Рішень модерації немає.")+'</div>';vmNote("vmStatusNote","");
+ }catch(e){if(vmCurrent(s)&&s.seq===seq)vmNote("vmStatusNote",vmError(e));}
+}
+async function vmAppeal(e){
+ const f=e.target.closest("[data-vm-appeal]");if(!f)return;e.preventDefault();const s=vmEnsure(),btn=f.querySelector("button"),note=f.querySelector(".vm-form-note");if(!s||btn.disabled)return;
+ const reason=f.elements.reason.value.trim();if(reason.length<10){note.textContent="Мінімум 10 символів.";return;}
+ btn.disabled=true;note.textContent="";
+ try{await vmQuery(sb.rpc("vuk_appeal_3829",{p_action:f.dataset.vmAppeal,p_reason:reason}));if(vmCurrent(s)){toast("Апеляцію надіслано.");vmLoadStatus(s);}}
+ catch(err){if(vmCurrent(s))note.textContent=vmError(err);}finally{btn.disabled=false;}
+}
+function vmChoiceForm(type,id,choices){
+ return '<form class="vm-decision" data-vm-decision="'+type+'" data-vm-id="'+vmEsc(id)+'"><label>Рішення<select name="decision" required><option value="">Обери дію</option>'+choices.map(([v,l])=>'<option value="'+v+'">'+vmEsc(l)+'</option>').join("")+'</select></label><label>Причина / пояснення<textarea class="textarea" name="reason" rows="2" minlength="5" maxlength="800" required placeholder="Пояснення рішення"></textarea></label><button class="pill-btn primary" type="submit">Зберегти рішення</button><div class="vm-form-note" role="status"></div></form>';
+}
+async function vmOpenAdmin(tab="reports"){
+ const s=vmEnsure();if(!s)return;
+ try{await vukRefreshBadges(true);}catch(e){}
+ if(!vmCurrent(s)||!vukBadgeIsAdmin())return toast("Панель доступна лише адміністратору.");
+ vmAdmin={owner:s.owner,tab,mode:"pending",query:"",rows:[],limit:30,seq:0,busy:false,loading:false};
+ vmShow("vukModAdminModal",true);vmEl("vmAdminSearch").value="";vmEl("vmAdminFilter").value="pending";vmLoadAdmin(vmAdmin);
+}
+function vmAdminCurrent(a){return a===vmAdmin&&a?.owner===state.user?.handle;}
+function vmRenderAdmin(a){
+ vmTabs("admin",a.tab);vmShow("vmAdminSearchRow",a.tab==="accounts");vmShow("vmAdminFilter",a.tab==="reports"||a.tab==="appeals");
+ const rows=a.rows||[];vmEl("vmAdminRows").innerHTML=rows.map(r=>{
+ if(a.tab==="accounts"){
+ const extra=r.administrator?'<span class="vm-note">Адміністратор ВУК</span>':vmChoiceForm("account",r.handle,[...VM_CHOICES,...(r.restricted?[["lift","Зняти обмеження"]]:[])]);
+ return '<article class="vm-card"><div class="vm-card-top"><b>'+vmEsc(r.name||r.handle)+'</b><span class="'+(r.restricted?"vm-red":"")+'">'+(r.restricted?"Обмежено":"Активний")+'</span></div><div class="vm-muted">@'+vmEsc(r.handle)+'</div>'+(r.restricted?'<p>'+vmEsc(r.ends_at?"До "+vmDate(r.ends_at):"Безстроково")+'</p>':"")+extra+'</article>';
+ }
+ if(a.tab==="reports"){
+ const extra='<small>Скаржник: @'+vmEsc(r.reporter_handle)+' · '+vmEsc(vmDate(r.created_at))+'</small><button type="button" class="pill-btn vm-open-target" data-vm-target="'+vmEsc(r.id)+'">Переглянути об’єкт</button>'+(r.status==="pending"?vmChoiceForm("report",r.id,[["dismiss","Відхилити скаргу"],["close","Розглянуто без санкції"],...VM_CHOICES]):"");
+ return vmReadCard(r,extra);
+ }
+ if(a.tab==="appeals"){const act=r.action;return vmReadCard(r,(act?'<div class="vm-note"><b>'+vmEsc(VM_KINDS[act.kind])+'</b><p>'+vmEsc(act.reason)+'</p><small>'+vmEsc(vmDate(act.created_at))+'</small></div>':"")+(r.status==="pending"?vmChoiceForm("appeal",r.id,[["accepted","Схвалити апеляцію"],["rejected","Відхилити апеляцію"]]):""));}
+ return vmReadCard(r,r.report_id?'<small>Рішення за скаргою</small>':"");
+ }).join("")||'<div class="vm-empty">Немає записів.</div>';
+ vmShow("vmAdminMore",a.tab!=="accounts"&&rows.length>=a.limit);
+}
+async function vmLoadAdmin(a){
+ if(!vmAdminCurrent(a)||a.busy)return;const seq=++a.seq,tab=a.tab;a.loading=true;
+ vmTabs("admin",tab);vmShow("vmAdminSearchRow",tab==="accounts");vmShow("vmAdminFilter",tab==="reports"||tab==="appeals");vmShow("vmAdminMore",false);vmNote("vmAdminNote","Завантаження…");vmEl("vmAdminRows").replaceChildren();
+ try{
+ let rows;
+ if(tab==="accounts")rows=await vmQuery(sb.rpc("vuk_mod_accounts_3829",{p_query:a.query}));
+ else{
+ const [table,fields]=tab==="reports"?["vuk_moderation_reports",VM_REPORT_FIELDS]:tab==="appeals"?["vuk_moderation_appeals",VM_APPEAL_FIELDS]:["vuk_moderation_actions",VM_ACTION_FIELDS];
+ let q=sb.from(table).select(fields).order("created_at",{ascending:false}).limit(a.limit);
+ if((tab==="reports"||tab==="appeals")&&a.mode==="pending")q=q.eq("status","pending");
+ rows=await vmQuery(q);
+ if(tab==="appeals"&&rows?.length){const actions=await vmQuery(sb.from("vuk_moderation_actions").select(VM_ACTION_FIELDS).in("id",rows.map(r=>r.action_id)));const map=new Map((actions||[]).map(r=>[r.id,r]));rows=rows.map(r=>({...r,action:map.get(r.action_id)}));}
+ }
+ if(!vmAdminCurrent(a)||a.seq!==seq)return;a.rows=rows||[];vmRenderAdmin(a);vmNote("vmAdminNote",tab==="accounts"&&a.rows.length===50?"Показано перші 50. Уточни пошук.":"");
+ }catch(e){if(vmAdminCurrent(a)&&a.seq===seq)vmNote("vmAdminNote",vmError(e));}finally{if(vmAdminCurrent(a)&&a.seq===seq)a.loading=false;}
+}
+async function vmDecide(e){
+ const f=e.target.closest("[data-vm-decision]");if(!f)return;e.preventDefault();const a=vmAdmin,btn=f.querySelector("button"),note=f.querySelector(".vm-form-note");if(!vmAdminCurrent(a)||a.busy||a.loading)return;
+ const decision=f.elements.decision.value,reason=f.elements.reason.value.trim(),id=f.dataset.vmId,type=f.dataset.vmDecision;
+ if(!decision||reason.length<5){note.textContent="Обери дію та вкажи причину.";return;}
+ if(["suspend_1","suspend_7","suspend_30","ban"].includes(decision)&&!confirm("Застосувати блокування до цього акаунта?"))return;
+ a.busy=true;btn.disabled=true;note.textContent="Збереження…";
+ try{const rpc=type==="account"?["vuk_mod_account_3829",{p_handle:id,p_action:decision,p_reason:reason}]:type==="report"?["vuk_mod_report_3829",{p_id:id,p_action:decision,p_reason:reason}]:["vuk_mod_appeal_3829",{p_id:id,p_decision:decision,p_reason:reason}];await vmQuery(sb.rpc(...rpc));if(vmAdminCurrent(a)){toast("Рішення збережено.");a.busy=false;vmLoadAdmin(a);}}
+ catch(err){if(vmAdminCurrent(a))note.textContent=vmError(err);}finally{a.busy=false;btn.disabled=false;}
+}
+async function vmOpenTarget(id){
+ const a=vmAdmin,r=a?.rows.find(x=>x.id===id);if(!r||a.busy)return;
+ try{
+ if(r.target_type==="post"||r.target_type==="comment"){
+ const rows=await vmQuery(sb.from("vuk_posts").select("*").eq("id",r.target_type==="comment"?r.parent_id:r.target_id).limit(1));
+ if(!vmAdminCurrent(a))return;const row=rows?.[0];if(!row)return toast("Публікація недоступна або видалена.");
+ const old=state.posts.find(x=>String(x.id)===String(row.id)),p=vukEngagementRow(row,old);p.vukExtraPost=!old||old.vukExtraPost;if(old)state.posts[state.posts.indexOf(old)]=p;else state.posts.push(p);
+ vmClose("vukModAdminModal");openVukPost(p.id);if(r.target_type==="comment"){openComments(p.id);const comment=[...document.querySelectorAll("#commentsList [data-vm-comment-id]")].find(el=>el.dataset.vmCommentId===r.target_id);if(comment){comment.classList.add("vm-comment-target");comment.scrollIntoView({block:"center",behavior:"smooth"});}else toast("Коментар більше недоступний.");}
+ }else if(r.target_type==="story"){
+ let rows=await vmQuery(sb.from("vuk_stories").select(VUK_STORY_FIELDS).eq("id",r.target_id).limit(1));let item=rows?.[0];
+ if(!item){const h=(await vmQuery(sb.from("vuk_story_highlights").select("story_id,owner_handle,author,media_url,media_type,caption,text_overlay,media_effects,soundtrack,story_created_at,story_expires_at").eq("story_id",r.target_id).limit(1)))?.[0];if(h)item={...h,id:h.story_id,handle:h.owner_handle,created_at:h.story_created_at,expires_at:h.story_expires_at,viewers:[]};}
+ if(!vmAdminCurrent(a))return;if(!item||!vukStoryMediaValid(item))return toast("Сторіс більше недоступна.");
+ vmClose("vukModAdminModal");vukStoryCollectionMode="highlights";storyGroups=[{handle:item.handle,author:item.author||item.handle,items:[item]}];activeStoryGroupIndex=0;activeStoryItemIndex=0;vmShow("storyViewerModal",true);showCurrentStoryItem();
+ }else{const rows=await vmQuery(sb.from("vuk_users").select("handle,name,avatar,city,region,bio").eq("handle",r.subject_handle).limit(1));if(!vmAdminCurrent(a))return;if(!rows?.length)return toast("Акаунт недоступний.");mergeVukUsers(rows);vmClose("vukModAdminModal");openUserProfile(r.subject_handle);}
+ }catch(e){if(vmAdminCurrent(a))toast(vmError(e));}
+}
+vmEl("vmReportForm").addEventListener("submit",vmSendReport);
+vmEl("vmStatusRows").addEventListener("submit",vmAppeal);
+vmEl("vmAdminRows").addEventListener("submit",vmDecide);
+vmEl("vmAdminRows").addEventListener("click",e=>{const b=e.target.closest("[data-vm-target]");if(b)vmOpenTarget(b.dataset.vmTarget);});
+vmEl("vmAdminSearchRow").addEventListener("submit",e=>{e.preventDefault();if(vmAdmin&&!vmAdmin.busy){vmAdmin.query=vmEl("vmAdminSearch").value.trim();vmLoadAdmin(vmAdmin);}});
+vmEl("vmAdminFilter").onchange=()=>{if(vmAdmin&&!vmAdmin.busy){vmAdmin.mode=vmEl("vmAdminFilter").value;vmAdmin.limit=30;vmLoadAdmin(vmAdmin);}};
+vmEl("vmAdminMore").onclick=()=>{if(vmAdmin&&!vmAdmin.busy&&!vmAdmin.loading){vmAdmin.limit+=30;vmLoadAdmin(vmAdmin);}};
+vmEl("vmAdminRefresh").onclick=()=>{if(vmAdmin)vmLoadAdmin(vmAdmin);};
+vmEl("vmStatusRefresh").onclick=()=>{const s=vmEnsure();if(s){vmRefreshStatus();vmLoadStatus(s);}};
+vmEl("vmStatusLogout").onclick=logoutUser;
+vmEl("vmStateSettings").onclick=()=>vmOpenStatus();
+vmEl("vmAdminSettings").onclick=()=>vmOpenAdmin();
+vmEl("vmReportStory").onclick=()=>{const p=vukStoryPlayback;if(!p||p.isMe)return;const {id,handle}=p.item;closeStoryViewer();vmReportOpen("story",id,"","@"+handle);};
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-vm-admin-tab],[data-vm-status-tab],[data-vm-report-account],[data-vm-report-comment],[data-vm-report-post]");if(!b)return;
+ if(b.dataset.vmAdminTab&&vmAdmin&&!vmAdmin.busy){vmAdmin.tab=b.dataset.vmAdminTab;vmAdmin.limit=30;vmLoadAdmin(vmAdmin);}
+ else if(b.dataset.vmStatusTab){const s=vmEnsure();if(s){s.tab=b.dataset.vmStatusTab;vmLoadStatus(s);}}
+ else if(b.dataset.vmReportAccount)vmReportOpen("account",b.dataset.vmReportAccount,"","@"+b.dataset.vmReportAccount);
+ else if(b.dataset.vmReportComment)vmReportOpen("comment",b.dataset.vmReportComment,state.activePostId,"@"+b.dataset.vmAuthor);
+ else if(b.dataset.vmReportPost)reportPost(b.dataset.vmReportPost);
+});
+setInterval(()=>{if(state.user&&!document.hidden)vmRefreshStatus();},15000);
+document.addEventListener("visibilitychange",()=>{if(state.user&&!document.hidden)vmRefreshStatus();});
+
 /* ВУК 3.8 — Supabase Auth, verified email, server-side profile ownership */
 let vukAuthWorking=false,vukAuthReset=false,vukAuthRestoreSeq=0;
 function checkAuthGate(){
   document.getElementById("authGate").classList.toggle("hidden",!!state.user&&!vukAuthReset);
-  if(!state.user){vukActivityReset();vukResetStoryExperience();fillRegionSelect("regRegion","Харків",false);updateCityDatalist("Харків","uaCitiesList");}
+  if(!state.user){vmReset();vukActivityReset();vukResetStoryExperience();fillRegionSelect("regRegion","Харків",false);updateCityDatalist("Харків","uaCitiesList");}
   updateAdminOnlineUI();
 }
 function setAuthTab(mode){
@@ -5890,7 +6135,7 @@ function vukAuthError(e){
 function vukClearLocalForOtherOwner(handle){
   const old=String(lsGet("vuk_local_owner",vukOldLocalOwner)||"").toLowerCase();
   if(old===String(handle).toLowerCase())return;
-  vukActivityReset();vukResetStoryExperience();vukEngagementClose();
+  vmReset();vukActivityReset();vukResetStoryExperience();vukEngagementClose();
   // Не переносимо локальні приватні дані між різними акаунтами.
   // Серверні профілі й повідомлення не змінюються.
   state.chats={};state.unreadChats={};state.notifications=[];state.likedIds=new Set();state.savedIds=new Set();
@@ -5913,7 +6158,7 @@ function vukApplyVerifiedProfile(p){
   lsSet("vuk_local_owner",p.handle);lsSet("vuk_user_auth",state.user);
   vukAuthReset=false;checkAuthGate();
   initRealtimePresence();initRealtimeChat();initCallSignaling();
-  vukRebuildUnreadFromCache();renderAll();loadFromSupabase().catch(()=>{});
+  vukRebuildUnreadFromCache();renderAll();loadFromSupabase().catch(()=>{});vmRefreshStatus();
 }
 async function vukAdoptAuthSession(){
   const seq=++vukAuthRestoreSeq;
@@ -6799,6 +7044,7 @@ function renderVukVideoCard(v){
         ${vukEngagementMarkup(v,"repost",true)}
         <button class="rail-btn" onclick="openShare('${v.id}')">${VUK_ICONS.share}<span>Поділ.</span></button>
         <button class="rail-btn" onclick="toggleSave('${v.id}')">${VUK_ICONS.bookmark(v.saved)}</button>
+        ${state.user&&String(v.handle||"").toLowerCase()!==String(state.user.handle).toLowerCase()?`<button class="rail-btn" type="button" data-vm-report-post="${escapeHtml(v.id)}" aria-label="Поскаржитися на рілс">${VUK_ICONS.flag}<span>Скарга</span></button>`:""}
         ${canManagePost(v) ? `
           <button class="rail-btn" onclick="openEditPost('${v.id}')"><span style="font-size:20px;">✏️</span><span>Ред.</span></button>
           <button class="rail-btn" onclick="deletePost('${v.id}')"><span style="font-size:20px;">🗑️</span><span>Вид.</span></button>
@@ -7069,7 +7315,7 @@ function renderComments() {
     const likesCount = likedBy.length || c.likes || 0;
     const isReply = !!c.replyTo;
     return `
-      <div class="comment-item" style="${isReply ? 'margin-left:24px;border-left:2px solid var(--blue);' : ''}">
+      <div class="comment-item" data-vm-comment-id="${escapeHtml(c.id)}" style="${isReply ? 'margin-left:24px;border-left:2px solid var(--blue);' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div class="profile-clickable" onclick="closeOverlay('commentsModal');openUserProfile('${escapeHtml(c.handle)}')" style="font-size:13px;font-weight:700;">
             ${escapeHtml(c.author)}${vukAccountBadge(c.handle)} <span style="color:var(--muted);font-weight:400;">@${escapeHtml(c.handle)}</span>
@@ -7084,6 +7330,7 @@ function renderComments() {
         <div style="display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--muted);">
           <button type="button" onclick="replyToComment('${escapeHtml(c.handle)}')" style="font-size:12px !important;color:var(--muted);">Відповісти</button>
           ${canDeleteComment(p, c) ? `<button type="button" onclick="deleteComment('${c.id}')" style="font-size:12px !important;color:var(--danger);">Видалити</button>` : ''}
+          ${state.user&&String(c.handle||"").toLowerCase()!==meLow?`<button type="button" data-vm-report-comment="${escapeHtml(c.id)}" data-vm-author="${escapeHtml(c.handle)}" style="font-size:12px !important;color:var(--muted);">Скарга</button>`:""}
         </div>
       </div>`;
   }).join("");
@@ -7542,7 +7789,15 @@ const VUK_ACTIVITY_TYPES={
  reply:{label:"відповів(-ла) на твій коментар",icon:"comment",actor:true},
  badge_request:{label:"подав(ла) заявку на офіційний акаунт",icon:"badge",actor:true},
  badge_approved:{label:"Твою заявку схвалено",icon:"badge",detail:"Офіційну позначку додано до профілю."},
- badge_rejected:{label:"Твою заявку відхилено",icon:"badge",detail:"Переглянь відповідь адміністратора."}
+ badge_rejected:{label:"Твою заявку відхилено",icon:"badge",detail:"Переглянь відповідь адміністратора."},
+ moderation_report:{label:"Нова скарга",icon:"badge",detail:"Переглянь чергу модерації."},
+ moderation_warning:{label:"Попередження модерації",icon:"badge",detail:"Переглянь стан акаунта."},
+ moderation_suspend:{label:"Акаунт тимчасово обмежено",icon:"badge",detail:"Причина й апеляція — у стані акаунта."},
+ moderation_ban:{label:"Акаунт безстроково обмежено",icon:"badge",detail:"Причина й апеляція — у стані акаунта."},
+ moderation_lift:{label:"Обмеження знято",icon:"badge"},
+ moderation_appeal:{label:"Нова апеляція",icon:"badge",detail:"Переглянь апеляції."},
+ moderation_appeal_resolved:{label:"Апеляцію розглянуто",icon:"badge",detail:"Переглянь рішення."},
+ moderation_report_resolved:{label:"Скаргу розглянуто",icon:"badge",detail:"Переглянь статус."}
 };
 const VUK_ACTIVITY_PATHS={
  heart:'<path d="M20.8 8.6c0 4.1-4.3 7.2-8.8 10.8-4.5-3.6-8.8-6.7-8.8-10.8a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',
@@ -7570,7 +7825,7 @@ function vukActivityRow(n){
 }
 function renderNotifs(){
  const view=document.getElementById("viewNotif"),h=vukActivityEnsure();if(!h){view.replaceChildren();return;}
- const filters=[["all","Усі"],["unread","Непрочитані"],["badge","Заявки"]];
+ const filters=[["all","Усі"],["unread","Непрочитані"],["badge","Заявки"],["moderation","Модерація"]];
  let body=h.rows.map(vukActivityRow).join("");
  if(!body&&!h.error)body='<div class="vuk-activity-empty"><span class="vuk-activity-empty-icon">'+vukActivityIcon("comment")+'</span><strong>'+(h.loading||!h.loaded?"Завантаження…":h.filter==="unread"?"Усе прочитано":h.filter==="badge"?"Немає подій щодо заявок":"Нових подій поки немає")+'</strong>'+(!h.loading&&h.loaded&&h.filter==="all"?'<small>Тут з’являтимуться нові лайки, коментарі, репости й підписки.</small>':'')+'</div>';
  const html='<div class="vuk-activity-header"><div><h2>Події</h2><p>'+(h.unread===null?"Активність акаунта":"Непрочитані: "+h.unread)+'</p></div><button type="button" class="pill-btn vuk-activity-mark" data-vuk-activity-action="mark-all" '+(h.busy||!h.unread?"disabled":"")+'>Прочитати всі</button><button type="button" class="vuk-activity-refresh" data-vuk-activity-action="refresh" aria-label="Оновити події" '+(h.busy?"disabled":"")+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg></button></div><div class="vuk-activity-filters" role="group" aria-label="Фільтр подій">'+filters.map(([k,label])=>'<button type="button" data-vuk-activity-filter="'+k+'" aria-pressed="'+(h.filter===k)+'" '+(h.busy?"disabled":"")+'>'+label+'</button>').join("")+'</div>'+(h.error?'<p class="vuk-activity-error" role="status">'+escapeHtml(h.error)+'</p>':'')+'<div class="vuk-activity-list">'+body+'</div>'+(h.rows.length<h.total?'<button type="button" class="pill-btn vuk-activity-more" data-vuk-activity-action="more" '+(h.loading||h.busy?"disabled":"")+'>Показати ще</button>':'');
@@ -7587,6 +7842,7 @@ function vukActivityRefresh(full=state.tab==="notif",force=false){
    let listQuery=sb.from("vuk_activity").select(VUK_ACTIVITY_FIELDS,{count:"exact"}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(limit);
    if(filter==="unread")listQuery=listQuery.is("read_at",null);
    if(filter==="badge")listQuery=listQuery.in("kind",["badge_request","badge_approved","badge_rejected"]);
+   if(filter==="moderation")listQuery=listQuery.in("kind",Object.keys(VUK_ACTIVITY_TYPES).filter(k=>k.startsWith("moderation_")));
    const [count,list]=await Promise.all([
     vukTimedDataQuery(sb.from("vuk_activity").select("id",{head:true,count:"exact"}).is("read_at",null)),
     full?vukTimedDataQuery(listQuery):Promise.resolve(null)
@@ -7622,6 +7878,10 @@ async function vukActivityOpen(h,id){
  if(!vukActivityCurrent(h)||h.busy)return;
  const n=h.rows.find(r=>r.id===id);if(!n)return;
  if(!n.read_at){await vukActivityMark(h,n.id);if(!vukActivityCurrent(h)||state.tab!=="notif")return;vukActivityRefresh(true,true);}
+ if(n.kind==="moderation_report"){vmOpenAdmin("reports");return;}
+ if(n.kind==="moderation_appeal"){vmOpenAdmin("appeals");return;}
+ if(n.kind==="moderation_report_resolved"){vmOpenStatus("reports");return;}
+ if(n.kind.startsWith("moderation_")){vmOpenStatus();return;}
  if(n.kind==="badge_request"){
   await vukOpenBadgeModeration();if(vukActivityCurrent(h)&&vukBadgeModalState)vukBadgeSwitchTab(vukBadgeModalState,"requests");return;
  }
@@ -9147,6 +9407,7 @@ function openUserProfile(handle) {
       </div>
       <div class="vuk-story-profile-actions">
         <button type="button" class="pill-btn" data-vuk-story-handle="${escapeHtml(u.handle)}" onclick="openStoryCollection(this.dataset.vukStoryHandle,'highlights')">☆ Актуальні сторіс</button>
+        <button type="button" class="pill-btn" data-vm-report-account="${escapeHtml(u.handle)}">Поскаржитися</button>
       </div>
     </div>
     <button type="button" class="pill-btn vuk-profile-reposts-btn" data-vuk-engage="profile-reposts" data-engage-handle="${escapeHtml(u.handle)}">${VUK_REPOST_ICON} Репости</button>
@@ -10922,24 +11183,8 @@ function deleteMyAccount(){
 async function executeDeleteMyAccount(){closeOverlay("confirmDeleteModal");deleteMyAccount();}
 
 // ========== СКАРГА (REPORT) НА ПОСТ ==========
-async function reportPost(postId) {
-  const p = state.posts.find(x => x.id === postId);
-  if (!p) return;
-  const reason = prompt("Вкажіть причину скарги на допис @" + p.handle + " (наприклад: спам, образа):");
-  if (!reason || !reason.trim()) return;
-
-  if (sb && state.user?.handle) {
-    try {
-      await sb.from("vuk_messages").insert({
-        id: "rep" + Date.now(),
-        sender_handle: state.user.handle,
-        receiver_handle: ADMIN_HANDLE,
-        text: `🚩 СКАРГА на пост ${p.id} (@${p.handle}): ${reason.trim()}`,
-        shared_post: { author: p.author, text: (p.text || "").slice(0, 90) }
-      });
-    } catch (e) {}
-  }
-  toast("Скаргу надіслано адміністратору. Дякуємо!");
+function reportPost(postId){
+ const p=state.posts.find(x=>String(x.id)===String(postId));if(p)vmReportOpen("post",p.id,"","@"+p.handle);
 }
 
 // ========== БЛОКУВАННЯ КОРИСТУВАЧІВ ==========
