@@ -464,8 +464,17 @@ button { background: none; border: none; cursor: pointer; }
   display: none !important;
 }
 
-.story-tap-left { position: absolute; top: 70px; bottom: 80px; left: 0; width: 35%; z-index: 5; }
-.story-tap-right { position: absolute; top: 70px; bottom: 80px; right: 0; width: 65%; z-index: 5; }
+.story-playback-tap {
+  position:absolute; inset:0; z-index:5; width:100%; height:100%; padding:0; border:0;
+  background:transparent; color:#fff; touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent; display:flex; align-items:center; justify-content:center;
+}
+.story-playback-tap:focus-visible { outline:2px solid #77b9ff; outline-offset:-4px; }
+.story-paused-label { position:absolute; top:calc(82px + env(safe-area-inset-top,0px));
+  font-size:13px; font-weight:600; padding:6px 12px; border-radius:16px; background:rgba(0,0,0,.58);
+  pointer-events:none; }
+.story-footer { pointer-events:none; }
+.story-footer button { pointer-events:auto; }
 .story-footer {
   position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
   padding: 20px 14px calc(18px + env(safe-area-inset-bottom));
@@ -2329,7 +2338,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.15</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.16</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2905,8 +2914,9 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       <button onclick="closeStoryViewer()" style="width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.45);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="story-media-wrap" id="storyMediaWrap"></div>
-    <div class="story-tap-left" onclick="prevStoryItem()"></div>
-    <div class="story-tap-right" onclick="nextStoryItem()"></div>
+    <button type="button" id="storyPlaybackTap" class="story-playback-tap" aria-label="Призупинити сторіс" aria-pressed="false">
+      <span id="storyPausedLabel" class="story-paused-label hidden" aria-hidden="true">Пауза</span>
+    </button>
     <div class="story-footer">
       <div id="storyViewerCaption" class="story-caption hidden"></div>
       <div id="storyViewerOwnerBar" class="story-actions hidden">
@@ -4990,7 +5000,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden"); }
+function closeOverlay(id) { if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal")vukResumeStoryAfterViewers(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -7792,7 +7802,7 @@ function vukGoBack(){
   document.addEventListener("touchstart",e=>{
     start=null;
     if(e.touches.length!==1||!state.user)return;
-    if(e.target.closest(".city-strip,.stories-bar,input,textarea,select,video")|| (e.target.closest("#vukImageStage")&&vukZoom>1))return;
+    if(e.target.closest(".city-strip,.stories-bar,input,textarea,select,video,#storyPlaybackTap")|| (e.target.closest("#vukImageStage")&&vukZoom>1))return;
     const t=e.touches[0],root=document.getElementById("mainContent");
     if(!root)return;
     const left=root.getBoundingClientRect().left;
@@ -8011,7 +8021,9 @@ document.getElementById("closeUserProfileBtn")?.addEventListener("click", () => 
 let activeStoryGroupIndex = 0;
 let activeStoryItemIndex = 0;
 let storyGroups = [];
-let storyProgressTimer = null;
+let vukStoryPlayback = null;
+let vukStoryGesture = null;
+let vukStoryIgnoreClickUntil = 0;
 let storyMediaFile = null;
 let storyMediaData = null;
 let storyMediaUrl = null;
@@ -8239,8 +8251,129 @@ function openStoryGroup(handle) {
   showCurrentStoryItem();
 }
 
+
+function vukStoryBlocked(p){return p.manual||p.held||p.viewers||document.hidden;}
+function vukUpdateStoryPauseControl(){
+  const paused=!!vukStoryPlayback?.manual;
+  const tap=document.getElementById("storyPlaybackTap");
+  tap.setAttribute("aria-label",paused?"Продовжити сторіс":"Призупинити сторіс");
+  tap.setAttribute("aria-pressed",String(paused));
+  document.getElementById("storyPausedLabel").classList.toggle("hidden",!paused);
+}
+function vukSetStoryPhotoProgress(p,remaining){
+  if(p.activeFill){p.activeFill.style.transition="none";p.activeFill.style.width=(100*(1-Math.max(0,remaining)/5000))+"%";}
+}
+function vukFreezeStoryClock(p){
+  if(p.frame!==null)cancelAnimationFrame(p.frame);
+  p.frame=null;
+  if(p.started!==null){
+    p.remaining=Math.max(0,p.remaining-(performance.now()-p.started));p.started=null;
+    vukSetStoryPhotoProgress(p,p.remaining);
+  }
+}
+function vukSyncStoryPlayback(p){
+  if(!p||vukStoryPlayback!==p||p.failed)return;
+  const blocked=vukStoryBlocked(p);
+  vukUpdateStoryPauseControl();
+  if(p.video){
+    p.media.autoplay=!blocked;
+    if(blocked){p.playToken++;p.starting=false;p.media.pause();return;}
+    if(p.ended){nextStoryItem();return;}
+    if(p.media.paused&&!p.starting){
+      const token=++p.playToken;p.starting=true;
+      let result;
+      try{result=p.media.play();}catch(e){result=Promise.reject(e);}
+      Promise.resolve(result).then(()=>{
+        if(vukStoryPlayback!==p||token!==p.playToken)return;
+        p.starting=false;
+        if(vukStoryBlocked(p))p.media.pause();
+      }).catch(()=>{
+        if(vukStoryPlayback!==p||token!==p.playToken)return;
+        p.starting=false;
+        if(!vukStoryBlocked(p)){p.manual=true;p.media.autoplay=false;vukUpdateStoryPauseControl();}
+      });
+    }
+    return;
+  }
+  if(blocked||!p.ready){vukFreezeStoryClock(p);return;}
+  if(p.started!==null)return;
+  if(p.remaining<=0){nextStoryItem();return;}
+  p.started=performance.now();
+  const tick=()=>{
+    if(vukStoryPlayback!==p||p.started===null||p.failed)return;
+    p.frame=null;
+    if(vukStoryBlocked(p)){vukFreezeStoryClock(p);return;}
+    const remaining=Math.max(0,p.remaining-(performance.now()-p.started));
+    vukSetStoryPhotoProgress(p,remaining);
+    if(remaining<=0){p.started=null;p.remaining=0;nextStoryItem();return;}
+    p.frame=requestAnimationFrame(tick);
+  };
+  p.frame=requestAnimationFrame(tick);
+}
+function vukDisposeStoryPlayback(){
+  const p=vukStoryPlayback;
+  vukStoryPlayback=null;vukStoryGesture=null;
+  if(p){
+    clearTimeout(p.loadTimer);vukFreezeStoryClock(p);
+    p.playToken++;p.starting=false;
+    if(p.video){p.media.autoplay=false;p.media.pause();}
+  }
+  vukUpdateStoryPauseControl();
+}
+function vukResumeStoryAfterViewers(){
+  const p=vukStoryPlayback;
+  if(p){p.viewers=false;vukSyncStoryPlayback(p);}
+}
+function vukToggleStoryPlayback(){
+  const p=vukStoryPlayback;
+  if(!p||p.failed)return;
+  p.manual=!p.manual;vukSyncStoryPlayback(p);
+}
+(function initVukStoryPlaybackControl(){
+  const tap=document.getElementById("storyPlaybackTap");
+  tap.addEventListener("pointerdown",e=>{
+    const p=vukStoryPlayback;
+    if(!p||e.isPrimary===false||e.button!==0)return;
+    vukStoryGesture={pointer:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),p};
+    try{tap.setPointerCapture(e.pointerId);}catch(err){}
+    p.held=true;vukSyncStoryPlayback(p);
+  });
+  tap.addEventListener("pointerup",e=>{
+    const g=vukStoryGesture;
+    if(!g||g.pointer!==e.pointerId||g.p!==vukStoryPlayback)return;
+    vukStoryGesture=null;vukStoryIgnoreClickUntil=performance.now()+450;
+    const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    g.p.held=false;
+    if(Math.abs(dx)>=55&&Math.abs(dx)>Math.abs(dy)*1.4){dx<0?nextStoryItem():prevStoryItem();return;}
+    // Short taps toggle pause. Holding freezes immediately and releasing restores the previous state.
+    if(Math.abs(dx)<18&&Math.abs(dy)<18&&performance.now()-g.at<330&&!g.p.failed)g.p.manual=!g.p.manual;
+    vukSyncStoryPlayback(g.p);
+  });
+  const cancel=e=>{
+    const g=vukStoryGesture;
+    if(!g||g.pointer!==e.pointerId)return;
+    vukStoryGesture=null;vukStoryIgnoreClickUntil=performance.now()+450;
+    if(g.p===vukStoryPlayback){g.p.held=false;vukSyncStoryPlayback(g.p);}
+  };
+  tap.addEventListener("pointercancel",cancel);
+  tap.addEventListener("lostpointercapture",cancel);
+  tap.addEventListener("click",e=>{
+    if(performance.now()<vukStoryIgnoreClickUntil)return;
+    // Keyboard, assistive technology and browsers without pointer events.
+    vukToggleStoryPlayback();
+  });
+  tap.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.key==="ArrowLeft"?prevStoryItem():nextStoryItem();}
+  });
+  tap.addEventListener("contextmenu",e=>e.preventDefault());
+  document.addEventListener("visibilitychange",()=>{if(vukStoryPlayback){
+    if(document.hidden){vukStoryGesture=null;vukStoryPlayback.held=false;}
+    vukSyncStoryPlayback(vukStoryPlayback);
+  }});
+})();
+
 function showCurrentStoryItem() {
-  clearTimeout(storyProgressTimer);
+  vukDisposeStoryPlayback();
   const group = storyGroups[activeStoryGroupIndex];
   if (!group) return closeStoryViewer();
   const item = group.items[activeStoryItemIndex];
@@ -8304,32 +8437,38 @@ function showCurrentStoryItem() {
 
   const loading=document.createElement("div");loading.className="vuk-story-loading";loading.textContent="Завантаження сторіс…";
   const media=document.createElement(item.media_type==="video"?"video":"img");
-  const isCurrent=()=>media.parentNode===mediaWrap&&!document.getElementById("storyViewerModal").classList.contains("hidden");
-  const fail=()=>{if(!isCurrent())return;clearTimeout(storyProgressTimer);media.style.visibility="hidden";loading.textContent="Не вдалося відкрити сторіс";loading.classList.remove("hidden");};
-  const ready=()=>{if(!isCurrent())return;clearTimeout(storyProgressTimer);media.style.visibility="visible";loading.classList.add("hidden");
-    if(item.media_type!=="video"){
-      requestAnimationFrame(()=>{if(isCurrent()&&activeFill){activeFill.style.transition="width 5s linear";activeFill.style.width="100%";}});
-      storyProgressTimer=setTimeout(()=>{if(isCurrent())nextStoryItem();},5000);
-    }
+  const playback={media,activeFill,loading,video:item.media_type==="video",ready:false,failed:false,manual:false,held:false,viewers:false,remaining:5000,started:null,frame:null,loadTimer:null,playToken:0,starting:false,ended:false};
+  vukStoryPlayback=playback;
+  vukUpdateStoryPauseControl();
+  const isCurrent=()=>vukStoryPlayback===playback&&media.parentNode===mediaWrap&&!document.getElementById("storyViewerModal").classList.contains("hidden");
+  const fail=()=>{if(!isCurrent()||playback.failed)return;
+    playback.failed=true;clearTimeout(playback.loadTimer);vukFreezeStoryClock(playback);playback.playToken++;playback.starting=false;
+    if(playback.video){media.autoplay=false;media.pause();}
+    media.style.visibility="hidden";loading.textContent="Не вдалося відкрити сторіс";loading.classList.remove("hidden");
+  };
+  const ready=()=>{if(!isCurrent()||playback.failed||playback.ready)return;
+    playback.ready=true;clearTimeout(playback.loadTimer);media.style.visibility="visible";loading.classList.add("hidden");
+    vukSyncStoryPlayback(playback);
   };
   media.onerror=fail;
-  if(item.media_type==="video"){
-    // 3.8.11 — Use only the story viewer's navigation, not native video controls.
-    media.id="activeStoryVideo";media.autoplay=true;media.playsInline=true;media.controls=false;
+  if(playback.video){
+    // Inline video only; the story surface handles playback and navigation.
+    media.id="activeStoryVideo";media.autoplay=!vukStoryBlocked(playback);media.playsInline=true;media.controls=false;
     media.setAttribute("playsinline","");media.setAttribute("webkit-playsinline","");
     media.disablePictureInPicture=true;media.disableRemotePlayback=true;
     media.style.cssText="width:100%;height:100%;object-fit:cover;pointer-events:none;";
-    media.onloadeddata=ready;media.onended=()=>{if(isCurrent())nextStoryItem();};
-    media.ontimeupdate=()=>{if(media.duration&&activeFill){activeFill.style.transition="none";activeFill.style.width=(media.currentTime/media.duration*100)+"%";}};
+    media.onloadeddata=ready;
+    media.onplay=()=>{if(!isCurrent()||vukStoryBlocked(playback)||playback.failed)media.pause();};
+    media.onended=()=>{if(!isCurrent()||playback.failed)return;playback.ended=true;if(!vukStoryBlocked(playback))nextStoryItem();};
+    media.ontimeupdate=()=>{if(isCurrent()&&Number.isFinite(media.duration)&&media.duration>0&&activeFill){activeFill.style.transition="none";activeFill.style.width=Math.min(100,media.currentTime/media.duration*100)+"%";}};
   }else{media.alt="Сторіс";media.onload=ready;}
   mediaWrap.replaceChildren(media,loading);
-  storyProgressTimer=setTimeout(fail,15000);
+  playback.loadTimer=setTimeout(fail,15000);
   media.src=item.media_url;
 
 }
 
 function nextStoryItem() {
-  clearTimeout(storyProgressTimer);
   const group = storyGroups[activeStoryGroupIndex];
   if (!group) return closeStoryViewer();
   if (activeStoryItemIndex < group.items.length - 1) {
@@ -8345,7 +8484,6 @@ function nextStoryItem() {
 }
 
 function prevStoryItem() {
-  clearTimeout(storyProgressTimer);
   if (activeStoryItemIndex > 0) {
     activeStoryItemIndex--;
     showCurrentStoryItem();
@@ -8359,7 +8497,8 @@ function prevStoryItem() {
 }
 
 function closeStoryViewer() {
-  clearTimeout(storyProgressTimer);
+  vukDisposeStoryPlayback();
+  document.getElementById("storyViewersModal").classList.add("hidden");
   const mediaWrap = document.getElementById("storyMediaWrap");
   if (mediaWrap) mediaWrap.innerHTML = "";
   document.getElementById("storyViewerModal").classList.add("hidden");
@@ -8367,7 +8506,7 @@ function closeStoryViewer() {
 }
 
 function openStoryViewersList() {
-  clearTimeout(storyProgressTimer);
+  if(vukStoryPlayback){vukStoryPlayback.viewers=true;vukSyncStoryPlayback(vukStoryPlayback);}
   const group = storyGroups[activeStoryGroupIndex];
   const item = group?.items[activeStoryItemIndex];
   const listEl = document.getElementById("storyViewersList");
@@ -8399,7 +8538,6 @@ async function deleteCurrentStory() {
     const {data,error} = await sb.from("vuk_stories").delete().eq("id", item.id).select("id");
     if (error || !data?.length) throw error || new Error("Delete not confirmed");
     if (state.user?.handle !== owner) return;
-    clearTimeout(storyProgressTimer);
     state.stories = (state.stories || []).filter(s => s.id !== item.id);
     lsSet("vuk_stories", state.stories);
     toast("Сторіс видалено 🗑️");
