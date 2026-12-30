@@ -2090,11 +2090,11 @@ html.ios-pwa:not(.vuk-keyboard-open) #app{height:100vh;height:100dvh;}
 html.ios-pwa.vuk-keyboard-open #app{height:min(100dvh,var(--vuk-visible-height,100dvh));}
 html.ios-pwa:not(.vuk-keyboard-open) #authGate{height:100%;}
 html.ios-pwa .topbar{
-  padding-top:calc(var(--sat) + 12px)!important;
+  padding-top:calc(var(--sat) + var(--vuk-pwa-top-gap))!important;
 }
 html.ios-pwa .bottom-nav{
   padding-top:2px!important;
-  padding-bottom:max(8px,var(--sab))!important;
+  padding-bottom:clamp(4px,var(--sab),6px)!important;
 }
 html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 /* Compact header, separate scrollable cities and feed modes. */
@@ -2323,7 +2323,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.8</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.9</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
