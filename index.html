@@ -2329,7 +2329,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.14</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.15</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2647,20 +2647,6 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         </div>
         <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
-      <div class="settings-row">
-        <div class="settings-row-left">
-          <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span>
-          <div>
-            <div class="settings-title">Приховати номер телефону</div>
-            <div class="settings-sub">Не показувати номер у твоєму профілі</div>
-          </div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="setHidePhone" onchange="toggleSetting('hidePhone', this.checked)">
-          <span class="slider"></span>
-        </label>
-      </div>
-
       <div class="settings-group-label">Конфіденційність</div>
       <div class="settings-row">
         <div class="settings-row-left">
@@ -3076,7 +3062,6 @@ const DEFAULT_SETTINGS = {
   privateAccount: false,
   showOnline: true,
   soundEnabled: true,
-  hidePhone: false,
   twoFactor: false
 };
 
@@ -3089,7 +3074,6 @@ function toggleSetting(key, val) {
   s[key] = !!val;
   lsSet("vuk_settings", s);
   if (key === "showOnline") vukChangePresencePrivacy(s[key]);
-  if (key === "hidePhone" && state.tab === "profile") renderProfile();
   toast("Налаштування збережено");
 }
 
@@ -3099,7 +3083,6 @@ function openSettings() {
   document.getElementById("setPrivateAccount").checked = s.privateAccount;
   document.getElementById("setShowOnline").checked = s.showOnline;
   document.getElementById("setSoundEnabled").checked = s.soundEnabled;
-  document.getElementById("setHidePhone").checked = s.hidePhone;
   document.getElementById("setTwoFactor").checked = s.twoFactor;
   document.getElementById("settingsPane").classList.remove("hidden");
 }
@@ -5013,10 +4996,6 @@ function fillRegionSelect(id, selected, includeAll = true) {
   if (!sel) return;
   const list = includeAll ? REGIONAL_CENTERS : REGIONAL_CENTERS.filter(c => c !== "Вся Україна");
   sel.innerHTML = list.map(c => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`).join("");
-}
-function maskPhone(p) {
-  const d = String(p || "").replace(/\D/g, "");
-  return d.length === 12 ? `+${d.slice(0,3)} ${d.slice(3,5)} *** ** ${d.slice(10,12)}` : p;
 }
 function formatUaDigits(raw) {
   const d = raw.replace(/\D/g, "").slice(0, 9);
@@ -7662,8 +7641,6 @@ function renderProfile() {
       <div class="vuk-profile-info">
         <div class="vuk-profile-name" style="font-weight:800;">${escapeHtml(state.user.name)} ${s.privateAccount ? '<span style="font-size:13px;" title="Закритий акаунт">🔒</span>' : ""}</div>
         <div style="font-size:13px;color:var(--muted);">@${escapeHtml(state.user.handle)} • ${escapeHtml(loc)}</div>
-        ${state.user.phone && !s.hidePhone ? `<div style="font-size:12px;color:var(--yellow);margin-top:3px;">${escapeHtml(maskPhone(state.user.phone))}</div>` : ""}
-        ${state.user.email ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(state.user.email)}</div>` : ""}
         ${vukPresenceMarkup(state.user.handle)}
         <div style="font-size:13px;margin-top:8px;">${escapeHtml(state.user.bio || "")}</div>
       </div>
@@ -8458,7 +8435,7 @@ function openLegalModal(type) {
       <p style="margin-top:8px;">Соціальна мережа <b style="color:#fff;">ВУК</b> поважає вашу приватність і працює відповідно до Закону України «Про захист персональних даних».</p>
       <p style="margin-top:8px;"><b style="color:#fff;">1. Які дані ми збираємо:</b><br>Ім'я, @нікнейм, місто/область, номер телефону (+380) або Email (для входу), фото профілю, публікації, коментарі, сторіс та особисті повідомлення.</p>
       <p style="margin-top:8px;"><b style="color:#fff;">2. Де зберігаються дані:</b><br>Усі дані безпечно зберігаються на хмарних серверах <b style="color:#fff;">Supabase</b>. Ми не передаємо і не продаємо ваші персональні дані третім особам.</p>
-      <p style="margin-top:8px;"><b style="color:#fff;">3. Ваші права та видалення даних:</b><br>Ви можете у будь-який момент приховати номер телефону, змінити дані або повністю видалити свій акаунт у розділі <i>Налаштування → Видалити акаунт назавжди</i>.</p>`;
+      <p style="margin-top:8px;"><b style="color:#fff;">3. Ваші права та видалення даних:</b><br>Ви можете змінити дані або повністю видалити свій акаунт у розділі <i>Налаштування → Видалити акаунт назавжди</i>.</p>`;
   } else {
     titleEl.textContent = "Умови використання ВУК";
     bodyEl.innerHTML = `
