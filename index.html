@@ -2312,6 +2312,39 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 .vuk-badge-admin-text{color:#d4a52d;font-size:12px;font-weight:650;}
 .vuk-story-reaction-status{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff;font-size:12px;line-height:1.3;padding:2px 2px 0;}
 #storyClearReaction{font-size:12px!important;min-height:30px;color:#e2e8f0;background:#162336b0;padding:5px 8px;border-radius:10px;}
+/* 3.8.26 – official-account application workflow */
+#vukBadgeApplyModal{z-index:162;}
+#vukBadgeApplyModal .sheet,#vukBadgeModal .sheet{max-height:min(90dvh,760px);}
+#vukBadgeApplyModal .sheet-body{min-height:0;overflow:auto;padding-bottom:calc(16px + var(--sab,0px));gap:14px;}
+.vuk-request-tabs{display:flex;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:10px 16px 0;padding:4px;flex-shrink:0;}
+.vuk-request-tabs button{flex:1;min-height:43px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:600;}
+.vuk-request-tabs button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 5px #0002;}
+.vuk-request-toolbar{display:flex;align-items:center;gap:10px;}
+.vuk-request-toolbar .select{flex:1;min-width:0;}
+.vuk-request-toolbar button{min-height:44px;}
+.vuk-request-intro{display:flex;gap:12px;align-items:center;}
+.vuk-request-symbol{width:46px;height:46px;flex:0 0 46px;}
+.vuk-request-symbol svg{width:100%;height:100%;}
+.vuk-request-intro strong{font-size:16px;}
+.vuk-request-intro p{margin:4px 0 0;}
+.vuk-request-list,#vukBadgeApplyHistory{display:flex;flex-direction:column;gap:10px;}
+.vuk-request-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0;}
+.vuk-request-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.vuk-request-head strong{overflow-wrap:anywhere;min-width:0;}
+.vuk-request-state{display:inline-block;border-radius:99px;border:1px solid currentColor;padding:4px 8px;white-space:nowrap;font-weight:600;font-size:11px;}
+.vuk-request-state.pending{color:#c28c1a;}
+.vuk-request-state.approved{color:#20a778;}
+.vuk-request-state.rejected{color:#ed627b;}
+.vuk-request-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;}
+.vuk-request-label{font-size:12px;color:var(--muted);font-weight:600;}
+.vuk-request-actions{display:flex;gap:8px;align-items:stretch;}
+.vuk-request-actions button{flex:1;min-height:44px;}
+.vuk-request-form{display:flex;flex-direction:column;gap:10px;}
+.vuk-request-form label{font-size:14px;font-weight:650;line-height:1.4;}
+.vuk-request-form textarea,.vuk-request-card textarea{resize:vertical;min-height:70px;}
+.vuk-request-form .btn-full{min-height:46px;}
+#vukBadgeApplyHistory:empty{display:none;}
+
 
 /* 3.8.24 – named likes and public reposts */
 .post-actions .act-group{gap:5px!important;min-width:0;}
@@ -2591,7 +2624,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.25</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.26</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2788,14 +2821,53 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 
   <div id="vukBadgeModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vukBadgeModalTitle" onclick="if(event.target===this)closeOverlay('vukBadgeModal')">
     <div class="sheet">
-      <div class="sheet-head"><span id="vukBadgeModalTitle">Модерація акаунтів</span><button type="button" class="vuk-icon-control" id="vukBadgeClose" aria-label="Закрити" onclick="closeOverlay('vukBadgeModal')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <div class="sheet-body">
+      <div class="sheet-head"><span id="vukBadgeModalTitle">Офіційні акаунти</span><button type="button" class="vuk-icon-control" id="vukBadgeClose" aria-label="Закрити" onclick="closeOverlay('vukBadgeModal')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="vuk-request-tabs" role="tablist" aria-label="Модерація акаунтів">
+        <button id="vukBadgeAccountsTab" type="button" role="tab" aria-controls="vukBadgeAccountsPanel" aria-selected="true">Акаунти</button>
+        <button id="vukBadgeRequestsTab" type="button" role="tab" aria-controls="vukBadgeRequestsPanel" aria-selected="false">Заявки</button>
+      </div>
+      <div class="sheet-body" id="vukBadgeAccountsPanel" role="tabpanel" aria-labelledby="vukBadgeAccountsTab">
         <input id="vukBadgeSearch" class="input" placeholder="Ім’я або @нікнейм" aria-label="Пошук акаунтів">
         <p class="vuk-badge-help">Позначай перевірені акаунти, які офіційно представляють людину, організацію чи бренд.</p>
         <div id="vukBadgeStatus" class="vuk-badge-help" role="status" aria-live="polite"></div>
         <div id="vukBadgeRows"></div>
         <button type="button" id="vukBadgeMore" class="pill-btn hidden">Показати ще</button>
         <button type="button" id="vukBadgeRetry" class="pill-btn primary hidden">Повторити</button>
+      </div>
+      <div class="sheet-body hidden" id="vukBadgeRequestsPanel" role="tabpanel" aria-labelledby="vukBadgeRequestsTab">
+        <div class="vuk-request-toolbar">
+          <select id="vukBadgeRequestsFilter" class="select" aria-label="Статус заявок">
+            <option value="pending">На розгляді</option><option value="all">Усі заявки</option><option value="approved">Схвалені</option><option value="rejected">Відхилені</option>
+          </select>
+          <button type="button" id="vukBadgeRequestsRefresh" class="pill-btn">Оновити</button>
+        </div>
+        <div id="vukBadgeRequestsStatus" class="vuk-badge-help" role="status" aria-live="polite"></div>
+        <div id="vukBadgeRequestsRows" class="vuk-request-list"></div>
+        <button type="button" id="vukBadgeRequestsMore" class="pill-btn hidden">Показати ще</button>
+      </div>
+    </div>
+  </div>
+  <div id="vukBadgeApplyModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vukBadgeApplyTitle" onclick="if(event.target===this)closeOverlay('vukBadgeApplyModal')">
+    <div class="sheet">
+      <div class="sheet-head"><span id="vukBadgeApplyTitle">Офіційний акаунт</span><button type="button" class="vuk-icon-control" id="vukBadgeApplyClose" aria-label="Закрити" onclick="closeOverlay('vukBadgeApplyModal')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="sheet-body">
+        <div class="vuk-request-intro">
+          <span class="vuk-request-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path fill="#2686e9" d="M12 1.7 15.2 4l4-.2.9 3.9 2.4 3.2-2.4 3.2-.9 3.9-4-.2-3.2 4-3.2-4-4 .2-.9-3.9L1.5 11l2.4-3.3.9-3.9 4 .2Z"/><path d="m7.7 11.4 2.7 2.8 5.9-6" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><strong>Отримай офіційну позначку</strong><p class="vuk-badge-help">Подай заявку для акаунта, який представляє реальну особу, автора, організацію або бренд.</p></div>
+        </div>
+        <div id="vukBadgeApplyStatus" class="vuk-badge-help" role="status" aria-live="polite"></div>
+        <div id="vukBadgeApplyHistory"></div>
+        <form id="vukBadgeApplyForm" class="vuk-request-form hidden">
+          <label for="vukBadgeApplyCategory">Тип акаунта</label>
+          <select id="vukBadgeApplyCategory" class="select" required><option value="person">Публічна особа</option><option value="creator">Автор / блогер</option><option value="organization">Організація</option><option value="brand">Бренд / бізнес</option></select>
+          <label for="vukBadgeApplyReason">Чому акаунт має бути офіційним?</label>
+          <textarea class="textarea" id="vukBadgeApplyReason" rows="4" minlength="10" maxlength="800" required placeholder="Кого або що представляєш?"></textarea>
+          <label for="vukBadgeApplyEvidence">Публічне посилання або підтвердження (необов’язково)</label>
+          <textarea class="textarea" id="vukBadgeApplyEvidence" rows="2" maxlength="500" placeholder="Сайт або профіль в іншій мережі"></textarea>
+          <p class="vuk-badge-help">Не надсилай паролів, документів чи інших конфіденційних даних. Заявку бачиш лише ти та адміністратор.</p>
+          <button id="vukBadgeApplySend" type="submit" class="btn-full">Надіслати заявку</button>
+        </form>
+        <button type="button" id="vukBadgeApplyRefresh" class="pill-btn">Оновити статус</button>
       </div>
     </div>
   </div>
@@ -3005,10 +3077,15 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         </label>
       </div>
 
+      <div class="settings-group-label">Підтвердження акаунта</div>
+      <button type="button" class="settings-row" id="vukBadgeApplySettingsBtn">
+        <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><div class="settings-title">Офіційний акаунт</div><div class="settings-sub" id="vukBadgeApplySettingsSub">Подати заявку та перевірити статус</div></div></div>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
       <div id="vukBadgeSettingsGroup" class="hidden">
         <div class="settings-group-label">Модерація</div>
         <button type="button" class="settings-row" id="vukBadgeSettingsBtn">
-          <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><div class="settings-title">Офіційні акаунти</div><div class="settings-sub">Призначити або зняти позначку</div></div></div>
+          <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><div class="settings-title">Офіційні акаунти</div><div class="settings-sub">Керувати позначками та заявками</div></div></div>
           <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
         </button>
       </div>
@@ -3493,7 +3570,7 @@ function vukBadgeUpdateDOM(){
 }
 function vukBadgeReset(){
   ++vukBadgeSeq;vukBadgeRoles=new Map();vukBadgeOwner=null;vukBadgeAdmin=false;vukBadgeRefreshTask=null;
-  vukBadgeClose(true);vukBadgeUpdateDOM();
+  vukBadgeClose(true);vukCloseBadgeApply(true);vukBadgeUpdateDOM();
 }
 function vukRefreshBadges(force=false){
   const owner=state.user?.handle;if(!owner||!sb)return Promise.resolve(false);
@@ -3535,15 +3612,16 @@ function vukBadgeClose(force=false){
   clearTimeout(vukBadgeSearchTimer);vukBadgeModalState=null;
   document.getElementById("vukBadgeModal").classList.add("hidden");
   document.getElementById("vukBadgeRows").replaceChildren();
+  document.getElementById("vukBadgeRequestsRows").replaceChildren();
 }
 async function vukOpenBadgeModeration(){
   if(!state.user||!sb)return;
   const owner=state.user.handle;
   if(!await vukRefreshBadges(true)||state.user?.handle!==owner||!vukBadgeIsAdmin())return toast("Доступ лише для адміністратора ВУК");
-  const h={owner,rows:[],offset:0,seq:0,loading:false,busy:false,more:true,query:""};
+  const h={owner,rows:[],offset:0,seq:0,loading:false,busy:false,more:true,query:"",panel:"accounts",requests:[],reqSeq:0,reqOffset:0,reqLoading:false,reqMore:false};
   vukBadgeModalState=h;document.getElementById("vukBadgeModal").classList.remove("hidden");
   document.getElementById("vukBadgeSearch").value="";document.getElementById("vukBadgeSearch").disabled=false;document.getElementById("vukBadgeClose").disabled=false;document.getElementById("vukBadgeRows").replaceChildren();
-  vukBadgeSearch(h,"");
+  vukReqEl("vukBadgeRequestsFilter").value="pending";vukBadgeSwitchTab(h,"accounts");
 }
 function vukBadgeRender(h){
   if(!vukBadgeModalCurrent(h))return;
@@ -3579,7 +3657,7 @@ async function vukChangeOfficialBadge(h,handle){
   const kind=vukBadgeFor(handle);if(kind==="admin")return;
   const grant=kind!=="official";
   if(!confirm(grant?"Позначити @"+handle+" як офіційний акаунт?":"Зняти офіційну позначку з @"+handle+"?"))return;
-  h.busy=true;++h.seq;h.loading=false;document.getElementById("vukBadgeSearch").disabled=true;document.getElementById("vukBadgeClose").disabled=true;vukBadgeRender(h);vukBadgeStatus(grant?"Підтвердження…":"Зняття позначки…");
+  h.busy=true;vukBadgeTabsBusy(h);++h.seq;h.loading=false;document.getElementById("vukBadgeSearch").disabled=true;document.getElementById("vukBadgeClose").disabled=true;vukBadgeRender(h);vukBadgeStatus(grant?"Підтвердження…":"Зняття позначки…");
   try{
     const q=grant?sb.from("vuk_account_badges").insert({handle,kind:"official"}).select("handle,kind"):sb.from("vuk_account_badges").delete().eq("handle",handle).eq("kind","official").select("handle,kind");
     const result=await vukTimedDataQuery(q);
@@ -3593,7 +3671,7 @@ async function vukChangeOfficialBadge(h,handle){
   }catch(e){
     if(vukBadgeModalCurrent(h))vukBadgeStatus(String(e?.message||"").includes("VUK_BADGE_UNVERIFIED")?"Спочатку користувачу потрібно підтвердити свій акаунт.":"Не вдалося підтвердити зміну. Спробуй ще раз.",true);
   }finally{
-    if(vukBadgeModalCurrent(h)){h.busy=false;document.getElementById("vukBadgeSearch").disabled=false;document.getElementById("vukBadgeClose").disabled=false;vukBadgeRender(h);}
+    if(vukBadgeModalCurrent(h)){h.busy=false;vukBadgeTabsBusy(h);document.getElementById("vukBadgeSearch").disabled=false;document.getElementById("vukBadgeClose").disabled=false;vukBadgeRender(h);}
   }
 }
 document.getElementById("vukBadgeSettingsBtn").addEventListener("click",vukOpenBadgeModeration);
@@ -3604,6 +3682,143 @@ document.getElementById("vukBadgeSearch").addEventListener("input",e=>{
 });
 document.getElementById("vukBadgeMore").addEventListener("click",()=>{const h=vukBadgeModalState;if(h)vukBadgeSearch(h,h.query,true);});
 document.getElementById("vukBadgeRetry").addEventListener("click",()=>{const h=vukBadgeModalState;if(h)vukBadgeSearch(h,h.query);});
+
+// Applications are private to their submitter and the server-authorized moderator.
+const VUK_REQUEST_FIELDS="id,handle,category,reason,evidence,status,review_note,created_at,reviewed_at";
+const VUK_REQUEST_CATEGORIES={person:"Публічна особа",creator:"Автор / блогер",organization:"Організація",brand:"Бренд / бізнес"};
+const VUK_REQUEST_STATES={pending:"На розгляді",approved:"Схвалено",rejected:"Відхилено"};
+let vukBadgeApplyState=null;
+const vukReqEl=id=>document.getElementById(id);
+function vukRequestStatus(id,message,error=false){
+ const node=vukReqEl(id);node.textContent=message;node.classList.toggle("hidden",!message);node.classList.toggle("vuk-badge-error",error);
+}
+function vukRequestCard(r,moderator=false){
+ const safe=escapeHtml, status=VUK_REQUEST_STATES[r.status]?r.status:"pending";
+ const time=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"}):"";};
+ return '<article class="vuk-request-card" data-vuk-request-id="'+safe(r.id)+'"><div class="vuk-request-head"><strong>@'+safe(r.handle)+'</strong><span class="vuk-request-state '+status+'">'+VUK_REQUEST_STATES[status]+'</span></div><div class="vuk-request-label">'+safe(VUK_REQUEST_CATEGORIES[r.category]||r.category)+' · '+safe(time(r.created_at))+'</div><p class="vuk-request-text">'+safe(r.reason)+'</p>'+
+ (r.evidence?'<div class="vuk-request-label">Публічне підтвердження</div><p class="vuk-request-text">'+safe(r.evidence)+'</p>':'')+
+ (r.review_note?'<div class="vuk-request-label">Відповідь адміністратора</div><p class="vuk-request-text">'+safe(r.review_note)+'</p>':'')+
+ (r.reviewed_at?'<div class="vuk-request-label">Розглянуто '+safe(time(r.reviewed_at))+'</div>':'')+
+ (moderator&&status==="pending"?'<textarea class="textarea" rows="2" data-vuk-request-note maxlength="500" aria-label="Коментар адміністратора" placeholder="Коментар (обов’язковий при відхиленні)"></textarea><div class="vuk-request-actions"><button type="button" class="pill-btn danger" data-vuk-request-decision="rejected">Відхилити</button><button type="button" class="pill-btn primary" data-vuk-request-decision="approved">Схвалити</button></div>':'')+'</article>';
+}
+function vukBadgeApplyCurrent(h){return !!h&&vukBadgeApplyState===h&&state.user?.handle===h.owner&&!vukReqEl("vukBadgeApplyModal").classList.contains("hidden");}
+function vukCloseBadgeApply(force=false){
+ if(!force&&vukBadgeApplyState?.busy)return;
+ vukBadgeApplyState=null;vukReqEl("vukBadgeApplyModal").classList.add("hidden");vukReqEl("vukBadgeApplyForm").reset();vukReqEl("vukBadgeApplyHistory").replaceChildren();
+}
+async function vukOpenBadgeApply(){
+ if(!state.user||!sb)return;
+ const h={owner:state.user.handle,rows:[],seq:0,loading:false,busy:false,allowed:false};
+ vukBadgeApplyState=h;vukReqEl("vukBadgeApplyForm").reset();vukReqEl("vukBadgeApplyHistory").replaceChildren();vukReqEl("vukBadgeApplyForm").classList.add("hidden");vukReqEl("vukBadgeApplyClose").disabled=false;vukReqEl("vukBadgeApplySend").disabled=false;vukReqEl("vukBadgeApplyModal").classList.remove("hidden");
+ await vukBadgeApplyLoad(h);
+}
+async function vukBadgeApplyLoad(h){
+ if(!vukBadgeApplyCurrent(h)||h.loading||h.busy)return;
+ const seq=++h.seq;h.loading=true;h.allowed=false;vukReqEl("vukBadgeApplyForm").classList.add("hidden");vukReqEl("vukBadgeApplyRefresh").disabled=true;
+ vukRequestStatus("vukBadgeApplyStatus","Завантаження…");
+ try{
+  const [history,badge]=await Promise.all([
+   vukTimedDataQuery(sb.from("vuk_badge_requests").select(VUK_REQUEST_FIELDS).eq("handle",h.owner).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(5)),
+   vukTimedDataQuery(sb.from("vuk_account_badges").select("handle,kind").eq("handle",h.owner).limit(1))
+  ]);
+  if(!vukBadgeApplyCurrent(h)||h.seq!==seq)return;
+  if(history.error||badge.error||!Array.isArray(history.data)||!Array.isArray(badge.data))throw history.error||badge.error||Error("Unavailable");
+  h.rows=history.data;const mark=badge.data[0]?.kind,pending=h.rows.some(r=>r.status==="pending");
+  h.allowed=!mark&&!pending;
+  vukReqEl("vukBadgeApplyHistory").innerHTML=h.rows.map(r=>vukRequestCard(r)).join("");
+  vukReqEl("vukBadgeApplyForm").classList.toggle("hidden",!h.allowed);
+  vukRequestStatus("vukBadgeApplyStatus",mark==="admin"?"Твій акаунт має позначку адміністратора ВУК.":mark==="official"?"Твій акаунт уже має офіційну позначку.":pending?"Заявка на розгляді. Тут з’явиться рішення адміністратора.":h.rows.some(r=>r.status==="approved")?"Наразі активної офіційної позначки немає. Можна подати нову заявку.":h.rows.length?"Можна подати нову заявку.":"");
+ }catch(e){if(vukBadgeApplyCurrent(h)&&h.seq===seq){vukRequestStatus("vukBadgeApplyStatus","Не вдалося завантажити статус. Натисни «Оновити статус».",true);}}
+ finally{if(vukBadgeApplyCurrent(h)&&h.seq===seq){h.loading=false;vukReqEl("vukBadgeApplyRefresh").disabled=false;}}
+}
+async function vukBadgeApplySubmit(e){
+ e.preventDefault();const h=vukBadgeApplyState;if(!vukBadgeApplyCurrent(h)||h.loading||h.busy||!h.allowed)return;
+ const category=vukReqEl("vukBadgeApplyCategory").value,reason=vukReqEl("vukBadgeApplyReason").value.trim(),evidence=vukReqEl("vukBadgeApplyEvidence").value.trim();
+ if(!Object.hasOwn(VUK_REQUEST_CATEGORIES,category)||reason.length<10||reason.length>800||evidence.length>500){vukRequestStatus("vukBadgeApplyStatus","Опиши свій акаунт (від 10 до 800 символів).",true);return;}
+ h.busy=true;vukReqEl("vukBadgeApplySend").disabled=true;vukReqEl("vukBadgeApplyClose").disabled=true;vukReqEl("vukBadgeApplyRefresh").disabled=true;
+ vukRequestStatus("vukBadgeApplyStatus","Надсилання…");let reload=false;
+ try{
+  const res=await vukTimedDataQuery(sb.from("vuk_badge_requests").insert({handle:h.owner,category,reason,evidence}).select(VUK_REQUEST_FIELDS));
+  if(res.error)throw res.error;
+  if(!vukBadgeApplyCurrent(h))return;
+  if(!res.data?.some(r=>r.handle===h.owner&&r.status==="pending"))throw Error("Not confirmed");
+  h.allowed=false;vukReqEl("vukBadgeApplyForm").reset();vukReqEl("vukBadgeApplyForm").classList.add("hidden");toast("Заявку надіслано на розгляд");reload=true;
+ }catch(e){
+  if(vukBadgeApplyCurrent(h)){
+   const msg=String(e?.message||"");
+   if(e?.code==="23505"||msg.includes("VUK_REQUEST_ALREADY_VERIFIED")){reload=true;toast("Перевіряємо актуальний статус заявки");}
+   else vukRequestStatus("vukBadgeApplyStatus",msg.includes("VUK_REQUEST_OWNER")||msg.includes("VUK_REQUEST_AUTH")?"Підтвердь вхід до свого акаунта та спробуй ще раз.":"Не вдалося надіслати заявку. Спробуй ще раз.",true);
+  }
+ }finally{if(vukBadgeApplyCurrent(h)){h.busy=false;vukReqEl("vukBadgeApplyClose").disabled=false;vukReqEl("vukBadgeApplySend").disabled=false;vukReqEl("vukBadgeApplyRefresh").disabled=false;}}
+ if(reload&&vukBadgeApplyCurrent(h))await vukBadgeApplyLoad(h);
+}
+function vukBadgeRequestsCurrent(h){return vukBadgeModalCurrent(h)&&h.panel==="requests";}
+function vukBadgeTabsBusy(h){
+ const busy=!!h?.busy;["vukBadgeAccountsTab","vukBadgeRequestsTab","vukBadgeRequestsFilter","vukBadgeRequestsRefresh","vukBadgeRequestsMore"].forEach(id=>vukReqEl(id).disabled=busy);
+}
+function vukBadgeSwitchTab(h,panel){
+ if(!vukBadgeModalCurrent(h)||h.busy)return;
+ h.panel=panel;const requests=panel==="requests";
+ vukReqEl("vukBadgeAccountsTab").setAttribute("aria-selected",String(!requests));vukReqEl("vukBadgeRequestsTab").setAttribute("aria-selected",String(requests));
+ vukReqEl("vukBadgeAccountsPanel").classList.toggle("hidden",requests);vukReqEl("vukBadgeRequestsPanel").classList.toggle("hidden",!requests);
+ vukBadgeTabsBusy(h);
+ if(requests){vukBadgeRequestsLoad(h);}
+ else{++h.reqSeq;h.reqLoading=false;vukBadgeSearch(h,vukReqEl("vukBadgeSearch").value);}
+}
+function vukBadgeRequestsRender(h){
+ if(!vukBadgeRequestsCurrent(h))return;
+ vukReqEl("vukBadgeRequestsRows").innerHTML=(h.requests||[]).map(r=>vukRequestCard(r,true)).join("");
+ vukReqEl("vukBadgeRequestsMore").classList.toggle("hidden",!h.reqMore||h.reqLoading);
+}
+async function vukBadgeRequestsLoad(h,more=false){
+ if(!vukBadgeRequestsCurrent(h)||!vukBadgeIsAdmin()||h.busy||more&&h.reqLoading)return;
+ const seq=++h.reqSeq;h.reqLoading=true;
+ const filter=vukReqEl("vukBadgeRequestsFilter").value;
+ if(!more){h.requests=[];h.reqOffset=0;h.reqMore=false;vukBadgeRequestsRender(h);}
+ vukRequestStatus("vukBadgeRequestsStatus","Завантаження…");
+ try{
+  let q=sb.from("vuk_badge_requests").select(VUK_REQUEST_FIELDS).order("created_at",{ascending:filter==="pending"}).order("id",{ascending:true}).range(h.reqOffset,h.reqOffset+24);
+  if(filter!=="all")q=q.eq("status",filter);
+  const res=await vukTimedDataQuery(q);
+  if(!vukBadgeRequestsCurrent(h)||seq!==h.reqSeq)return;
+  if(res.error||!Array.isArray(res.data))throw res.error||Error("Unavailable");
+  h.requests.push(...res.data);h.reqOffset+=res.data.length;h.reqMore=res.data.length===25;
+  vukRequestStatus("vukBadgeRequestsStatus",h.requests.length?"":filter==="pending"?"Немає заявок на розгляді.":"Немає заявок.");
+ }catch(e){if(vukBadgeRequestsCurrent(h)&&seq===h.reqSeq)vukRequestStatus("vukBadgeRequestsStatus","Не вдалося завантажити заявки. Натисни «Оновити».",true);}
+ finally{if(vukBadgeRequestsCurrent(h)&&seq===h.reqSeq){h.reqLoading=false;vukBadgeRequestsRender(h);}}
+}
+async function vukBadgeDecide(h,card,decision){
+ if(!vukBadgeRequestsCurrent(h)||!vukBadgeIsAdmin()||h.busy||!["approved","rejected"].includes(decision))return;
+ const r=h.requests.find(item=>item.id===card.dataset.vukRequestId&&item.status==="pending");if(!r)return;
+ const note=card.querySelector("[data-vuk-request-note]").value.trim();
+ if(decision==="rejected"&&!note){vukRequestStatus("vukBadgeRequestsStatus","Вкажи причину відхилення заявки.",true);card.querySelector("textarea").focus();return;}
+ if(note.length>500)return;
+ if(!confirm((decision==="approved"?"Схвалити заявку та додати офіційну позначку @":"Відхилити заявку @")+r.handle+"?"))return;
+ h.busy=true;++h.reqSeq;h.reqLoading=false;vukBadgeTabsBusy(h);vukReqEl("vukBadgeClose").disabled=true;
+ const controls=vukReqEl("vukBadgeRequestsRows").querySelectorAll("button,textarea");controls.forEach(el=>el.disabled=true);
+ vukRequestStatus("vukBadgeRequestsStatus","Збереження рішення…");let reload=false;
+ try{
+  const res=await vukTimedDataQuery(sb.from("vuk_badge_requests").update({status:decision,review_note:note}).eq("id",r.id).eq("status","pending").select(VUK_REQUEST_FIELDS));
+  if(res.error)throw res.error;
+  if(!vukBadgeRequestsCurrent(h))return;
+  if(!res.data?.some(item=>item.id===r.id&&item.status===decision)){reload=true;toast("Можливо, заявку вже розглянуто. Оновлюємо список.");return;}
+  if(decision==="approved"){vukBadgeRoles.set(r.handle,"official");vukBadgeUpdateDOM();await vukRefreshBadges(true);}
+  if(vukBadgeRequestsCurrent(h)){toast(decision==="approved"?"Заявку схвалено. Позначку додано.":"Заявку відхилено.");reload=true;}
+ }catch(e){
+  if(vukBadgeRequestsCurrent(h)){vukRequestStatus("vukBadgeRequestsStatus",String(e?.message||"").includes("VUK_REQUEST_OWNER_CHANGED")?"Власник акаунта змінився. Цю заявку не можна схвалити.":"Рішення не збережено. Спробуй ще раз.",true);}
+ }finally{
+  if(vukBadgeRequestsCurrent(h)){h.busy=false;vukBadgeTabsBusy(h);vukReqEl("vukBadgeClose").disabled=false;controls.forEach(el=>el.disabled=false);if(reload)await vukBadgeRequestsLoad(h);}
+ }
+}
+vukReqEl("vukBadgeApplySettingsBtn").addEventListener("click",vukOpenBadgeApply);
+vukReqEl("vukBadgeApplyForm").addEventListener("submit",vukBadgeApplySubmit);
+vukReqEl("vukBadgeApplyRefresh").addEventListener("click",()=>vukBadgeApplyLoad(vukBadgeApplyState));
+vukReqEl("vukBadgeAccountsTab").addEventListener("click",()=>vukBadgeSwitchTab(vukBadgeModalState,"accounts"));
+vukReqEl("vukBadgeRequestsTab").addEventListener("click",()=>vukBadgeSwitchTab(vukBadgeModalState,"requests"));
+vukReqEl("vukBadgeRequestsFilter").addEventListener("change",()=>vukBadgeRequestsLoad(vukBadgeModalState));
+vukReqEl("vukBadgeRequestsRefresh").addEventListener("click",()=>vukBadgeRequestsLoad(vukBadgeModalState));
+vukReqEl("vukBadgeRequestsMore").addEventListener("click",()=>vukBadgeRequestsLoad(vukBadgeModalState,true));
+vukReqEl("vukBadgeRequestsRows").addEventListener("click",e=>{const btn=e.target.closest("[data-vuk-request-decision]");if(btn&&!btn.disabled)vukBadgeDecide(vukBadgeModalState,btn.closest("[data-vuk-request-id]"),btn.dataset.vukRequestDecision);});
 
 function isAdminUser(){return vukBadgeIsAdmin();}
 
@@ -5576,7 +5791,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
