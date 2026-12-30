@@ -458,6 +458,12 @@ button { background: none; border: none; cursor: pointer; }
 .story-media-wrap img, .story-media-wrap video {
   width: 100%; height: 100%; object-fit: cover;
 }
+#storyMediaWrap video::-webkit-media-controls,
+#storyMediaWrap video::-webkit-media-controls-panel,
+#storyMediaWrap video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
 .story-tap-left { position: absolute; top: 70px; bottom: 80px; left: 0; width: 35%; z-index: 5; }
 .story-tap-right { position: absolute; top: 70px; bottom: 80px; right: 0; width: 65%; z-index: 5; }
 .story-footer {
@@ -2323,7 +2329,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.10</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.11</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -8231,7 +8237,11 @@ function showCurrentStoryItem() {
   };
   media.onerror=fail;
   if(item.media_type==="video"){
-    media.id="activeStoryVideo";media.autoplay=true;media.playsInline=true;media.controls=true;media.style.cssText="width:100%;height:100%;object-fit:cover;";
+    // 3.8.11 — Use only the story viewer's navigation, not native video controls.
+    media.id="activeStoryVideo";media.autoplay=true;media.playsInline=true;media.controls=false;
+    media.setAttribute("playsinline","");media.setAttribute("webkit-playsinline","");
+    media.disablePictureInPicture=true;media.disableRemotePlayback=true;
+    media.style.cssText="width:100%;height:100%;object-fit:cover;pointer-events:none;";
     media.onloadeddata=ready;media.onended=()=>{if(isCurrent())nextStoryItem();};
     media.ontimeupdate=()=>{if(media.duration&&activeFill){activeFill.style.transition="none";activeFill.style.width=(media.currentTime/media.duration*100)+"%";}};
   }else{media.alt="Сторіс";media.onload=ready;}
