@@ -2329,7 +2329,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.13</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.14</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -4259,6 +4259,17 @@ function vukMediaPump(){
 function vukBounded(promise,ms,fallback=null){
   let timer;return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),ms);})]).finally(()=>clearTimeout(timer));
 }
+async function vukReadCachedPhoto(source,budget=140){
+  const known=vukMediaMemoryUrl(source);if(known)return known;
+  const epoch=vukMediaEpoch;
+  const blob=await vukBounded((async()=>{
+    const cache=await vukMediaCache();if(!cache)return null;
+    const cached=await cache.match(source);
+    return cached?cached.blob():null;
+  })().catch(()=>null),budget);
+  if(epoch!==vukMediaEpoch||!blob?.size||!blob.type.startsWith("image/"))return null;
+  return vukMediaRemember(source,blob);
+}
 function vukMediaRequest(source,high=false){
   const known=vukMediaMemoryUrl(source);if(known)return Promise.resolve(known);
   if(vukMediaInFlight.has(source)){
@@ -4652,8 +4663,8 @@ function vukRefreshMessageUi(peer){
 function vukMessageFromRow(m,meLow){
   return {id:m.id,from:(m.sender_handle||"").toLowerCase()===meLow?"me":"them",text:m.text,sharedPost:vukMessageMeta(m),createdAt:m.created_at||new Date().toISOString(),time:new Date(m.created_at||Date.now()).toTimeString().slice(0,5),read:vukMessageControl(m)||m.is_read===true,delivery:"sent"};
 }
-function vukMergeMessage(peerKey,m,meLow){
-  if(vukHiddenMessageIds().has(String(m.id)))return false;
+function vukMergeMessage(peerKey,m,meLow,hidden=vukHiddenMessageIds()){
+  if(hidden.has(String(m.id)))return false;
   const arr=state.chats[peerKey]||(state.chats[peerKey]=[]);
   const item=vukMessageFromRow(m,meLow),idx=arr.findIndex(x=>x.id===item.id);
   if(idx>=0){if(vukMessageDeleted(arr[idx])&&!vukMessageDeleted(item))return false;if(arr[idx].read===true)item.read=true;arr[idx]={...arr[idx],...item};return false;}
@@ -4667,12 +4678,12 @@ async function loadAllMyMessages() {
   const me = state.user.handle;
   const meLow = me.toLowerCase();
   try {
-    const { data, error } = await sb
+    const { data, error } = await vukTimedDataQuery(sb
       .from("vuk_messages")
       .select("*")
       .or(`receiver_handle.ilike.${me},sender_handle.ilike.${me}`)
       .order("created_at", { ascending: false })
-      .limit(300);
+      .limit(300));
 
     if (error || !Array.isArray(data)||state.user?.handle!==me) return;
     const hidden=vukHiddenMessageIds(me);
@@ -4685,7 +4696,7 @@ async function loadAllMyMessages() {
       const peerKey = getCanonicalChatKey(peerRaw);
       const peerLow = peerKey.toLowerCase();
 
-      vukMergeMessage(peerKey,m,meLow);
+      vukMergeMessage(peerKey,m,meLow,hidden);
 
       if (!isFromMe&&vukMessageVisible(vukMessageFromRow(m,meLow),hidden)) {
         const isOpen = vukChatIsOpen(peerKey);
@@ -4787,7 +4798,8 @@ async function loadChatHistory(peerHandle) {
       .order("created_at", { ascending: false })
       .limit(100);
     if (!error && Array.isArray(data) && state.user?.handle===me) {
-      data.forEach(m=>vukMergeMessage(peerKey,m,meLow));vukSortMessages(peerKey);
+      const hidden=vukHiddenMessageIds(me);
+      data.forEach(m=>vukMergeMessage(peerKey,m,meLow,hidden));vukSortMessages(peerKey);
       vukMarkLegacyControlsRead(data,me);
       vukRefreshMessageUi(peerKey);saveAll();
       if (state.activeChatId && state.activeChatId.toLowerCase() === peerHandle.toLowerCase()) {
@@ -4837,6 +4849,11 @@ async function sendMessageToSupabase(peerHandle, text, sharedPost = null) {
 
 // ========== СИНХРОНІЗАЦІЯ З SUPABASE ==========
 let vukRefreshInFlight=null,vukRefreshFrame=0;
+async function vukTimedDataQuery(query,ms=12000){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+  try{return await query.abortSignal(controller.signal);}
+  finally{clearTimeout(timer);}
+}
 function vukScheduleRender(){
   if(vukRefreshFrame)return;
   vukRefreshFrame=requestAnimationFrame(()=>{vukRefreshFrame=0;if(state.user)renderAll();});
@@ -4884,8 +4901,16 @@ async function loadFromSupabase(){
   if(vukRefreshInFlight)return vukRefreshInFlight;
   const task=async()=>{
     const refreshVisible=()=>{if(state.user)vukScheduleRender();};
+    const owner=state.user?.handle;
     const postsTask=vukLoadFeedPosts();
-    const roomsTask=Promise.resolve(sb.from("vuk_rooms").select("*").order("created_at",{ascending:false}).limit(50)).then(roomsRes=>{
+    // Give feed data first priority, without delaying a user already in Messages.
+    // Even a slow feed may delay secondary reads by at most 1.2 seconds.
+    const afterFeed=state.tab==="messages"?Promise.resolve():vukBounded(postsTask,1200,false);
+    const roomsTask=afterFeed.then(()=>{
+      if(state.user?.handle!==owner)return null;
+      return vukTimedDataQuery(sb.from("vuk_rooms").select("*").order("created_at",{ascending:false}).limit(50));
+    }).then(roomsRes=>{
+    if(!roomsRes||state.user?.handle!==owner)return;
     if (!roomsRes.error && Array.isArray(roomsRes.data)) {
       state.rooms = roomsRes.data.map(r => ({
         id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
@@ -4896,8 +4921,9 @@ async function loadFromSupabase(){
       lsSet("vuk_rooms",state.rooms);
       if(state.tab==="messages"&&state.msgMode==="voice")renderMessages();
     });
-    const usersTask=Promise.resolve(sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)).then(async usersRes=>{
+    const usersTask=vukTimedDataQuery(sb.from("vuk_users").select("handle,name,city,region,bio,avatar").limit(100)).then(async usersRes=>{
 
+    if(state.user?.handle!==owner)return;
     if(!usersRes.error&&Array.isArray(usersRes.data)){
       state.realUsers=usersRes.data;vukStorePublicUsers();
       if(state.user?.handle){
@@ -4905,7 +4931,7 @@ async function loadFromSupabase(){
         let me=usersRes.data.find(u=>(u.handle||"").toLowerCase()===handle.toLowerCase());
         // An account can be outside the first 100 results; verify that one directly.
         if(!me){
-          const direct=await sb.from("vuk_users").select("handle,name,city,region,bio,avatar").ilike("handle",handle).limit(1);
+          const direct=await vukTimedDataQuery(sb.from("vuk_users").select("handle,name,city,region,bio,avatar").ilike("handle",handle).limit(1));
           if(!direct.error&&Array.isArray(direct.data)&&!direct.data.length&&state.user?.handle===handle){
             stopVukPresence(false);localStorage.removeItem("vuk_user_auth");state.user=null;checkAuthGate();
             toast("Твій акаунт було видалено адміністратором");return;
@@ -4926,7 +4952,7 @@ async function loadFromSupabase(){
     });
     const followsTask=loadFollowsFromSupabase().then(()=>{refreshVukSearchButtons();if(state.tab==="profile"||state.tab==="messages"||state.tab==="feed")refreshVisible();});
     const storiesTask=loadStoriesFromSupabase().then(()=>{if(state.tab==="feed"||state.tab==="profile")refreshVisible();});
-    const messagesTask=loadAllMyMessages();
+    const messagesTask=afterFeed.then(()=>{if(state.user?.handle===owner)return loadAllMyMessages();});
     await Promise.allSettled([postsTask,roomsTask,usersTask,followsTask,storiesTask,messagesTask]);
   };
   vukRefreshInFlight=task();
@@ -5523,10 +5549,25 @@ function stopVukVideoPlayback(){
   document.querySelectorAll("#viewVideo video").forEach(v=>v.pause());
 }
 
+function vukWarmNextVideo(video){
+  if(!video?.isConnected||video.paused||state.tab!=="video"||document.hidden)return;
+  const connection=navigator.connection;
+  if(connection?.saveData||["slow-2g","2g","3g"].includes(connection?.effectiveType))return;
+  const next=video.closest(".video-card")?.nextElementSibling?.querySelector("video");
+  if(next?.dataset.vukVideoSrc&&!next.getAttribute("src")){
+    next.preload="metadata";
+    next.src=next.dataset.vukVideoSrc;
+  }
+}
 function vukStartVisibleVideo(video){
   if(!video)return;
   if(!video.getAttribute("poster")&&video.dataset.vukVideoPoster)video.poster=video.dataset.vukVideoPoster;
-  if(!video.getAttribute("src")&&video.dataset.vukVideoSrc){video.src=video.dataset.vukVideoSrc;video.preload="metadata";}
+  if(!video.getAttribute("src")&&video.dataset.vukVideoSrc){video.preload="metadata";video.src=video.dataset.vukVideoSrc;}
+  if(!video.dataset.vukWarmNextBound){
+    video.dataset.vukWarmNextBound="1";
+    video.addEventListener("playing",()=>vukWarmNextVideo(video));
+  }
+  if(!video.paused&&video.readyState>=3)vukWarmNextVideo(video);
   if(video.paused)video.play().catch(()=>{});
   const next=video.closest(".video-card")?.nextElementSibling?.querySelector("video");
   if(next&&next.dataset.vukVideoPoster&&!next.poster)next.poster=next.dataset.vukVideoPoster;
@@ -5611,7 +5652,7 @@ function vukPostImageWatch(img,high=false){
     img.addEventListener("load",()=>vukPostImageLoaded(img));
     img.addEventListener("error",()=>vukPostImageFailed(img));
   }
-  if(!img.getAttribute("src")&&img.dataset.vukPhotoAttempt!=="cache"){
+  if(!img.getAttribute("src")&&!img.dataset.vukPhotoAttempt){
     const original=img.dataset.vukPostOriginal,preview=img.dataset.vukPostPreview;
     if(!original){vukPostMediaStatus(img,"error");return;}
     const source=vukPublicPhotoUrl(preview||original);
@@ -5619,19 +5660,24 @@ function vukPostImageWatch(img,high=false){
     vukPostMediaStatus(img,"loading");
     if(memo){img.dataset.vukPhotoAttempt="cache";img.src=memo;}
     else if(source&&!preview){
-      // Legacy large photos share the existing preview cache and one in-flight request.
-      // Full-resolution originals remain available in the photo viewer.
-      img.dataset.vukPhotoAttempt="cache";
-      vukMediaRequest(source,high).then(url=>{
-        if(img.isConnected&&img.dataset.vukPhotoAttempt==="cache")img.src=url;
-      }).catch(()=>{
-        if(img.isConnected&&img.dataset.vukPhotoAttempt==="cache")vukPostImageFailed(img);
-      });
+      // Legacy photos: use an existing local thumbnail if it responds quickly;
+      // otherwise let the browser load the original directly, independently
+      // of the avatar/profile request queue or a full fetch-to-Blob download.
+      img.dataset.vukPhotoAttempt="lookup";
+      const finish=url=>{
+        if(!img.isConnected||img.dataset.vukPhotoAttempt!=="lookup")return;
+        img.dataset.vukPhotoAttempt=url?"cache":"original";
+        img.src=url||original;
+        vukPostImageWatch(img,high);
+      };
+      vukReadCachedPhoto(source).then(finish,()=>finish(null));
+      return;
     }else{
       img.dataset.vukPhotoAttempt=preview?"preview":"original";
       img.src=preview||original;
     }
   }
+  if(img.dataset.vukPhotoAttempt==="lookup")return;
   if(img.getAttribute("src")&&img.complete&&img.naturalWidth>0){vukPostImageLoaded(img);return;}
   if(img.dataset.vukPhotoState==="error"||img.dataset.vukPhotoState==="ready")return;
   if(vukPostImageTimers.has(img))return;
@@ -8006,12 +8052,12 @@ async function loadStoriesFromSupabase() {
   if (!sb) return;
   try {
     const nowIso = new Date().toISOString();
-    const { data, error } = await sb
+    const { data, error } = await vukTimedDataQuery(sb
       .from("vuk_stories")
       .select("*")
       .gt("expires_at", nowIso)
       .order("created_at", { ascending: true })
-      .limit(200);
+      .limit(200));
     if (!error && Array.isArray(data)) {
       state.stories = data.map(s => ({
         id: s.id,
