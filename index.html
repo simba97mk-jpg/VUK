@@ -490,15 +490,23 @@ button { background: none; border: none; cursor: pointer; }
 .vuk-story-emoji[aria-pressed="true"] {background:#0057b7d9;border-color:#68b3ff;box-shadow:0 0 0 2px #68b3ff55;}
 .story-footer .vuk-story-interaction-btn {background:#152237d9;color:#fff;border:1px solid #ffffff38;min-height:40px;flex:1;font-size:13px;}
 .story-footer .vuk-story-interaction-btn[aria-pressed="true"]{color:#ffe27b;border-color:#e9c453;}
-#storyMediaPreview {position:relative;overflow:hidden;border-radius:12px;}
+#storyMediaPreview {position:relative;overflow:hidden;border-radius:16px;background:#000;align-self:center;flex:none;width:100%;max-width:100%;aspect-ratio:9/16;isolation:isolate;}
+#storyMediaPreview > img,#storyMediaPreview > video{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
 .vuk-story-text-layer {position:absolute;left:8%;right:8%;z-index:4;pointer-events:none;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:800;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;font-size:clamp(18px,5.2vw,30px);}
-#storyMediaPreview .vuk-story-text-layer{font-size:19px;}
 .vuk-story-text-layer[data-position="top"]{top:24%;}
 .vuk-story-text-layer[data-position="center"]{top:50%;transform:translateY(-50%);}
 .vuk-story-text-layer[data-position="bottom"]{bottom:29%;}
-.vuk-story-editor-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.vuk-story-editor-options label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;font-weight:600;}
-.vuk-story-editor-options select{width:100%;min-width:0;}
+.vuk-story-text-layer[data-position="free"]{left:50%;right:auto;top:50%;bottom:auto;width:max-content;max-width:86%;transform:translate(-50%,-50%);margin:0;}
+#storyMediaPreview .vuk-story-text-layer[data-position="free"]{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:1px dashed #ffffffa0;outline-offset:5px;border-radius:4px;}
+#storyMediaPreview .vuk-story-text-layer.vuk-story-dragging{cursor:grabbing;outline-color:#69abff;}
+.vuk-story-drag-help{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.vuk-story-drag-help button{color:var(--accent);font-size:12px;font-weight:600;padding:8px 2px;white-space:nowrap;}
+.vuk-story-palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:center;}
+.vuk-story-swatch{aspect-ratio:1;min-width:0;max-width:42px;width:100%;border:2px solid var(--border);border-radius:50%;background:var(--swatch);outline:2px solid transparent;outline-offset:2px;padding:0;}
+.vuk-story-swatch[aria-pressed="true"]{outline-color:var(--accent);border-color:var(--text);}
+.vuk-story-custom-color{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text);font-size:14px;font-weight:600;}
+.vuk-story-custom-color input{width:50px;height:36px;padding:2px 3px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;}
+@media(max-width:350px){.vuk-story-palette{gap:5px;}}
 .vuk-story-profile-actions{display:flex;gap:8px;padding:0 14px 14px;}
 .vuk-story-profile-actions .pill-btn{flex:1;min-height:40px;font-size:13px;}
 .vuk-story-collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
@@ -2364,7 +2372,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.17</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.18</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2897,6 +2905,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       <div class="sheet-body">
         <input id="storyMediaInput" type="file" accept="image/*,video/*" hidden>
         <div id="storyMediaPreview" class="hidden"></div>
+        <div class="vuk-story-drag-help hidden" id="storyOverlayDragHelp"><span>Перетягни текст пальцем у потрібне місце.</span><button type="button" id="storyOverlayResetBtn">По центру</button></div>
         <button type="button" class="pill-btn primary" id="storyPickMediaBtn" style="text-align:center;cursor:pointer;min-height:44px;">
           📷 / 🎬 <span id="storyPickMediaText">Обрати фото або відео</span>
         </button>
@@ -2904,10 +2913,9 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         <input id="storyCaptionInput" class="input" maxlength="140" placeholder="Підпис до сторіс (необов'язково)...">
         <label class="field-label" for="storyOverlayInput">Текст поверх сторіс</label>
         <textarea id="storyOverlayInput" class="textarea" rows="2" maxlength="80" placeholder="Напиши текст..."></textarea>
-        <div class="vuk-story-editor-options">
-          <label>Колір<select id="storyOverlayColor" class="input"><option value="white">Білий</option><option value="yellow">Жовтий</option><option value="blue">Блакитний</option><option value="pink">Рожевий</option></select></label>
-          <label>Розташування<select id="storyOverlayPosition" class="input"><option value="center">По центру</option><option value="top">Зверху</option><option value="bottom">Знизу</option></select></label>
-        </div>
+        <label class="field-label">Колір тексту</label>
+        <div class="vuk-story-palette" role="group" aria-label="Палітра кольорів"><button type="button" class="vuk-story-swatch" data-vuk-story-color="#ffffff" style="--swatch:#ffffff" aria-label="Білий" title="Білий" aria-pressed="true"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#d6dbe4" style="--swatch:#d6dbe4" aria-label="Світло-сірий" title="Світло-сірий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#9aa6b8" style="--swatch:#9aa6b8" aria-label="Сірий" title="Сірий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#1a1a1a" style="--swatch:#1a1a1a" aria-label="Чорний" title="Чорний" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#ff4f64" style="--swatch:#ff4f64" aria-label="Червоний" title="Червоний" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#ff8e3c" style="--swatch:#ff8e3c" aria-label="Помаранчевий" title="Помаранчевий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#ffe46e" style="--swatch:#ffe46e" aria-label="Жовтий" title="Жовтий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#a9ed48" style="--swatch:#a9ed48" aria-label="Лаймовий" title="Лаймовий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#38c774" style="--swatch:#38c774" aria-label="Зелений" title="Зелений" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#38e2d1" style="--swatch:#38e2d1" aria-label="Бірюзовий" title="Бірюзовий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#77d8ff" style="--swatch:#77d8ff" aria-label="Блакитний" title="Блакитний" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#367bff" style="--swatch:#367bff" aria-label="Синій" title="Синій" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#a881ff" style="--swatch:#a881ff" aria-label="Фіолетовий" title="Фіолетовий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#dd65e7" style="--swatch:#dd65e7" aria-label="Ліловий" title="Ліловий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#ffa9d5" style="--swatch:#ffa9d5" aria-label="Рожевий" title="Рожевий" aria-pressed="false"></button><button type="button" class="vuk-story-swatch" data-vuk-story-color="#f5c5a2" style="--swatch:#f5c5a2" aria-label="Персиковий" title="Персиковий" aria-pressed="false"></button></div>
+        <label class="vuk-story-custom-color" for="storyOverlayColor">Свій колір <input id="storyOverlayColor" type="color" value="#ffffff" aria-label="Обрати власний колір"></label>
         <button id="publishStoryBtn" class="btn-full yellow">✨ Опублікувати сторіс</button>
       </div>
     </div>
@@ -7881,7 +7889,7 @@ function vukGoBack(){
   document.addEventListener("touchstart",e=>{
     start=null;
     if(e.touches.length!==1||!state.user)return;
-    if(e.target.closest(".city-strip,.stories-bar,input,textarea,select,video,#storyPlaybackTap")|| (e.target.closest("#vukImageStage")&&vukZoom>1))return;
+    if(e.target.closest(".city-strip,.stories-bar,input,textarea,select,video,#storyPlaybackTap,.vuk-story-text-layer")|| (e.target.closest("#vukImageStage")&&vukZoom>1))return;
     const t=e.touches[0],root=document.getElementById("mainContent");
     if(!root)return;
     const left=root.getBoundingClientRect().left;
@@ -8111,37 +8119,116 @@ let storyMediaData = null;
 let storyMediaUrl = null;
 let vukStoryCollection=null,vukStoryCollectionMode="active",vukStoryCollectionSeq=0,vukStoryReplyDraft=null;
 const VUK_STORY_EMOJIS=["❤️","🔥","😂","👍","😮","😢"];
-const VUK_STORY_COLORS={white:"#fff",yellow:"#ffe46e",blue:"#77d8ff",pink:"#ffa9d5"};
+const VUK_STORY_COLORS={white:"#ffffff",yellow:"#ffe46e",blue:"#77d8ff",pink:"#ffa9d5"};
+let vukStoryTextXY={x:50,y:50},vukStoryTextDrag=null;
 
 
 function vukNormalizeStoryOverlay(value){
   if(!value||typeof value!=="object"||typeof value.text!=="string")return null;
   const text=value.text.trim().slice(0,80);
   if(!text)return null;
-  const color=Object.prototype.hasOwnProperty.call(VUK_STORY_COLORS,value.color)?value.color:"white";
+  const color=typeof value.color==="string"&&/^#[0-9a-f]{6}$/i.test(value.color)?value.color.toLowerCase():Object.prototype.hasOwnProperty.call(VUK_STORY_COLORS,value.color)?value.color:"white";
+  if(value.position==="free"){
+    const coord=n=>typeof n==="number"&&Number.isFinite(n)?Math.round(Math.max(0,Math.min(100,n))*100)/100:50;
+    return {text,color,position:"free",x:coord(value.x),y:coord(value.y)};
+  }
   const position=["top","center","bottom"].includes(value.position)?value.position:"center";
   return {text,color,position};
 }
 function vukReadStoryEditor(){
-  return vukNormalizeStoryOverlay({text:document.getElementById("storyOverlayInput").value,color:document.getElementById("storyOverlayColor").value,position:document.getElementById("storyOverlayPosition").value});
+  return vukNormalizeStoryOverlay({text:document.getElementById("storyOverlayInput").value,color:document.getElementById("storyOverlayColor").value,position:"free",...vukStoryTextXY});
+}
+function vukStoryColorCss(color){return VUK_STORY_COLORS[color]||color||"#ffffff";}
+function vukSizeStoryEditorCanvas(){
+  const preview=document.getElementById("storyMediaPreview");
+  const app=document.getElementById("app");
+  if(!app.clientWidth||!app.clientHeight)return;
+  const ratio=app.clientWidth/app.clientHeight;
+  preview.style.aspectRatio=String(ratio);
+  preview.style.width=Math.min(app.clientWidth,Math.min(app.clientHeight*.64,520)*ratio)+"px";
+}
+function vukPositionStoryText(layer,x,y,updateEditor=false){
+  const stage=layer.parentElement;
+  if(!stage)return;
+  const s=stage.getBoundingClientRect(),r=layer.getBoundingClientRect();
+  const marginX=s.width?Math.min(50,(r.width/2+3)/s.width*100):0;
+  const marginY=s.height?Math.min(50,(r.height/2+3)/s.height*100):0;
+  x=Math.round(Math.min(100-marginX,Math.max(marginX,x))*100)/100;
+  y=Math.round(Math.min(100-marginY,Math.max(marginY,y))*100)/100;
+  layer.style.left=x+"%";layer.style.top=y+"%";
+  if(updateEditor)vukStoryTextXY={x,y};
+  return {x,y};
 }
 function vukApplyStoryOverlay(el,value){
   const overlay=vukNormalizeStoryOverlay(value);
   el.textContent=overlay?.text||"";
   el.dataset.position=overlay?.position||"center";
-  el.style.color=VUK_STORY_COLORS[overlay?.color||"white"];
+  el.style.color=vukStoryColorCss(overlay?.color||"white");
   el.classList.toggle("hidden",!overlay);
+  if(overlay?.position==="free"){
+    const width=el.parentElement?.clientWidth||0;
+    const reference= document.getElementById("app").clientWidth||width;
+    if(width&&reference)el.style.fontSize=(Math.max(18,Math.min(30,reference*.052))*width/reference)+"px";
+    vukPositionStoryText(el,overlay.x,overlay.y,el.parentElement?.id==="storyMediaPreview");
+  }else{
+    el.style.removeProperty("left");el.style.removeProperty("top");el.style.removeProperty("font-size");
+  }
+}
+function vukInstallStoryTextDrag(layer){
+  layer.tabIndex=0;layer.setAttribute("aria-label","Перетягни текст у потрібне місце");
+  layer.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.preventDefault();e.stopPropagation();
+    const r=layer.getBoundingClientRect();
+    vukStoryTextDrag={id:e.pointerId,layer,offsetX:e.clientX-r.left-r.width/2,offsetY:e.clientY-r.top-r.height/2};
+    layer.setPointerCapture(e.pointerId);
+    layer.classList.add("vuk-story-dragging");
+  });
+  layer.addEventListener("pointermove",e=>{
+    const drag=vukStoryTextDrag;
+    if(!drag||drag.layer!==layer||drag.id!==e.pointerId)return;
+    const r=layer.parentElement.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    e.preventDefault();e.stopPropagation();
+    vukPositionStoryText(layer,(e.clientX-r.left-drag.offsetX)/r.width*100,(e.clientY-r.top-drag.offsetY)/r.height*100,true);
+  });
+  const finish=e=>{
+    if(vukStoryTextDrag?.layer!==layer||vukStoryTextDrag.id!==e.pointerId)return;
+    vukStoryTextDrag=null;layer.classList.remove("vuk-story-dragging");
+  };
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])layer.addEventListener(event,finish);
+  layer.addEventListener("contextmenu",e=>e.preventDefault());
+  layer.addEventListener("keydown",e=>{
+    const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(!directions[e.key])return;
+    e.preventDefault();const [dx,dy]=directions[e.key],step=e.shiftKey?10:3;
+    vukPositionStoryText(layer,vukStoryTextXY.x+dx*step,vukStoryTextXY.y+dy*step,true);
+  });
 }
 function vukPreviewStoryOverlay(){
   const preview=document.getElementById("storyMediaPreview");
   if(!storyMediaFile)return;
   let layer=preview.querySelector(".vuk-story-text-layer");
-  if(!layer){layer=document.createElement("div");layer.className="vuk-story-text-layer";preview.append(layer);}
+  if(!layer){layer=document.createElement("div");layer.className="vuk-story-text-layer";preview.append(layer);vukInstallStoryTextDrag(layer);}
   vukApplyStoryOverlay(layer,vukReadStoryEditor());
 }
-for(const id of ["storyOverlayInput","storyOverlayColor","storyOverlayPosition"]){
-  document.getElementById(id).addEventListener(id==="storyOverlayInput"?"input":"change",vukPreviewStoryOverlay);
+function vukSyncStoryColorPalette(){
+  const color=document.getElementById("storyOverlayColor").value.toLowerCase();
+  for(const button of document.querySelectorAll("[data-vuk-story-color]"))button.setAttribute("aria-pressed",String(button.dataset.vukStoryColor===color));
 }
+for(const button of document.querySelectorAll("[data-vuk-story-color]"))button.addEventListener("click",()=>{
+  document.getElementById("storyOverlayColor").value=button.dataset.vukStoryColor;
+  vukSyncStoryColorPalette();vukPreviewStoryOverlay();
+});
+for(const event of ["input","change"])document.getElementById("storyOverlayColor").addEventListener(event,()=>{vukSyncStoryColorPalette();vukPreviewStoryOverlay();});
+document.getElementById("storyOverlayInput").addEventListener("input",vukPreviewStoryOverlay);
+document.getElementById("storyOverlayResetBtn").addEventListener("click",()=>{vukStoryTextXY={x:50,y:50};vukPreviewStoryOverlay();});
+window.addEventListener("resize",()=>{
+  if(storyMediaFile&&!vukStoryTextDrag&&!document.getElementById("createStoryModal").classList.contains("hidden")){
+    vukSizeStoryEditorCanvas();vukPreviewStoryOverlay();
+  }
+  if(vukStoryPlayback&&!document.getElementById("storyViewerModal").classList.contains("hidden"))vukApplyStoryOverlay(document.getElementById("storyViewerTextLayer"),vukStoryPlayback.item.text_overlay);
+});
 function vukCurrentStoryPlayback(p){
   return !!p&&p===vukStoryPlayback&&!!p.owner&&state.user?.handle===p.owner&&!document.getElementById("storyViewerModal").classList.contains("hidden");
 }
@@ -8519,8 +8606,10 @@ function vukClearStoryMedia(){
   const input=document.getElementById("storyMediaInput");
   input.value="";
   const preview=document.getElementById("storyMediaPreview");
+  vukStoryTextDrag=null;
   preview.replaceChildren();
   preview.classList.add("hidden");
+  document.getElementById("storyOverlayDragHelp").classList.add("hidden");
   if(storyMediaUrl)URL.revokeObjectURL(storyMediaUrl);
   storyMediaUrl=null;
   document.getElementById("storyRemoveMediaBtn").classList.add("hidden");
@@ -8532,8 +8621,8 @@ function openCreateStoryModal() {
   vukClearStoryMedia();
   document.getElementById("storyCaptionInput").value="";
   document.getElementById("storyOverlayInput").value="";
-  document.getElementById("storyOverlayColor").value="white";
-  document.getElementById("storyOverlayPosition").value="center";
+  document.getElementById("storyOverlayColor").value="#ffffff";
+  vukStoryTextXY={x:50,y:50};vukSyncStoryColorPalette();
   document.getElementById("createStoryModal").classList.remove("hidden");
 }
 function vukAcceptStoryMedia(file){
@@ -8547,13 +8636,14 @@ function vukAcceptStoryMedia(file){
   // Object URLs avoid a late FileReader callback reviving a cancelled preview.
   const media=document.createElement(isVid?"video":"img");
   media.src=storyMediaUrl;
-  media.style.cssText="width:100%;max-height:240px;object-fit:contain;border-radius:12px;";
+  media.style.cssText="width:100%;height:100%;object-fit:cover;";
   if(isVid){media.controls=true;media.muted=true;media.playsInline=true;media.preload="metadata";media.style.background="#000";}
   else media.alt="Попередній перегляд сторіс";
   const preview=document.getElementById("storyMediaPreview");
   preview.append(media);
-  vukPreviewStoryOverlay();
   preview.classList.remove("hidden");
+  document.getElementById("storyOverlayDragHelp").classList.remove("hidden");
+  vukSizeStoryEditorCanvas();vukPreviewStoryOverlay();
   document.getElementById("storyRemoveMediaBtn").classList.remove("hidden");
   document.getElementById("storyPickMediaText").textContent="Обрати інші";
 }
