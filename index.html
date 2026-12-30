@@ -2285,6 +2285,50 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 #createStoryModal.vuk-story-editor-busy .vuk-story-editor-icon,#createStoryModal.vuk-story-editor-busy .vuk-story-editor-caption{opacity:.5;pointer-events:none;}
 @media(max-width:350px){#createStoryModal .vuk-story-editor-top{padding-left:8px;padding-right:8px;gap:6px;}#createStoryModal .vuk-story-editor-tools{gap:4px;}#createStoryModal .vuk-story-editor-title{font-size:13px;}#createStoryModal .vuk-story-palette{gap:5px;}}
 
+/* 3.8.22 — artist submissions and moderation. */
+#vukMusicHubModal{z-index:180;justify-content:stretch;background:var(--bg);min-height:0;}
+#vukMusicHubModal .sheet{width:100%;height:100%;max-height:100%!important;border:0;border-radius:0;min-height:0;box-shadow:none;background:var(--bg);}
+#vukMusicHubModal .sheet-head{flex:0 0 auto;padding:calc(max(8px,var(--sat,0px)) + 8px) 14px 10px!important;background:var(--bar-bg);font-size:19px;}
+.vuk-mhub-tabs,.vuk-mhub-filters{display:flex;gap:6px;padding:8px 12px;background:var(--card);flex-shrink:0;}
+.vuk-mhub-tabs button,.vuk-mhub-filters button{flex:1;min-width:0;min-height:44px;background:var(--surface);color:var(--muted);border-radius:12px;padding:6px;font-weight:650;font-size:13px;line-height:1.15;}
+.vuk-mhub-tabs button[aria-pressed=true],.vuk-mhub-filters button[aria-pressed=true]{color:#fff;background:var(--blue);}
+.vuk-mhub-filters{padding:0 0 10px;background:transparent;}
+.vuk-mhub-scroll{padding:14px 14px calc(max(18px,var(--sab,0px)) + 14px);overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;display:flex;flex-direction:column;gap:12px;}
+.vuk-mhub-form{display:flex;flex-direction:column;gap:9px;}
+.vuk-mhub-form .input,.vuk-mhub-form .textarea,.vuk-mhub-card .textarea{font-size:16px;}
+.vuk-mhub-form .field-label{margin:3px 0 0;}
+.vuk-mhub-intro{margin:0 0 4px;font-size:14px;color:var(--muted);line-height:1.5;}
+.vuk-mhub-help{color:var(--muted);font-size:12px;line-height:1.4;}
+.vuk-mhub-file{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed var(--border);background:var(--surface);border-radius:14px;cursor:pointer;min-width:0;}
+.vuk-mhub-file-icon{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;font-size:25px;background:#1d4c88;color:#b9dbff;border-radius:12px;}
+.vuk-mhub-file>span:last-child{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;}
+.vuk-mhub-file strong{overflow-wrap:anywhere;font-size:14px;}
+.vuk-mhub-file small{color:var(--muted);font-size:12px;}
+.vuk-mhub-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.vuk-mhub-check{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:13px;line-height:1.45;}
+.vuk-mhub-check input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--blue);margin-top:2px;}
+.vuk-mhub-notice{border-radius:12px;padding:11px 13px;color:var(--text);background:var(--surface);border:1px solid var(--border);font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+.vuk-mhub-notice[data-error=true]{border-color:#ab4d61;color:var(--danger);}
+.vuk-mhub-rows{display:flex;flex-direction:column;gap:10px;}
+.vuk-mhub-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--border);background:var(--card);border-radius:16px;min-width:0;}
+.vuk-mhub-card-head{display:flex;gap:10px;align-items:center;}
+.vuk-mhub-card-head>div{flex:1;min-width:0;}
+.vuk-mhub-card-head strong{font-size:15px;display:block;overflow-wrap:anywhere;}
+.vuk-mhub-card-head small{font-size:12px;color:var(--muted);display:block;margin-top:4px;overflow-wrap:anywhere;}
+.vuk-mhub-status{font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;align-self:flex-start;background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+.vuk-mhub-status[data-status="approved"]{color:#37c99c;border-color:#37c99c66;}
+.vuk-mhub-status[data-status="pending"]{color:#faac45;border-color:#faac4577;}
+.vuk-mhub-status[data-status="rejected"]{color:var(--danger);border-color:#d9506477;}
+.vuk-mhub-rights{padding:10px;background:var(--surface);border-radius:11px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;}
+.vuk-mhub-actions{display:flex;gap:7px;flex-wrap:wrap;}
+.vuk-mhub-button{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:42px;padding:9px 12px;font-weight:650;font-size:13px;}
+.vuk-mhub-actions .vuk-mhub-button{flex:1;min-width:110px;}
+.vuk-mhub-button.primary{background:var(--blue);color:#fff;border-color:transparent;}
+.vuk-mhub-button.danger{color:var(--danger);border-color:#bd536666;}
+.vuk-mhub-card audio{display:block;width:100%;max-width:100%;height:46px;}
+.vuk-mhub-button:disabled,#vukMusicSubmitButton:disabled{opacity:.45;cursor:default;}
+#createStoryModal #vukMusicJoinCatalog{color:#9cc8ff;background:#1a283b;border:1px solid #3b4b64;border-radius:11px;padding:9px 12px;min-height:42px;font-weight:650;font-size:13px;}
+
 /* 3.8.21: approved music catalog, story soundtrack controls. */
 #createStoryModal #vukStoryMusicBtn[aria-expanded=true],#createStoryModal #vukStoryMusicBtn[data-selected=true]{background:#226de3;border-color:#6faaff;}
 #createStoryModal #vukMusicBrowse,#createStoryModal #vukMusicSettings{display:flex;flex-direction:column;gap:11px;min-width:0;}
@@ -2481,7 +2525,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.21</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.22</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2867,6 +2911,11 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         </label>
       </div>
 
+      <div class="settings-group-label">Музична бібліотека</div>
+      <button type="button" class="settings-row" id="vukMusicManageSettings">
+        <div class="settings-row-left"><span class="settings-icon-svg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 5v4l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg></span><div><div class="settings-title">Музика ВУК</div><div class="settings-sub">Подати трек та керувати заявками</div></div></div>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
       <div class="settings-group-label">Інше</div>
       <button class="settings-row" onclick="clearLocalCache()">
         <div class="settings-row-left">
@@ -2914,6 +2963,43 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           </div>
         </div>
       </button>
+    </div>
+  </div>
+
+  <div id="vukMusicHubModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vukMusicHubTitle">
+    <div class="sheet">
+      <div class="sheet-head"><span id="vukMusicHubTitle">Музика ВУК</span><button type="button" id="vukMusicHubClose" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="vuk-mhub-tabs" role="group" aria-label="Музична бібліотека">
+        <button type="button" data-vuk-mhub-tab="mine" aria-pressed="true">Мої заявки</button>
+        <button type="button" data-vuk-mhub-tab="new" aria-pressed="false">Подати трек</button>
+        <button type="button" data-vuk-mhub-tab="review" aria-pressed="false" class="hidden">Модерація</button>
+      </div>
+      <div class="vuk-mhub-scroll">
+        <div id="vukMusicHubNotice" class="vuk-mhub-notice hidden" role="status" aria-live="polite"></div>
+        <form id="vukMusicHubForm" class="vuk-mhub-form hidden">
+          <p class="vuk-mhub-intro">Твою музику зможуть додавати у сторіс після перевірки адміністратором.</p>
+          <label class="field-label" for="vukMusicSubmitTitle">Назва пісні</label>
+          <input class="input" id="vukMusicSubmitTitle" maxlength="64" placeholder="Назва" required>
+          <label class="field-label" for="vukMusicSubmitArtist">Виконавець</label>
+          <input class="input" id="vukMusicSubmitArtist" maxlength="64" placeholder="Ім’я або назва гурту" required>
+          <label id="vukMusicSubmitPicker" class="vuk-mhub-file" for="vukMusicSubmitFile">
+            <span class="vuk-mhub-file-icon">♫</span><span><strong id="vukMusicSubmitFileName">Обрати аудіофайл</strong><small id="vukMusicSubmitFileMeta">MP3, M4A, WAV, AAC · до 12 МБ · 5 с–10 хв</small></span>
+          </label>
+          <input id="vukMusicSubmitFile" type="file" accept=".mp3,.m4a,.wav,.aac,audio/mpeg,audio/mp4,audio/wav,audio/aac" class="vuk-mhub-visually-hidden" aria-label="Аудіофайл">
+          <label class="field-label" for="vukMusicSubmitRights">Права на музику</label>
+          <textarea id="vukMusicSubmitRights" class="textarea" rows="4" maxlength="1200" minlength="8" placeholder="Напиши, хто володіє правами на запис і композицію. Додай посилання на підтвердження або пояснення." required></textarea>
+          <div class="vuk-mhub-help">Не додавай приватні документи, паролі чи платіжні дані. Інформацію з заявки бачать лише ти та модератор.</div>
+          <label class="vuk-mhub-check"><input id="vukMusicSubmitConsent" type="checkbox" required><span>Я маю необхідні права на запис і композицію та дозволяю ВУК і його користувачам безкоштовно прослуховувати, відтворювати й використовувати цей запис у сторіс, зокрема зі зображеннями та відео. Розумію, що можу відкликати дозвіл у своїх заявках.</span></label>
+          <button class="btn-full" id="vukMusicSubmitButton" type="submit" disabled>Надіслати на перевірку</button>
+          <div class="vuk-mhub-help">До 3 незавершених заявок одночасно. Не більше 5 подань на добу.</div>
+        </form>
+        <div id="vukMusicHubReviewTabs" class="vuk-mhub-filters hidden" role="group" aria-label="Статус заявок">
+          <button type="button" data-vuk-mhub-filter="pending" aria-pressed="true">На перевірці</button>
+          <button type="button" data-vuk-mhub-filter="approved" aria-pressed="false">У каталозі</button>
+        </div>
+        <div id="vukMusicHubRows" class="vuk-mhub-rows" aria-live="polite"></div>
+        <button type="button" class="vuk-mhub-button hidden" id="vukMusicHubMore">Показати ще</button>
+      </div>
     </div>
   </div>
 
@@ -3069,6 +3155,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     </div>
     <div id="vukMusicRows" class="vuk-music-rows" aria-live="polite"></div>
     <button type="button" class="vuk-story-editor-secondary hidden" id="vukMusicMore">Показати ще</button>
+    <button type="button" id="vukMusicJoinCatalog">＋ Додати свою пісню</button>
   </div>
   <div id="vukMusicSettings" class="hidden">
     <div class="vuk-music-selected"><span class="vuk-music-cover" aria-hidden="true">♫</span><div><strong id="vukMusicTitle"></strong><span id="vukMusicArtist"></span></div><button type="button" class="vuk-story-editor-secondary" id="vukMusicChange">Змінити</button></div>
@@ -5252,7 +5339,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t) { return escapeHtml(t).replace(/(#[а-яіїєґa-zA-Z0-9_]+)/gi, '<span class="hashtag">$1</span>'); }
-function closeOverlay(id) { if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -8410,7 +8497,7 @@ const vukMusicClamp=(n,min,max,fallback=min)=>typeof n==="number"&&Number.isFini
 function vukMusicTime(seconds){seconds=Math.max(0,Math.floor(seconds||0));return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");}
 function vukMusicTitle(track){return Array.from(track.title+" — "+track.artist).slice(0,100).join("");}
 function vukMusicValidTrack(row){
-  return !!(row&&typeof row.title==="string"&&typeof row.artist==="string"&&/^vuk-[a-z0-9-]{1,48}$/.test(row.id)&&/^[a-zA-Z0-9_-]{1,100}[.](mp3|m4a|wav|aac)$/.test(row.storage_path)&&Number.isInteger(row.duration_seconds)&&row.duration_seconds>=5&&row.duration_seconds<=600);
+  return !!(row&&typeof row.title==="string"&&typeof row.artist==="string"&&/^vuk-[a-z0-9-]{1,48}$/.test(row.id)&&typeof row.storage_path==="string"&&(/^[a-zA-Z0-9_-]{1,100}[.](mp3|m4a|wav|aac)$/.test(row.storage_path)||/^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](mp3|m4a|wav|aac)$/.test(row.storage_path))&&Number.isInteger(row.duration_seconds)&&row.duration_seconds>=5&&row.duration_seconds<=600);
 }
 function vukMusicNormalize(s){
   if(!s||s.kind!=="library"||!/^vuk-[a-z0-9-]{1,48}$/.test(s.ref)||typeof s.title!=="string"||!s.title)return null;
@@ -8675,6 +8762,273 @@ function vukMusicDisposeViewer(p){
   if(p?.video)vukMusicReleaseVideo(p.media);
   const el=vukMusicEl("vukStoryMusicCredit");el.classList.add("hidden");el.textContent="";
 }
+
+// Artist submissions: server checks every transition and authorizes moderation independently of the UI.
+const VUK_MUSIC_HUB_FIELDS="id,user_id,submitter_handle,title,artist,duration_seconds,file_ext,storage_path,rights_reference,status,review_note,review_confirmed,created_at,updated_at";
+const VUK_MUSIC_SUBMISSION_LIMIT=12582912,VUK_MUSIC_HUB_PAGE=30;
+const VUK_MUSIC_SUBMISSION_TYPES={mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",aac:"audio/aac"};
+const VUK_MUSIC_SUBMISSION_STATUS={uploading:"Не завершено",pending:"На перевірці",approved:"У каталозі",rejected:"Відхилено",withdrawn:"Відкликано"};
+let vukMusicHub=null;
+function vukMusicHubCurrent(h){return !!h&&vukMusicHub===h&&state.user?.handle===h.owner&&!vukMusicEl("vukMusicHubModal").classList.contains("hidden");}
+function vukMusicHubNotice(h,message,error=false){
+  if(!vukMusicHubCurrent(h))return;
+  const el=vukMusicEl("vukMusicHubNotice");el.textContent=message||"";el.dataset.error=String(error);el.classList.toggle("hidden",!message);
+}
+function vukMusicHubError(error){
+  const msg=String(error?.message||error||"");
+  for(const [code,label] of [["MUSIC_ACTIVE_LIMIT","У тебе вже є 3 незавершені заявки. Дочекайся перевірки або скасуй одну."],["MUSIC_DAILY_LIMIT","Ліміт подань на сьогодні вичерпано. Спробуй пізніше."],["MUSIC_FILE_MISSING","Сервер не знайшов завантажений аудіофайл. Скасуй заявку та завантаж заново."],["MUSIC_REVIEW_REQUIRED","Підтвердь перевірку прав та аудіозапису."],["MUSIC_REASON_REQUIRED","Вкажи причину."],["MUSIC_INVALID_TRANSITION","Статус заявки вже змінився. Онови список."]])if(msg.includes(code))return label;
+  return "Не вдалося виконати дію. Перевір з’єднання та спробуй ще раз.";
+}
+function vukMusicHubStopAudio(h){
+  h.previewToken=(h.previewToken||0)+1;
+  if(h.previewAudio){h.previewAudio.pause();h.previewAudio.removeAttribute("src");h.previewAudio.load();h.previewAudio.remove();h.previewAudio=null;}
+  if(h.previewUrl){URL.revokeObjectURL(h.previewUrl);h.previewUrl=null;}
+}
+function vukMusicHubResetForm(h){
+  h.fileToken=(h.fileToken||0)+1;h.file=null;h.fileDuration=0;h.fileExt=null;h.inspecting=false;
+  vukMusicEl("vukMusicHubForm").reset();
+  vukMusicEl("vukMusicSubmitFileName").textContent="Обрати аудіофайл";
+  vukMusicEl("vukMusicSubmitFileMeta").textContent="MP3, M4A, WAV, AAC · до 12 МБ · 5 с–10 хв";
+  vukMusicHubSyncForm(h);
+}
+function vukMusicHubSyncForm(h){
+  if(!vukMusicHubCurrent(h))return;
+  const title=vukMusicEl("vukMusicSubmitTitle"),artist=vukMusicEl("vukMusicSubmitArtist"),rights=vukMusicEl("vukMusicSubmitRights"),consent=vukMusicEl("vukMusicSubmitConsent"),submit=vukMusicEl("vukMusicSubmitButton");
+  for(const node of [title,artist,rights,consent,vukMusicEl("vukMusicSubmitFile")])node.disabled=!!h.busy;
+  vukMusicEl("vukMusicSubmitPicker").style.pointerEvents=h.busy?"none":"";
+  submit.disabled=!h.ready||h.busy||h.inspecting||!h.file||!h.fileDuration||!title.value.trim()||!artist.value.trim()||Array.from(rights.value.trim()).length<8||!consent.checked;
+  submit.textContent=h.busy?"Завантаження…":"Надіслати на перевірку";
+}
+function vukMusicHubBusy(h,busy){
+  h.busy=busy;
+  if(!vukMusicHubCurrent(h))return;
+  for(const btn of document.querySelectorAll("#vukMusicHubModal .vuk-mhub-tabs button,#vukMusicHubModal .vuk-mhub-filters button"))btn.disabled=busy;
+  vukMusicEl("vukMusicHubClose").disabled=busy;vukMusicEl("vukMusicHubMore").disabled=busy;
+  vukMusicHubSyncForm(h);
+  // Keep pending action buttons inert while a mutation is being confirmed.
+  for(const btn of document.querySelectorAll("#vukMusicHubRows button"))if(busy)btn.disabled=true;
+}
+function vukMusicHubSelect(h,tab){
+  if(!vukMusicHubCurrent(h)||h.busy||tab==="review"&&!h.moderator)return;
+  vukMusicHubStopAudio(h);h.queryToken++;h.tab=tab;h.rows=[];h.more=false;
+  for(const b of document.querySelectorAll("[data-vuk-mhub-tab]"))b.setAttribute("aria-pressed",String(b.dataset.vukMhubTab===tab));
+  vukMusicEl("vukMusicHubForm").classList.toggle("hidden",tab!=="new");
+  vukMusicEl("vukMusicHubReviewTabs").classList.toggle("hidden",tab!=="review");
+  vukMusicEl("vukMusicHubMore").classList.add("hidden");vukMusicEl("vukMusicHubRows").replaceChildren();
+  vukMusicHubNotice(h,"");
+  if(tab==="new"){vukMusicHubSyncForm(h);return;}
+  if(h.ready)vukMusicHubFetch(h);
+  else vukMusicHubNotice(h,"Перевіряємо доступ…");
+}
+async function openVukMusicHub(tab="mine"){
+  if(!sb||!state.user?.handle)return toast("Спочатку увійди у ВУК");
+  if(vukMusicHub&&vukMusicHubCurrent(vukMusicHub)){vukMusicHubSelect(vukMusicHub,tab);return;}
+  vukMusicStopPreview();
+  document.querySelector("#storyMediaPreview video")?.pause();
+  const h={owner:state.user.handle,uid:null,ready:false,moderator:false,tab:"mine",filter:"pending",rows:[],more:false,queryToken:0,fileToken:0,previewToken:0,busy:false,previewAudio:null,previewUrl:null};
+  vukMusicHub=h;
+  vukMusicEl("vukMusicHubModal").classList.remove("hidden");
+  vukMusicEl("vukMusicHubClose").disabled=false;
+  for(const b of document.querySelectorAll("#vukMusicHubModal .vuk-mhub-tabs button,#vukMusicHubModal .vuk-mhub-filters button"))b.disabled=false;
+  document.querySelector('[data-vuk-mhub-tab="review"]').classList.add("hidden");
+  for(const b of document.querySelectorAll("[data-vuk-mhub-filter]"))b.setAttribute("aria-pressed",String(b.dataset.vukMhubFilter===h.filter));
+  vukMusicHubResetForm(h);vukMusicHubSelect(h,tab==="new"?"new":"mine");
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(!vukMusicHubCurrent(h))return;
+    if(error||!data?.session?.user?.id)throw new Error("AUTH");
+    h.uid=data.session.user.id;
+    const result=await vukTimedDataQuery(sb.rpc("vuk_music_can_moderate"));
+    if(!vukMusicHubCurrent(h))return;
+    if(result.error)throw result.error;
+    h.ready=true;h.moderator=result.data===true;
+    document.querySelector('[data-vuk-mhub-tab="review"]').classList.toggle("hidden",!h.moderator);
+    if(h.tab==="new"){vukMusicHubNotice(h,"");vukMusicHubSyncForm(h);}else vukMusicHubFetch(h);
+  }catch(e){if(vukMusicHubCurrent(h)){h.ready=false;vukMusicHubNotice(h,"Не вдалося перевірити доступ до музики. Закрий меню й спробуй ще раз.",true);}}
+}
+function vukCloseMusicHub(force=false){
+  const h=vukMusicHub;
+  if(h?.busy&&!force)return;
+  if(h){vukMusicHubStopAudio(h);h.fileToken++;h.queryToken++;h.file=null;}
+  vukMusicHub=null;
+  vukMusicEl("vukMusicHubModal").classList.add("hidden");
+  vukMusicEl("vukMusicHubRows").replaceChildren();
+  vukMusicEl("vukMusicHubForm").reset();
+  vukMusicEl("vukMusicHubNotice").textContent="";
+  if(!force&&vukStoryEditorPanel==="music"&&!vukMusicEl("createStoryModal").classList.contains("hidden")&&!vukMusicEl("vukMusicBrowse").classList.contains("hidden"))vukMusicFetch();
+}
+function vukMusicFileMetadata(file){
+  return new Promise((resolve,reject)=>{
+    const audio=document.createElement("audio"),url=URL.createObjectURL(file);
+    let settled=false;
+    const finish=(ok,result)=>{if(settled)return;settled=true;clearTimeout(timer);audio.onloadedmetadata=audio.onerror=null;audio.removeAttribute("src");audio.load();URL.revokeObjectURL(url);ok?resolve(result):reject(new Error(result));};
+    const timer=setTimeout(()=>finish(false,"Файл не вдалося прочитати"),10000);
+    audio.onloadedmetadata=()=>finish(Number.isFinite(audio.duration)&&audio.duration>=5&&audio.duration<=600,Number.isFinite(audio.duration)&&audio.duration>=5&&audio.duration<=600?Math.min(600,Math.round(audio.duration)):"Тривалість має бути від 5 секунд до 10 хвилин");
+    audio.onerror=()=>finish(false,"Не вдалося прочитати аудіо. Спробуй MP3 або M4A");
+    audio.preload="metadata";audio.src=url;
+  });
+}
+async function vukMusicHubInspectFile(h,file){
+  const token=++h.fileToken;h.file=null;h.fileDuration=0;h.fileExt=null;h.inspecting=false;
+  const name=vukMusicEl("vukMusicSubmitFileName"),meta=vukMusicEl("vukMusicSubmitFileMeta");
+  name.textContent="Обрати аудіофайл";meta.textContent="MP3, M4A, WAV, AAC · до 12 МБ · 5 с–10 хв";
+  vukMusicHubSyncForm(h);
+  if(!file)return;
+  const ext=String(file.name).split(".").pop().toLowerCase();
+  if(!Object.prototype.hasOwnProperty.call(VUK_MUSIC_SUBMISSION_TYPES,ext)||!file.size||file.size>VUK_MUSIC_SUBMISSION_LIMIT){vukMusicEl("vukMusicSubmitFile").value="";return vukMusicHubNotice(h,"Потрібен аудіофайл MP3, M4A, WAV або AAC розміром до 12 МБ.",true);}
+  h.inspecting=true;name.textContent=file.name;meta.textContent="Перевірка аудіофайлу…";vukMusicHubSyncForm(h);vukMusicHubNotice(h,"");
+  try{
+    const duration=await vukMusicFileMetadata(file);
+    if(!vukMusicHubCurrent(h)||token!==h.fileToken)return;
+    h.file=file;h.fileDuration=duration;h.fileExt=ext;
+    meta.textContent=vukMusicTime(duration)+" · "+(file.size/1048576).toFixed(1)+" МБ";
+  }catch(e){
+    if(!vukMusicHubCurrent(h)||token!==h.fileToken)return;
+    name.textContent="Обрати інший аудіофайл";meta.textContent="Файл не додано";vukMusicEl("vukMusicSubmitFile").value="";
+    vukMusicHubNotice(h,e.message,true);
+  }finally{if(vukMusicHubCurrent(h)&&token===h.fileToken){h.inspecting=false;vukMusicHubSyncForm(h);}}
+}
+async function vukMusicHubSubmit(h){
+  if(!vukMusicHubCurrent(h)||h.busy||!h.ready||!h.file||!h.fileDuration||vukMusicEl("vukMusicSubmitButton").disabled)return;
+  const row={title:vukMusicEl("vukMusicSubmitTitle").value.trim(),artist:vukMusicEl("vukMusicSubmitArtist").value.trim(),duration_seconds:h.fileDuration,file_ext:h.fileExt,rights_reference:vukMusicEl("vukMusicSubmitRights").value.trim(),rights_confirmed:vukMusicEl("vukMusicSubmitConsent").checked};
+  const file=h.file;let saved=null,submitted=false,successMessage="";
+  vukMusicHubBusy(h,true);vukMusicHubNotice(h,"Створюємо заявку…");
+  try{
+    const result=await vukTimedDataQuery(sb.from("vuk_music_submissions").insert(row).select("id,storage_path,status").single());
+    if(result.error||!result.data?.id)throw result.error||new Error("No row");
+    saved=result.data;
+    if(!vukMusicHubCurrent(h))return;
+    vukMusicHubNotice(h,"Завантажуємо аудіофайл…");
+    const upload=await sb.storage.from(VUK_MUSIC_BUCKET).upload(saved.storage_path,file,{upsert:false,contentType:VUK_MUSIC_SUBMISSION_TYPES[row.file_ext],cacheControl:"0"});
+    if(upload.error)throw upload.error;
+    if(!vukMusicHubCurrent(h))return;
+    const final=await vukTimedDataQuery(sb.from("vuk_music_submissions").update({status:"pending"}).eq("id",saved.id).eq("status","uploading").select("id,status").single());
+    if(final.error||final.data?.status!=="pending")throw final.error||new Error("Not submitted");
+    submitted=true;successMessage="Заявку прийнято! Трек з’явиться в каталозі після схвалення.";
+  }catch(e){
+    if(vukMusicHubCurrent(h))successMessage=saved?"Заявка створена, але завантаження не вдалося підтвердити. Відкрий її в «Мої заявки»: можна завершити подання або скасувати.":vukMusicHubError(e);
+  }finally{
+    if(vukMusicHubCurrent(h)){
+      vukMusicHubBusy(h,false);
+      if(saved){vukMusicHubResetForm(h);vukMusicHubSelect(h,"mine");}
+      vukMusicHubNotice(h,successMessage,!submitted);
+    }
+  }
+}
+function vukMusicHubNode(tag,cls,label){const el=document.createElement(tag);if(cls)el.className=cls;if(label!==undefined)el.textContent=label;return el;}
+function vukMusicHubButton(label,cls,action){const button=vukMusicHubNode("button","vuk-mhub-button"+(cls?" "+cls:""),label);button.type="button";button.onclick=action;return button;}
+function vukMusicHubRenderRows(h){
+  if(!vukMusicHubCurrent(h)||h.tab==="new")return;
+  const wrap=vukMusicEl("vukMusicHubRows");wrap.replaceChildren();
+  if(!h.rows.length){wrap.append(vukMusicHubNode("div","vuk-music-message",h.tab==="mine"?"Поки немає заявок. Натисни «Подати трек», щоб додати свою музику.":h.filter==="pending"?"Нових заявок на перевірці немає.":"Немає схвалених записів від виконавців."));}
+  for(const row of h.rows){
+    const card=vukMusicHubNode("article","vuk-mhub-card"),head=vukMusicHubNode("div","vuk-mhub-card-head");
+    const badge=vukMusicHubNode("span","vuk-mhub-file-icon","♫"),info=vukMusicHubNode("div");
+    info.append(vukMusicHubNode("strong","",row.title),vukMusicHubNode("small","",row.artist+" · "+vukMusicTime(row.duration_seconds)+(h.tab==="review"?" · @"+row.submitter_handle:"")));
+    head.append(badge,info);card.append(head);
+    const status=vukMusicHubNode("div","vuk-mhub-status",VUK_MUSIC_SUBMISSION_STATUS[row.status]||"Заявка");status.dataset.status=row.status;card.append(status);
+    if(row.review_note)card.append(vukMusicHubNode("div","vuk-mhub-help","Рішення модератора: "+row.review_note));
+    const actions=vukMusicHubNode("div","vuk-mhub-actions");
+    if(h.tab==="mine"){
+      if(row.status==="uploading")actions.append(vukMusicHubButton("Завершити подання","primary",()=>vukMusicHubChange(h,row,"pending")));
+      if(["uploading","pending","approved","rejected"].includes(row.status))actions.append(vukMusicHubButton(row.status==="approved"?"Відкликати дозвіл":"Скасувати заявку","danger",()=>{
+        if(confirm(row.status==="approved"?"Вилучити трек з каталогу? Музика перестане відтворюватися в нових переглядах сторіс.":"Скасувати заявку?"))vukMusicHubChange(h,row,"withdrawn");
+      }));
+      if(["rejected","withdrawn"].includes(row.status))actions.append(vukMusicHubButton("Очистити аудіофайл","",()=>vukMusicHubCleanup(h,row)));
+      if(row.status==="pending")card.append(vukMusicHubNode("div","vuk-mhub-help","Очікує перевірки прав та аудіозапису."));
+    }else{
+      const rights=vukMusicHubNode("div","vuk-mhub-rights","Підтвердження прав:\n"+row.rights_reference);card.append(rights);
+      const audioWrap=vukMusicHubNode("div"),checkWrap=vukMusicHubNode("label","vuk-mhub-check"),check=document.createElement("input");
+      check.type="checkbox";check.disabled=true;
+      checkWrap.append(check,vukMusicHubNode("span","","Перевірив аудіозапис і дозвіл правовласника на використання у сторіс ВУК."));
+      const note=vukMusicHubNode("textarea","textarea");note.rows=2;note.maxLength=500;note.placeholder=row.status==="pending"?"Причина відхилення":"Причина вилучення";note.setAttribute("aria-label",note.placeholder);
+      const approve=vukMusicHubButton("Схвалити","primary",()=>{if(check.checked&&!check.disabled)vukMusicHubChange(h,row,"approved",{review_confirmed:true});});approve.disabled=true;
+      check.onchange=()=>{approve.disabled=!check.checked||check.disabled;};
+      const previewButton=vukMusicHubButton("Прослухати файл","",()=>vukMusicHubPreview(h,row,audioWrap,previewButton,()=>{
+        check.disabled=false;approve.disabled=!check.checked;
+      },()=>{check.checked=false;check.disabled=true;approve.disabled=true;}));
+      card.append(previewButton,audioWrap);
+      if(row.status==="pending"){card.append(checkWrap);actions.append(approve);}
+      card.append(note);
+      const reject=vukMusicHubButton(row.status==="pending"?"Відхилити":"Вилучити трек","danger",()=>{if(!note.value.trim())return toast("Вкажи причину");if(confirm(row.status==="pending"?"Відхилити заявку?":"Вилучити трек із каталогу?"))vukMusicHubChange(h,row,row.status==="pending"?"rejected":"withdrawn",{review_note:note.value.trim()});});
+      reject.disabled=true;note.oninput=()=>{reject.disabled=!note.value.trim();};actions.append(reject);
+    }
+    if(actions.childNodes.length)card.append(actions);
+    wrap.append(card);
+  }
+  vukMusicEl("vukMusicHubMore").classList.toggle("hidden",!h.more);vukMusicEl("vukMusicHubMore").disabled=false;
+}
+async function vukMusicHubFetch(h,append=false){
+  if(!vukMusicHubCurrent(h)||!h.ready||h.tab==="new")return;
+  vukMusicHubStopAudio(h);const token=++h.queryToken;
+  if(!append){h.rows=[];h.more=false;vukMusicEl("vukMusicHubRows").replaceChildren(vukMusicHubNode("div","vuk-music-message","Завантаження заявок…"));vukMusicEl("vukMusicHubMore").classList.add("hidden");}
+  vukMusicEl("vukMusicHubMore").disabled=true;
+  try{
+    const start=append?h.rows.length:0;
+    let query=sb.from("vuk_music_submissions").select(VUK_MUSIC_HUB_FIELDS);
+    query=h.tab==="mine"?query.eq("user_id",h.uid):query.eq("status",h.filter);
+    const {data,error}=await vukTimedDataQuery(query.order("created_at",{ascending:false}).order("id").range(start,start+VUK_MUSIC_HUB_PAGE-1));
+    if(!vukMusicHubCurrent(h)||token!==h.queryToken)return;
+    if(error||!Array.isArray(data))throw error||new Error("No data");
+    h.rows=(append?h.rows:[]).concat(data);h.more=data.length===VUK_MUSIC_HUB_PAGE;vukMusicHubRenderRows(h);
+  }catch(e){if(vukMusicHubCurrent(h)&&token===h.queryToken){vukMusicEl("vukMusicHubRows").replaceChildren(vukMusicHubNode("div","vuk-music-message","Не вдалося завантажити заявки."),vukMusicHubButton("Спробувати ще","",()=>vukMusicHubFetch(h)));}}
+  finally{if(vukMusicHubCurrent(h)&&token===h.queryToken)vukMusicEl("vukMusicHubMore").disabled=false;}
+}
+async function vukMusicHubPreview(h,row,wrap,btn,onReady,onFail){
+  if(!vukMusicHubCurrent(h)||h.busy||!h.moderator)return;
+  vukMusicHubStopAudio(h);const token=h.previewToken;
+  wrap.replaceChildren();btn.disabled=true;btn.textContent="Завантаження…";onFail();
+  try{
+    const {data,error}=await sb.storage.from(VUK_MUSIC_BUCKET).download(row.storage_path);
+    if(!vukMusicHubCurrent(h)||token!==h.previewToken)return;
+    if(error||!data||!data.size||data.size>VUK_MUSIC_SUBMISSION_LIMIT)throw error||new Error("No audio");
+    const audio=document.createElement("audio");audio.controls=true;audio.preload="metadata";
+    h.previewUrl=URL.createObjectURL(data);h.previewAudio=audio;
+    audio.onloadedmetadata=()=>{
+      if(!vukMusicHubCurrent(h)||token!==h.previewToken)return;
+      if(!Number.isFinite(audio.duration)||audio.duration<5||audio.duration>600||Math.abs(audio.duration-row.duration_seconds)>2){onFail();vukMusicHubNotice(h,"Тривалість цього запису не відповідає заявці. Не схвалюй його.",true);}
+      else {onReady();vukMusicHubNotice(h,"Прослухай файл і перевір дозвіл перед схваленням.");}
+    };
+    audio.onerror=()=>{if(vukMusicHubCurrent(h)&&token===h.previewToken){onFail();vukMusicHubNotice(h,"Файл не відтворюється. Не схвалюй його.",true);}};
+    audio.src=h.previewUrl;wrap.append(audio);
+  }catch(e){if(vukMusicHubCurrent(h)&&token===h.previewToken){vukMusicHubNotice(h,"Не вдалося відкрити аудіофайл.",true);onFail();}}
+  finally{if(vukMusicHubCurrent(h)){btn.disabled=false;btn.textContent="Прослухати файл";}}
+}
+async function vukMusicHubChange(h,row,next,extra={}){
+  if(!vukMusicHubCurrent(h)||h.busy||!h.ready)return;
+  vukMusicHubStopAudio(h);vukMusicHubBusy(h,true);vukMusicHubNotice(h,"Зберігаємо рішення…");
+  let message="",isError=false;
+  try{
+    const {data,error}=await vukTimedDataQuery(sb.from("vuk_music_submissions").update({status:next,...extra}).eq("id",row.id).eq("status",row.status).select("id,status").single());
+    if(error||data?.status!==next)throw error||new Error("MUSIC_INVALID_TRANSITION");
+    message=next==="approved"?"Трек схвалено — він тепер доступний у каталозі.":next==="pending"?"Заявку надіслано на перевірку.":next==="rejected"?"Заявку відхилено.":"Заявку відкликано.";
+    if(vukMusicHubCurrent(h)&&["rejected","withdrawn"].includes(next)){
+      const removed=await sb.storage.from(VUK_MUSIC_BUCKET).remove([row.storage_path]);
+      if(removed.error)message+=" Не вдалося очистити аудіофайл; він уже недоступний у каталозі.";
+    }
+  }catch(e){message=vukMusicHubError(e);isError=true;}
+  finally{if(vukMusicHubCurrent(h)){vukMusicHubBusy(h,false);vukMusicHubFetch(h);vukMusicHubNotice(h,message,isError);}}
+}
+async function vukMusicHubCleanup(h,row){
+  if(!vukMusicHubCurrent(h)||h.busy||!["rejected","withdrawn"].includes(row.status))return;
+  vukMusicHubBusy(h,true);vukMusicHubNotice(h,"Очищаємо файл…");
+  try{const {error}=await sb.storage.from(VUK_MUSIC_BUCKET).remove([row.storage_path]);if(error)throw error;vukMusicHubNotice(h,"Аудіофайл очищено.");}
+  catch(e){vukMusicHubNotice(h,"Не вдалося очистити аудіофайл. Спробуй ще раз.",true);}
+  finally{if(vukMusicHubCurrent(h)){vukMusicHubBusy(h,false);vukMusicHubRenderRows(h);}}
+}
+vukMusicEl("vukMusicHubClose").onclick=()=>vukCloseMusicHub();
+vukMusicEl("vukMusicManageSettings").onclick=()=>openVukMusicHub();
+vukMusicEl("vukMusicJoinCatalog").onclick=()=>openVukMusicHub("new");
+for(const btn of document.querySelectorAll("[data-vuk-mhub-tab]"))btn.onclick=()=>{if(vukMusicHub)vukMusicHubSelect(vukMusicHub,btn.dataset.vukMhubTab);};
+for(const btn of document.querySelectorAll("[data-vuk-mhub-filter]"))btn.onclick=()=>{
+  const h=vukMusicHub;if(!vukMusicHubCurrent(h)||h.busy||!h.moderator)return;
+  h.filter=btn.dataset.vukMhubFilter;for(const b of document.querySelectorAll("[data-vuk-mhub-filter]"))b.setAttribute("aria-pressed",String(b===btn));vukMusicHubNotice(h,"");vukMusicHubFetch(h);
+};
+vukMusicEl("vukMusicHubMore").onclick=()=>{if(vukMusicHub)vukMusicHubFetch(vukMusicHub,true);};
+vukMusicEl("vukMusicSubmitFile").onchange=e=>{const h=vukMusicHub;if(vukMusicHubCurrent(h)&&!h.busy)vukMusicHubInspectFile(h,e.target.files?.[0]);};
+for(const id of ["vukMusicSubmitTitle","vukMusicSubmitArtist","vukMusicSubmitRights","vukMusicSubmitConsent"])vukMusicEl(id).addEventListener("input",()=>{if(vukMusicHub)vukMusicHubSyncForm(vukMusicHub);});
+vukMusicEl("vukMusicHubForm").onsubmit=e=>{e.preventDefault();if(vukMusicHub)vukMusicHubSubmit(vukMusicHub);};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&vukMusicHub?.previewAudio)vukMusicHub.previewAudio.pause();});
 
 function vukReadStoryEditor(){
   return vukNormalizeStoryOverlay({text:document.getElementById("storyOverlayInput").value,color:document.getElementById("storyOverlayColor").value,position:"free",...vukStoryTextXY,...vukStoryTextStyle});
@@ -9120,7 +9474,7 @@ function vukOpenStoryCollectionItem(c,index){
 }
 document.getElementById("storyCollectionMore").addEventListener("click",()=>{if(vukStoryCollection)vukLoadStoryCollectionPage(vukStoryCollection);});
 function vukResetStoryExperience(){
-  vukMusicResetEditor();vukDisposeStoryPlayback();vukCloseStoryCollection();vukStoryReplyDraft=null;vukStoryCollectionMode="active";storyGroups=[];
+  vukCloseMusicHub(true);vukMusicResetEditor();vukDisposeStoryPlayback();vukCloseStoryCollection();vukStoryReplyDraft=null;vukStoryCollectionMode="active";storyGroups=[];
   for(const id of ["storyViewerModal","storyViewersModal","storyReplyModal","storyReactionsModal","storyCollectionModal"])document.getElementById(id)?.classList.add("hidden");
   document.getElementById("storyMediaWrap").replaceChildren();
   document.getElementById("storyViewersList").replaceChildren();
