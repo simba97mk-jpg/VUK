@@ -2329,7 +2329,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.12</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.13</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2465,11 +2465,12 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
         </button>
         <input id="createPhotoInput" type="file" accept="image/*" multiple hidden>
         <div id="createPhotoPreview" class="hidden"></div>
-        <div class="vuk-studio-head"><span class="field-label">Чернетка</span><span id="vukStudioStatus" class="vuk-studio-status">На цьому пристрої</span></div>
         <div id="mediaActionsRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" id="replaceMediaBtn" class="pill-btn" style="width:100%;">Додати ще / замінити</button>
+          <button type="button" id="replaceMediaBtn" class="pill-btn primary" style="width:100%;min-height:44px;grid-column:1/-1;">Обрати інші</button>
+          <button type="button" id="addMoreMediaBtn" class="pill-btn" style="width:100%;">Додати фото</button>
           <button type="button" id="removeMediaBtn" class="pill-btn danger" style="width:100%;">Видалити всі</button>
         </div>
+        <div class="vuk-studio-head"><span class="field-label">Чернетка</span><span id="vukStudioStatus" class="vuk-studio-status">На цьому пристрої</span></div>
         <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
         <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Опитування (необов'язково):</div>
@@ -2873,11 +2874,11 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div class="sheet">
       <div class="sheet-head"><span>Нова сторіс (на 24 год)</span><button onclick="closeOverlay('createStoryModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="sheet-body">
-        <button type="button" class="pill-btn primary" id="storyPickMediaBtn" style="text-align:center;cursor:pointer;">
-          📷 / 🎬 <span id="storyPickMediaText">Обрати фото або відео</span>
-        </button>
         <input id="storyMediaInput" type="file" accept="image/*,video/*" hidden>
         <div id="storyMediaPreview" class="hidden"></div>
+        <button type="button" class="pill-btn primary" id="storyPickMediaBtn" style="text-align:center;cursor:pointer;min-height:44px;">
+          📷 / 🎬 <span id="storyPickMediaText">Обрати фото або відео</span>
+        </button>
         <button type="button" id="storyRemoveMediaBtn" class="pill-btn danger hidden">Видалити вибраний файл</button>
         <input id="storyCaptionInput" class="input" maxlength="140" placeholder="Підпис до сторіс (необов'язково)...">
         <button id="publishStoryBtn" class="btn-full yellow">✨ Опублікувати сторіс</button>
@@ -6174,8 +6175,12 @@ function vukStudioRender(){
   const pr=document.getElementById("createPhotoPreview"),actions=document.getElementById("mediaActionsRow"),pick=document.getElementById("pickMediaLabel");
   const has=vukStudioItems.length>0;
   pr.classList.toggle("hidden",!has);actions.classList.toggle("hidden",!has);pick.classList.toggle("hidden",has);
-  document.getElementById("replaceMediaBtn").textContent=state.createType==="video"?"Замінити відео":"Додати фото";
-  document.getElementById("replaceMediaBtn").disabled=vukStudioBusy||(state.createType==="post"&&vukStudioItems.length>=10);
+  const isVideo=state.createType==="video";
+  const replaceBtn=document.getElementById("replaceMediaBtn"),addBtn=document.getElementById("addMoreMediaBtn");
+  replaceBtn.disabled=vukStudioBusy;
+  replaceBtn.style.gridColumn=isVideo?"auto":"1/-1";
+  addBtn.classList.toggle("hidden",isVideo);
+  addBtn.disabled=vukStudioBusy||vukStudioItems.length>=10;
   if(!has){pr.innerHTML="";return;}
   vukStudioIndex=Math.min(vukStudioItems.length-1,Math.max(0,vukStudioIndex));
   const item=vukStudioItems[vukStudioIndex],video=!!vukVideoMime(item.file);
@@ -6221,20 +6226,32 @@ async function vukStudioOpen(){
 document.getElementById("openCreateBtn").addEventListener("click",vukStudioOpen);
 document.getElementById("typePostBtn").addEventListener("click",()=>{if(!vukStudioBusy){vukStudioSetType("post");vukStudioQueueDraft();}});
 document.getElementById("typeVideoBtn").addEventListener("click",()=>{if(!vukStudioBusy){vukStudioSetType("video");vukStudioQueueDraft();}});
-document.getElementById("replaceMediaBtn").addEventListener("click",()=>vukOpenMediaPicker("post"));
+document.getElementById("replaceMediaBtn").addEventListener("click",()=>vukOpenMediaPicker("post","replace"));
+document.getElementById("addMoreMediaBtn").addEventListener("click",()=>vukOpenMediaPicker("post","append"));
 document.getElementById("removeMediaBtn").addEventListener("click",()=>{if(!vukStudioBusy){clearSelectedMedia();vukStudioQueueDraft();}});
-function vukStudioAcceptFiles(files){
+function vukStudioAcceptFiles(files,replace=false){
   if(vukStudioBusy||!files.length)return;
-  const videos=files.filter(f=>vukVideoMime(f)),images=files.filter(f=>f.type.startsWith("image/")&&!vukVideoMime(f));
+  const videos=files.filter(f=>vukVideoMime(f)),images=files.filter(f=>String(f.type||"").startsWith("image/")&&!vukVideoMime(f));
+  if(videos.length){
+    if(files.length!==1)return toast("Обери одне відео окремо від фото");
+    if(!videos[0].size)return toast("Відеофайл порожній");
+    if(videos[0].size>VUK_VIDEO_LIMIT){const msg=vukVideoSizeMessage(videos[0]);vukStudioUploadUi(0,0,"Файл завеликий",msg);return toast(msg);}
+  }else if(!images.length)return toast("Обери фото або відео");
+  else if(images.some(f=>!f.size))return toast("Обери непорожні фото");
+  const reset=replace||!!videos.length||state.createType==="video";
+  const remaining=videos.length?1:10-(reset?0:vukStudioItems.length);
+  const chosen=videos.length?videos:images.slice(0,Math.max(0,remaining));
+  if(!videos.length&&images.length>remaining)toast("Можна додати максимум 10 фото");
+  if(!chosen.length)return;
+  // Prepare replacement before releasing the previous confirmed selection.
+  const items=[];
+  try{for(const file of chosen)items.push(vukStudioItem(file));}
+  catch(e){for(const item of items)if(item.url)URL.revokeObjectURL(item.url);return toast("Не вдалося підготувати файли");}
   vukStudioHideUpload();
-  if(videos.length){if(files.length!==1)return toast("Обери одне відео окремо від фото");if(!videos[0].size)return toast("Відеофайл порожній");if(videos[0].size>VUK_VIDEO_LIMIT){const msg=vukVideoSizeMessage(videos[0]);vukStudioUploadUi(0,0,"Файл завеликий",msg);return toast(msg);}vukStudioRelease();vukStudioItems.push(vukStudioItem(videos[0]));vukStudioSetType("video",false);}
-  else if(images.length){
-    if(state.createType==="video"){vukStudioRelease();vukStudioSetType("post",false);}
-    const remaining=10-vukStudioItems.length;
-    if(images.length>remaining)toast("Можна додати максимум 10 фото");
-    for(const f of images.slice(0,remaining))vukStudioItems.push(vukStudioItem(f));
-    vukStudioIndex=Math.max(0,vukStudioItems.length-1);vukStudioRender();
-  }else return toast("Обери фото або відео");
+  if(reset)vukStudioRelease();
+  vukStudioItems.push(...items);
+  vukStudioIndex=videos.length?0:Math.max(0,vukStudioItems.length-1);
+  vukStudioSetType(videos.length?"video":"post",false);
   vukStudioQueueDraft();
 }
 // 3.8.10 — Treat a native file-picker result as a candidate, not a selection.
@@ -6264,14 +6281,14 @@ function vukDiscardMediaReview(kind=null){
   document.getElementById("vukMediaReviewCount").textContent="";
   document.getElementById("vukMediaReviewModal").classList.add("hidden");
 }
-function vukOpenMediaPicker(kind){
+function vukOpenMediaPicker(kind,mode="append"){
   const owner=vukStudioGetOwner(),source=vukMediaSources[kind];
   if(!vukMediaSourceAvailable(kind,owner))return;
   vukDiscardMediaReview();
   const input=document.getElementById(source.input);
   // A fresh native input prevents selection of the previous FileList.
   input.value="";
-  vukMediaPickSession={kind,owner};
+  vukMediaPickSession={kind,owner,mode:mode==="replace"?"replace":"append"};
   try{input.click();}catch(e){vukMediaPickSession=null;toast("Не вдалося відкрити вибір файлів");}
 }
 function vukMediaPickerCancelled(kind,input){
@@ -6286,8 +6303,11 @@ function vukStageMediaSelection(kind,input){
   if(!session||session.kind!==kind)return;
   if(!vukMediaSourceAvailable(kind,session.owner)){vukDiscardMediaReview(kind);return;}
   vukDiscardMediaReview();
-  const pending={kind,owner:session.owner,files,selected:files.map(()=>true),url:null,previewFile:null};
+  const pending={kind,owner:session.owner,mode:session.mode,files,selected:files.map(()=>true),url:null,previewFile:null};
   vukPendingMedia=pending;
+  const replacing=pending.mode==="replace";
+  document.getElementById("vukMediaReviewTitle").textContent=replacing?"Замінити вибрані файли":"Підтвердити вибір файлів";
+  document.getElementById("vukMediaReviewConfirm").textContent=replacing?"Замінити":"Підтвердити вибір";
   const choices=document.getElementById("vukMediaReviewNames");
   files.forEach((file,index)=>{
     const row=document.createElement("label");
@@ -6333,7 +6353,7 @@ function vukReopenMediaPicker(){
   if(!pending)return;
   const allowed=vukMediaSourceAvailable(pending.kind,pending.owner);
   vukDiscardMediaReview();
-  if(allowed)vukOpenMediaPicker(pending.kind);
+  if(allowed)vukOpenMediaPicker(pending.kind,pending.mode);
 }
 function vukConfirmMediaReview(){
   const pending=vukPendingMedia;
@@ -6342,7 +6362,7 @@ function vukConfirmMediaReview(){
   const files=pending.files.filter((_,i)=>pending.selected[i]);
   vukDiscardMediaReview();
   if(!allowed||!files.length)return;
-  if(pending.kind==="post")vukStudioAcceptFiles(files);
+  if(pending.kind==="post")vukStudioAcceptFiles(files,pending.mode==="replace");
   else if(pending.kind==="story")vukAcceptStoryMedia(files[0]);
 }
 document.getElementById("vukMediaReviewConfirm").addEventListener("click",vukConfirmMediaReview);
@@ -6353,7 +6373,7 @@ for(const [kind,source] of Object.entries(vukMediaSources)){
   input.addEventListener("cancel",()=>vukMediaPickerCancelled(kind,input));
 }
 document.getElementById("pickMediaLabel").addEventListener("click",()=>vukOpenMediaPicker("post"));
-document.getElementById("storyPickMediaBtn").addEventListener("click",()=>vukOpenMediaPicker("story"));
+document.getElementById("storyPickMediaBtn").addEventListener("click",()=>vukOpenMediaPicker("story",storyMediaFile?"replace":"append"));
 document.getElementById("createPhotoPreview").addEventListener("click",e=>{
   if(vukStudioBusy)return;
   const sel=e.target.closest("[data-studio-select]"),filter=e.target.closest("[data-studio-filter]"),action=e.target.closest("[data-studio-action]");
@@ -8131,7 +8151,7 @@ function vukAcceptStoryMedia(file){
   preview.append(media);
   preview.classList.remove("hidden");
   document.getElementById("storyRemoveMediaBtn").classList.remove("hidden");
-  document.getElementById("storyPickMediaText").textContent="Замінити фото або відео";
+  document.getElementById("storyPickMediaText").textContent="Обрати інші";
 }
 document.getElementById("storyRemoveMediaBtn").addEventListener("click",()=>{
   if(document.getElementById("publishStoryBtn").disabled)return;
