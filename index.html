@@ -2285,7 +2285,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 #createStoryModal.vuk-story-editor-busy .vuk-story-editor-icon,#createStoryModal.vuk-story-editor-busy .vuk-story-editor-caption{opacity:.5;pointer-events:none;}
 @media(max-width:350px){#createStoryModal .vuk-story-editor-top{padding-left:8px;padding-right:8px;gap:6px;}#createStoryModal .vuk-story-editor-tools{gap:4px;}#createStoryModal .vuk-story-editor-title{font-size:13px;}#createStoryModal .vuk-story-palette{gap:5px;}}
 
-/* 3.8.22 — artist submissions and moderation. */
+/* 3.8.23 — artist submissions and simplified rights form. */
 #vukMusicHubModal{z-index:180;justify-content:stretch;background:var(--bg);min-height:0;}
 #vukMusicHubModal .sheet{width:100%;height:100%;max-height:100%!important;border:0;border-radius:0;min-height:0;box-shadow:none;background:var(--bg);}
 #vukMusicHubModal .sheet-head{flex:0 0 auto;padding:calc(max(8px,var(--sat,0px)) + 8px) 14px 10px!important;background:var(--bar-bg);font-size:19px;}
@@ -2295,7 +2295,8 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 .vuk-mhub-filters{padding:0 0 10px;background:transparent;}
 .vuk-mhub-scroll{padding:14px 14px calc(max(18px,var(--sab,0px)) + 14px);overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;display:flex;flex-direction:column;gap:12px;}
 .vuk-mhub-form{display:flex;flex-direction:column;gap:9px;}
-.vuk-mhub-form .input,.vuk-mhub-form .textarea,.vuk-mhub-card .textarea{font-size:16px;}
+.vuk-mhub-form .input,.vuk-mhub-form .textarea,.vuk-mhub-card .textarea,.vuk-mhub-form .select{font-size:16px;}
+.vuk-mhub-proof{display:flex;flex-direction:column;gap:9px;}
 .vuk-mhub-form .field-label{margin:3px 0 0;}
 .vuk-mhub-intro{margin:0 0 4px;font-size:14px;color:var(--muted);line-height:1.5;}
 .vuk-mhub-help{color:var(--muted);font-size:12px;line-height:1.4;}
@@ -2525,7 +2526,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.22</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.23</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2986,9 +2987,18 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
             <span class="vuk-mhub-file-icon">♫</span><span><strong id="vukMusicSubmitFileName">Обрати аудіофайл</strong><small id="vukMusicSubmitFileMeta">MP3, M4A, WAV, AAC · до 12 МБ · 5 с–10 хв</small></span>
           </label>
           <input id="vukMusicSubmitFile" type="file" accept=".mp3,.m4a,.wav,.aac,audio/mpeg,audio/mp4,audio/wav,audio/aac" class="vuk-mhub-visually-hidden" aria-label="Аудіофайл">
-          <label class="field-label" for="vukMusicSubmitRights">Права на музику</label>
-          <textarea id="vukMusicSubmitRights" class="textarea" rows="4" maxlength="1200" minlength="8" placeholder="Напиши, хто володіє правами на запис і композицію. Додай посилання на підтвердження або пояснення." required></textarea>
-          <div class="vuk-mhub-help">Не додавай приватні документи, паролі чи платіжні дані. Інформацію з заявки бачать лише ти та модератор.</div>
+          <label class="field-label" for="vukMusicRightsMode">Права на музику</label>
+          <select id="vukMusicRightsMode" class="select" required>
+            <option value="" disabled selected>Обери варіант</option>
+            <option value="self">Я автор музики та запису</option>
+            <option value="permission">Маю дозвіл правовласника</option>
+          </select>
+          <div id="vukMusicRightsSelf" class="vuk-mhub-help hidden">Цей варіант підходить, якщо тобі належать необхідні права на композицію, текст (за наявності) й аудіозапис.</div>
+          <div id="vukMusicRightsProof" class="vuk-mhub-proof hidden">
+            <label class="field-label" for="vukMusicSubmitRights">Підтвердження дозволу</label>
+            <textarea id="vukMusicSubmitRights" class="textarea" rows="3" maxlength="1200" minlength="8" placeholder="Хто має права та як перевірити дозвіл на використання у ВУК?" disabled></textarea>
+            <div class="vuk-mhub-help">Додай посилання або пояснення дозволу. Не надсилай приватні документи, паролі чи платіжні дані.</div>
+          </div>
           <label class="vuk-mhub-check"><input id="vukMusicSubmitConsent" type="checkbox" required><span>Я маю необхідні права на запис і композицію та дозволяю ВУК і його користувачам безкоштовно прослуховувати, відтворювати й використовувати цей запис у сторіс, зокрема зі зображеннями та відео. Розумію, що можу відкликати дозвіл у своїх заявках.</span></label>
           <button class="btn-full" id="vukMusicSubmitButton" type="submit" disabled>Надіслати на перевірку</button>
           <div class="vuk-mhub-help">До 3 незавершених заявок одночасно. Не більше 5 подань на добу.</div>
@@ -8791,12 +8801,25 @@ function vukMusicHubResetForm(h){
   vukMusicEl("vukMusicSubmitFileMeta").textContent="MP3, M4A, WAV, AAC · до 12 МБ · 5 с–10 хв";
   vukMusicHubSyncForm(h);
 }
+function vukMusicRightsReference(){
+  const mode=vukMusicEl("vukMusicRightsMode").value;
+  if(mode==="self")return "Я автор музики та запису. Мені належать необхідні права на композицію, текст (за наявності) та аудіозапис для дозволу їх використання у ВУК.";
+  if(mode==="permission"){
+    const proof=vukMusicEl("vukMusicSubmitRights").value.trim();
+    return Array.from(proof).length>=8&&Array.from(proof).length<=1200?proof:"";
+  }
+  return "";
+}
 function vukMusicHubSyncForm(h){
   if(!vukMusicHubCurrent(h))return;
   const title=vukMusicEl("vukMusicSubmitTitle"),artist=vukMusicEl("vukMusicSubmitArtist"),rights=vukMusicEl("vukMusicSubmitRights"),consent=vukMusicEl("vukMusicSubmitConsent"),submit=vukMusicEl("vukMusicSubmitButton");
-  for(const node of [title,artist,rights,consent,vukMusicEl("vukMusicSubmitFile")])node.disabled=!!h.busy;
+  const mode=vukMusicEl("vukMusicRightsMode"),needsProof=mode.value==="permission";
+  for(const node of [title,artist,mode,consent,vukMusicEl("vukMusicSubmitFile")])node.disabled=!!h.busy;
+  vukMusicEl("vukMusicRightsProof").classList.toggle("hidden",!needsProof);
+  vukMusicEl("vukMusicRightsSelf").classList.toggle("hidden",mode.value!=="self");
+  rights.required=needsProof;rights.disabled=!!h.busy||!needsProof;
   vukMusicEl("vukMusicSubmitPicker").style.pointerEvents=h.busy?"none":"";
-  submit.disabled=!h.ready||h.busy||h.inspecting||!h.file||!h.fileDuration||!title.value.trim()||!artist.value.trim()||Array.from(rights.value.trim()).length<8||!consent.checked;
+  submit.disabled=!h.ready||h.busy||h.inspecting||!h.file||!h.fileDuration||!title.value.trim()||!artist.value.trim()||!vukMusicRightsReference()||!consent.checked;
   submit.textContent=h.busy?"Завантаження…":"Надіслати на перевірку";
 }
 function vukMusicHubBusy(h,busy){
@@ -8890,7 +8913,8 @@ async function vukMusicHubInspectFile(h,file){
 }
 async function vukMusicHubSubmit(h){
   if(!vukMusicHubCurrent(h)||h.busy||!h.ready||!h.file||!h.fileDuration||vukMusicEl("vukMusicSubmitButton").disabled)return;
-  const row={title:vukMusicEl("vukMusicSubmitTitle").value.trim(),artist:vukMusicEl("vukMusicSubmitArtist").value.trim(),duration_seconds:h.fileDuration,file_ext:h.fileExt,rights_reference:vukMusicEl("vukMusicSubmitRights").value.trim(),rights_confirmed:vukMusicEl("vukMusicSubmitConsent").checked};
+  if(!vukMusicRightsReference()||!vukMusicEl("vukMusicSubmitConsent").checked)return;
+  const row={title:vukMusicEl("vukMusicSubmitTitle").value.trim(),artist:vukMusicEl("vukMusicSubmitArtist").value.trim(),duration_seconds:h.fileDuration,file_ext:h.fileExt,rights_reference:vukMusicRightsReference(),rights_confirmed:vukMusicEl("vukMusicSubmitConsent").checked};
   const file=h.file;let saved=null,submitted=false,successMessage="";
   vukMusicHubBusy(h,true);vukMusicHubNotice(h,"Створюємо заявку…");
   try{
@@ -9027,6 +9051,7 @@ for(const btn of document.querySelectorAll("[data-vuk-mhub-filter]"))btn.onclick
 vukMusicEl("vukMusicHubMore").onclick=()=>{if(vukMusicHub)vukMusicHubFetch(vukMusicHub,true);};
 vukMusicEl("vukMusicSubmitFile").onchange=e=>{const h=vukMusicHub;if(vukMusicHubCurrent(h)&&!h.busy)vukMusicHubInspectFile(h,e.target.files?.[0]);};
 for(const id of ["vukMusicSubmitTitle","vukMusicSubmitArtist","vukMusicSubmitRights","vukMusicSubmitConsent"])vukMusicEl(id).addEventListener("input",()=>{if(vukMusicHub)vukMusicHubSyncForm(vukMusicHub);});
+vukMusicEl("vukMusicRightsMode").addEventListener("change",()=>{if(vukMusicHub)vukMusicHubSyncForm(vukMusicHub);});
 vukMusicEl("vukMusicHubForm").onsubmit=e=>{e.preventDefault();if(vukMusicHub)vukMusicHubSubmit(vukMusicHub);};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&vukMusicHub?.previewAudio)vukMusicHub.previewAudio.pause();});
 
