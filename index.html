@@ -2312,6 +2312,42 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 .vuk-badge-admin-text{color:#d4a52d;font-size:12px;font-weight:650;}
 .vuk-story-reaction-status{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff;font-size:12px;line-height:1.3;padding:2px 2px 0;}
 #storyClearReaction{font-size:12px!important;min-height:30px;color:#e2e8f0;background:#162336b0;padding:5px 8px;border-radius:10px;}
+/* 3.8.27 — activity center */
+#viewNotif{padding:0 0 10px;}
+.vuk-activity-header{display:flex;align-items:center;gap:9px;padding:18px 14px 12px;}
+.vuk-activity-header>div{flex:1;min-width:0;}
+.vuk-activity-header h2{font-size:22px;font-weight:700;line-height:1.22;letter-spacing:-.4px;margin:0;}
+.vuk-activity-header p{font-size:12px;color:var(--muted);margin:4px 0 0;}
+.vuk-activity-mark{min-height:40px;white-space:nowrap;}
+.vuk-activity-mark:disabled{opacity:.45;}
+.vuk-activity-refresh{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.vuk-activity-refresh svg{width:21px;height:21px;}
+.vuk-activity-filters{display:flex;gap:7px;padding:0 14px 12px;overflow:hidden;overflow-x:auto;scrollbar-width:none;}
+.vuk-activity-filters button{min-height:38px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--border);border-radius:100px;padding:8px 14px;color:var(--muted);background:var(--surface);}
+.vuk-activity-filters button[aria-pressed="true"]{color:#fff;border-color:transparent;background:var(--blue);}
+.vuk-activity-list{border-top:1px solid var(--border);}
+.vuk-activity-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:78px;padding:13px 14px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.vuk-activity-row.unread{background:var(--accent-bg,rgba(0,110,230,.09));}
+.vuk-activity-visual{position:relative;width:47px;height:47px;flex:0 0 47px;}
+.vuk-activity-avatar,.vuk-activity-system{width:47px;height:47px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);}
+.vuk-activity-system{color:#369afb;border:1px solid var(--border);}
+.vuk-activity-system svg{width:27px;height:27px;}
+.vuk-activity-kind{position:absolute;right:-3px;bottom:-3px;width:23px;height:23px;border-radius:50%;border:2px solid var(--card);background:#1766c9;color:white;display:grid;place-items:center;}
+.vuk-activity-kind.heart{background:#e45a77;}.vuk-activity-kind.repost{background:#169c72;}.vuk-activity-kind.comment{background:#5d76d8;}
+.vuk-activity-kind svg{width:13px;height:13px;}
+.vuk-activity-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.38;overflow-wrap:anywhere;}
+.vuk-activity-text strong{font-weight:650;}
+.vuk-activity-text small{font-size:12px;color:var(--muted);line-height:1.35;}
+.vuk-activity-dot{width:8px;height:8px;border-radius:50%;background:#288eff;flex:0 0 8px;}
+.vuk-activity-chevron{width:16px;height:16px;flex:0 0 16px;color:var(--muted);}
+.vuk-activity-empty{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;padding:48px 25px;color:var(--muted);}
+.vuk-activity-empty strong{font-size:16px;color:var(--text);}
+.vuk-activity-empty small{max-width:260px;line-height:1.5;font-size:13px;}
+.vuk-activity-empty-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);margin-bottom:4px;}
+.vuk-activity-empty-icon svg{width:26px;height:26px;}
+.vuk-activity-error{font-size:13px;padding:12px 14px;color:var(--danger);line-height:1.4;}
+.vuk-activity-more{display:block;margin:12px auto;min-height:44px;}
+
 /* 3.8.26 – official-account application workflow */
 #vukBadgeApplyModal{z-index:162;}
 #vukBadgeApplyModal .sheet,#vukBadgeModal .sheet{max-height:min(90dvh,760px);}
@@ -2624,7 +2660,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.26</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.27</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -5686,7 +5722,7 @@ async function loadFromSupabase(){
   const task=async()=>{
     const refreshVisible=()=>{if(state.user)vukScheduleRender();};
     const owner=state.user?.handle;
-    const postsTask=vukLoadFeedPosts(),badgeTask=vukRefreshBadges();
+    const postsTask=vukLoadFeedPosts(),badgeTask=vukRefreshBadges(),activityTask=vukActivityRefresh();
     // Give feed data first priority, without delaying a user already in Messages.
     // Even a slow feed may delay secondary reads by at most 1.2 seconds.
     const afterFeed=state.tab==="messages"?Promise.resolve():vukBounded(postsTask,1200,false);
@@ -5737,7 +5773,7 @@ async function loadFromSupabase(){
     const followsTask=loadFollowsFromSupabase().then(()=>{refreshVukSearchButtons();if(state.tab==="profile"||state.tab==="messages"||state.tab==="feed")refreshVisible();});
     const storiesTask=loadStoriesFromSupabase().then(()=>{if(state.tab==="feed"||state.tab==="profile")refreshVisible();});
     const messagesTask=afterFeed.then(()=>{if(state.user?.handle===owner)return loadAllMyMessages();});
-    await Promise.allSettled([postsTask,badgeTask,roomsTask,usersTask,followsTask,storiesTask,messagesTask]);
+    await Promise.allSettled([postsTask,badgeTask,activityTask,roomsTask,usersTask,followsTask,storiesTask,messagesTask]);
   };
   vukRefreshInFlight=task();
   try{await vukRefreshInFlight;}finally{vukRefreshInFlight=null;}
@@ -5816,7 +5852,7 @@ function postLocationLabel(p) {
 let vukAuthWorking=false,vukAuthReset=false,vukAuthRestoreSeq=0;
 function checkAuthGate(){
   document.getElementById("authGate").classList.toggle("hidden",!!state.user&&!vukAuthReset);
-  if(!state.user){vukResetStoryExperience();fillRegionSelect("regRegion","Харків",false);updateCityDatalist("Харків","uaCitiesList");}
+  if(!state.user){vukActivityReset();vukResetStoryExperience();fillRegionSelect("regRegion","Харків",false);updateCityDatalist("Харків","uaCitiesList");}
   updateAdminOnlineUI();
 }
 function setAuthTab(mode){
@@ -5842,7 +5878,7 @@ function vukAuthError(e){
 function vukClearLocalForOtherOwner(handle){
   const old=String(lsGet("vuk_local_owner",vukOldLocalOwner)||"").toLowerCase();
   if(old===String(handle).toLowerCase())return;
-  vukResetStoryExperience();vukEngagementClose();
+  vukActivityReset();vukResetStoryExperience();vukEngagementClose();
   // Не переносимо локальні приватні дані між різними акаунтами.
   // Серверні профілі й повідомлення не змінюються.
   state.chats={};state.unreadChats={};state.notifications=[];state.likedIds=new Set();state.savedIds=new Set();
@@ -7021,24 +7057,23 @@ function renderComments() {
   }).join("");
 }
 
-document.getElementById("sendCommentBtn").addEventListener("click", () => {
-  const inp = document.getElementById("commentInput"), txt = inp.value.trim(), p = state.posts.find(x => x.id === state.activePostId);
-  if (!txt || !p) return;
-  p.comments.push({
-    id: "c" + Date.now(),
-    author: state.user.name,
-    handle: state.user.handle,
-    text: txt,
-    replyTo: _replyToComment || null,
-    likedBy: [],
-    likes: 0
-  });
-  inp.value = "";
-  cancelCommentReply();
-  saveAll();
-  syncPostToSupabase(p);
-  renderComments();
-  renderAll();
+let vukCommentSending=false;
+document.getElementById("sendCommentBtn").addEventListener("click", async () => {
+  const inp=document.getElementById("commentInput"),btn=document.getElementById("sendCommentBtn"),txt=inp.value.trim(),p=state.posts.find(x=>x.id===state.activePostId),owner=state.user?.handle;
+  if(!txt||!p||!owner||!sb||vukCommentSending)return;
+  if(txt.length>4000){toast("Коментар має містити до 4000 символів");return;}
+  const reply=_replyToComment,postId=p.id;
+  vukCommentSending=true;btn.disabled=true;
+  try{
+    const result=await vukTimedDataQuery(sb.rpc("vuk_add_comment_3827",{p_post:postId,p_handle:owner,p_text:txt,p_reply:reply}));
+    if(result.error||!Array.isArray(result.data))throw result.error||Error("Comment not confirmed");
+    if(state.user?.handle!==owner)return;
+    const latest=state.posts.find(x=>x.id===postId);
+    if(latest)latest.comments=result.data;
+    if(state.activePostId===postId){if(inp.value.trim()===txt){inp.value="";cancelCommentReply();}renderComments();}
+    saveAll();renderAll();
+  }catch(e){if(state.user?.handle===owner)toast("Не вдалося надіслати коментар. Спробуй ще раз.");}
+  finally{vukCommentSending=false;btn.disabled=false;}
 });
 
 function openShare(id) { state.activeShareId = id; document.getElementById("shareModal").classList.remove("hidden"); renderShareFriends(""); }
@@ -7465,12 +7500,127 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
   }finally{if(vukStudioBusy)vukStudioLock(false);btn.innerHTML=originalLabel;}
 });
 
-function renderNotifs() {
-  document.getElementById("viewNotif").innerHTML = `<div class="section-head"><div class="section-title">Події</div>${state.notifications.length ? `<button class="pill-btn" onclick="markAllNotifsRead()">Прочитати всі</button>` : ""}</div>` +
-    (state.notifications.length ? state.notifications.map(n => `<div class="list-item" style="${n.read ? "" : "background:rgba(0,87,183,0.08);"}"><div class="list-main"><div style="font-size:13px;">${escapeHtml(n.text)}</div><div class="time-sm" style="margin-top:3px;">${escapeHtml(n.time)}</div></div></div>`).join("") :
-    `<div style="padding:36px 20px;text-align:center;color:var(--muted);">Поки що немає нових подій.</div>`);
+// 3.8.27 — server-backed activity, independent from private chat badges.
+const VUK_ACTIVITY_FIELDS="id,actor_handle,kind,post_id,request_id,created_at,read_at";
+const VUK_ACTIVITY_TYPES={
+ like:{label:"вподобав(ла) твою публікацію",icon:"heart",actor:true},
+ repost:{label:"зробив(ла) репост твоєї публікації",icon:"repost",actor:true},
+ follow:{label:"підписався(-лась) на тебе",icon:"follow",actor:true},
+ comment:{label:"прокоментував(ла) твою публікацію",icon:"comment",actor:true},
+ reply:{label:"відповів(-ла) на твій коментар",icon:"comment",actor:true},
+ badge_request:{label:"подав(ла) заявку на офіційний акаунт",icon:"badge",actor:true},
+ badge_approved:{label:"Твою заявку схвалено",icon:"badge",detail:"Офіційну позначку додано до профілю."},
+ badge_rejected:{label:"Твою заявку відхилено",icon:"badge",detail:"Переглянь відповідь адміністратора."}
+};
+const VUK_ACTIVITY_PATHS={
+ heart:'<path d="M20.8 8.6c0 4.1-4.3 7.2-8.8 10.8-4.5-3.6-8.8-6.7-8.8-10.8a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',
+ repost:'<path d="m16 3 4 4-4 4M4 11V9a2 2 0 0 1 2-2h14M8 21l-4-4 4-4m12 0v2a2 2 0 0 1-2 2H4"/>',
+ follow:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2.3a5.5 5.5 0 0 1 5.5-5.5h3A5.5 5.5 0 0 1 16 17.7V20M19 7v6m-3-3h6"/>',
+ comment:'<path d="M20.5 11a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.2-.2-3.1-.6L3 20l1.1-5.2A8.5 8.5 0 1 1 20.5 11Z"/>',
+ badge:'<path d="m12 2 3 2.3 3.8-.1.8 3.7 2.4 3-2.4 3-.8 3.7-3.8-.1L12 20l-3-2.5-3.8.1-.8-3.7L2 11l2.4-3 .8-3.7L9 4.3 12 2Z"/><path d="m8 11 2.5 2.6 5.3-5.2"/>'
+};
+function vukActivityIcon(kind){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(VUK_ACTIVITY_PATHS[kind]||VUK_ACTIVITY_PATHS.badge)+'</svg>';}
+let vukActivityState=null;
+function vukActivityReset(){vukActivityState=null;const view=document.getElementById("viewNotif");if(view){view.replaceChildren();delete view.dataset.rendered;}}
+function vukActivityEnsure(){
+ const owner=state.user?.handle;if(!owner||!sb)return null;
+ if(vukActivityState?.owner!==owner)vukActivityState={owner,rows:[],unread:null,filter:"all",limit:40,total:0,loaded:false,loading:false,busy:false,error:"",seq:0,task:null,fullTask:false};
+ return vukActivityState;
 }
-function markAllNotifsRead() { state.notifications.forEach(n => n.read = true); saveAll(); updateBadges(); renderNotifs(); }
+function vukActivityCurrent(h){return !!h&&vukActivityState===h&&state.user?.handle===h.owner;}
+function vukActivityUnread(){return vukActivityCurrent(vukActivityState)?Math.max(0,Number(vukActivityState.unread)||0):0;}
+function vukActivityRow(n){
+ const t=VUK_ACTIVITY_TYPES[n.kind];if(!t)return "";
+ const user=n.actor_handle?(state.realUsers||[]).find(u=>u.handle===n.actor_handle):null, name=user?.name||((n.actor_handle)?"@"+n.actor_handle:"Користувач");
+ const title=t.actor?"<strong>"+escapeHtml(name)+"</strong> "+t.label:"<strong>"+t.label+"</strong>";
+ const avatar=t.actor&&n.actor_handle?'<span class="avatar vuk-activity-avatar">'+avatarInnerHtml(name,n.actor_handle)+'</span>':'<span class="vuk-activity-system">'+vukActivityIcon(t.icon)+'</span>';
+ return '<button type="button" class="vuk-activity-row'+(n.read_at?'':' unread')+'" data-vuk-activity-id="'+escapeHtml(n.id)+'"><span class="vuk-activity-visual">'+avatar+(t.actor?'<span class="vuk-activity-kind '+t.icon+'">'+vukActivityIcon(t.icon)+'</span>':'')+'</span><span class="vuk-activity-text"><span>'+title+'</span>'+(t.detail?'<small>'+t.detail+'</small>':'')+'<small>'+escapeHtml(formatAgo(n.created_at))+'</small></span>'+(n.read_at?'':'<span class="vuk-activity-dot" aria-label="Непрочитане"></span>')+'<svg class="vuk-activity-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
+}
+function renderNotifs(){
+ const view=document.getElementById("viewNotif"),h=vukActivityEnsure();if(!h){view.replaceChildren();return;}
+ const filters=[["all","Усі"],["unread","Непрочитані"],["badge","Заявки"]];
+ let body=h.rows.map(vukActivityRow).join("");
+ if(!body&&!h.error)body='<div class="vuk-activity-empty"><span class="vuk-activity-empty-icon">'+vukActivityIcon("comment")+'</span><strong>'+(h.loading||!h.loaded?"Завантаження…":h.filter==="unread"?"Усе прочитано":h.filter==="badge"?"Немає подій щодо заявок":"Нових подій поки немає")+'</strong>'+(!h.loading&&h.loaded&&h.filter==="all"?'<small>Тут з’являтимуться нові лайки, коментарі, репости й підписки.</small>':'')+'</div>';
+ const html='<div class="vuk-activity-header"><div><h2>Події</h2><p>'+(h.unread===null?"Активність акаунта":"Непрочитані: "+h.unread)+'</p></div><button type="button" class="pill-btn vuk-activity-mark" data-vuk-activity-action="mark-all" '+(h.busy||!h.unread?"disabled":"")+'>Прочитати всі</button><button type="button" class="vuk-activity-refresh" data-vuk-activity-action="refresh" aria-label="Оновити події" '+(h.busy?"disabled":"")+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg></button></div><div class="vuk-activity-filters" role="group" aria-label="Фільтр подій">'+filters.map(([k,label])=>'<button type="button" data-vuk-activity-filter="'+k+'" aria-pressed="'+(h.filter===k)+'" '+(h.busy?"disabled":"")+'>'+label+'</button>').join("")+'</div>'+(h.error?'<p class="vuk-activity-error" role="status">'+escapeHtml(h.error)+'</p>':'')+'<div class="vuk-activity-list">'+body+'</div>'+(h.rows.length<h.total?'<button type="button" class="pill-btn vuk-activity-more" data-vuk-activity-action="more" '+(h.loading||h.busy?"disabled":"")+'>Показати ще</button>':'');
+ if(view.dataset.rendered!==html){view.innerHTML=html;view.dataset.rendered=html;vukBindMedia(view);}
+}
+function vukActivityDraw(h){if(!vukActivityCurrent(h))return;updateBadges();if(state.tab==="notif")renderNotifs();}
+function vukActivityRefresh(full=state.tab==="notif",force=false){
+ const h=vukActivityEnsure();if(!h||h.busy)return Promise.resolve(false);
+ if(h.task&&!force&&(!full||h.fullTask))return h.task;
+ const seq=++h.seq,filter=h.filter,limit=h.limit;
+ h.loading=full;h.fullTask=full;if(full&&!h.loaded)vukActivityDraw(h);
+ const task=(async()=>{
+  try{
+   let listQuery=sb.from("vuk_activity").select(VUK_ACTIVITY_FIELDS,{count:"exact"}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(limit);
+   if(filter==="unread")listQuery=listQuery.is("read_at",null);
+   if(filter==="badge")listQuery=listQuery.in("kind",["badge_request","badge_approved","badge_rejected"]);
+   const [count,list]=await Promise.all([
+    vukTimedDataQuery(sb.from("vuk_activity").select("id",{head:true,count:"exact"}).is("read_at",null)),
+    full?vukTimedDataQuery(listQuery):Promise.resolve(null)
+   ]);
+   if(!vukActivityCurrent(h)||seq!==h.seq)return false;
+   if(count.error||!Number.isInteger(count.count))throw count.error||Error("Unread count unavailable");
+   if(full&&(list.error||!Array.isArray(list.data)))throw list.error||Error("Activity unavailable");
+   h.unread=count.count;
+   if(full){h.rows=list.data;h.total=Number.isInteger(list.count)?list.count:h.rows.length;h.loaded=true;}
+   h.error="";vukActivityDraw(h);return true;
+  }catch(e){if(vukActivityCurrent(h)&&seq===h.seq){h.error="Не вдалося оновити події. Спробуй ще раз.";vukActivityDraw(h);}return false;}
+  finally{if(vukActivityCurrent(h)&&seq===h.seq){h.loading=false;h.task=null;h.fullTask=false;vukActivityDraw(h);}}
+ })();
+ h.task=task;return task;
+}
+async function vukActivityMark(h,id=null){
+ if(!vukActivityCurrent(h)||h.busy)return false;
+ h.busy=true;++h.seq;h.task=null;h.loading=false;h.fullTask=false;vukActivityDraw(h);
+ try{
+  let q=sb.from("vuk_activity").update({read_at:new Date().toISOString()}).is("read_at",null);
+  if(id)q=q.eq("id",id);
+  const res=await vukTimedDataQuery(q);if(res.error)throw res.error;
+  if(!vukActivityCurrent(h))return false;
+  h.error="";return true;
+ }catch(e){if(vukActivityCurrent(h)){h.error="Не вдалося позначити події прочитаними.";toast(h.error);vukActivityDraw(h);}return false;}
+ finally{if(vukActivityCurrent(h)){h.busy=false;vukActivityDraw(h);}}
+}
+async function markAllNotifsRead(){
+ const h=vukActivityEnsure();if(!h||!h.unread||h.busy)return;
+ await vukActivityMark(h);if(vukActivityCurrent(h))await vukActivityRefresh(true,true);
+}
+async function vukActivityOpen(h,id){
+ if(!vukActivityCurrent(h)||h.busy)return;
+ const n=h.rows.find(r=>r.id===id);if(!n)return;
+ if(!n.read_at){await vukActivityMark(h,n.id);if(!vukActivityCurrent(h)||state.tab!=="notif")return;vukActivityRefresh(true,true);}
+ if(n.kind==="badge_request"){
+  await vukOpenBadgeModeration();if(vukActivityCurrent(h)&&vukBadgeModalState)vukBadgeSwitchTab(vukBadgeModalState,"requests");return;
+ }
+ if(n.kind==="badge_approved"||n.kind==="badge_rejected"){vukOpenBadgeApply();return;}
+ if(n.post_id){
+  try{
+   const res=await vukTimedDataQuery(sb.from("vuk_posts").select("*").eq("id",n.post_id).limit(1));
+   if(!vukActivityCurrent(h)||state.tab!=="notif")return;
+   if(res.error)throw res.error;
+   const r=res.data?.[0];if(!r){toast("Публікація більше недоступна");return;}
+   const old=state.posts.find(x=>String(x.id)===String(r.id)),p=vukEngagementRow(r,old);p.vukExtraPost=!old||old.vukExtraPost;
+   if(old){const index=state.posts.indexOf(old);state.posts[index]=p;}else state.posts.push(p);
+   openVukPost(p.id);vukRefreshPostEngagement([p.id]);
+   if(n.kind==="comment"||n.kind==="reply")openComments(p.id);
+  }catch(e){if(vukActivityCurrent(h))toast("Не вдалося відкрити публікацію");}
+  return;
+ }
+ if(n.actor_handle){
+  try{const r=await vukTimedDataQuery(sb.from("vuk_users").select("handle,name,avatar,city,region,bio").eq("handle",n.actor_handle).limit(1));if(!vukActivityCurrent(h)||state.tab!=="notif")return;if(!r.error&&r.data?.length){mergeVukUsers(r.data);openUserProfile(n.actor_handle);}else toast("Акаунт більше недоступний");}catch(e){if(vukActivityCurrent(h))toast("Не вдалося відкрити профіль");}
+ }
+}
+document.getElementById("viewNotif").addEventListener("click",e=>{
+ const h=vukActivityEnsure();if(!h||h.busy)return;
+ const row=e.target.closest("[data-vuk-activity-id]"),filter=e.target.closest("[data-vuk-activity-filter]"),action=e.target.closest("[data-vuk-activity-action]");
+ if(row){vukActivityOpen(h,row.dataset.vukActivityId);return;}
+ if(filter){const k=filter.dataset.vukActivityFilter;if(k!==h.filter){h.filter=k;h.rows=[];h.total=0;h.limit=40;h.loaded=false;h.error="";vukActivityRefresh(true,true);}return;}
+ if(action){const k=action.dataset.vukActivityAction;if(k==="mark-all")markAllNotifsRead();if(k==="refresh")vukActivityRefresh(true,true);if(k==="more"){h.limit+=40;vukActivityRefresh(true,true);}}
+});
+// Lightweight foreground polling. Push notifications are not enabled.
+setInterval(()=>{if(state.user&&!document.hidden&&navigator.onLine!==false)vukActivityRefresh();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&state.user)vukActivityRefresh();});
 
 // ========== ОНОВЛЕНИЙ СПИСОК ЧАТІВ (УСІ / ОБРАНІ / АРХІВ / ВИДАЛЕННЯ) ==========
 document.getElementById("openMessagesBtn").addEventListener("click", () => switchTab("messages"));
@@ -8723,6 +8873,7 @@ function switchTab(tab) {
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.getElementById("cityStrip").classList.toggle("hidden", tab === "messages" || tab === "profile" || tab === "notif");
   renderAll();
+  if(tab==="notif")vukActivityRefresh(true,true);
   if(previousTab!==tab)document.getElementById("mainContent").scrollTop=0;
 }
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -8780,10 +8931,11 @@ function vukGoBack(){
 })();
 
 function updateBadges() {
-  const u = state.notifications.filter(n => !n.read).length;
+  const u = vukActivityUnread();
   const nb = document.getElementById("notifBadge");
   if (nb) {
-    nb.textContent = u > 9 ? "9+" : u;
+    nb.textContent = u > 99 ? "99+" : u;
+    nb.setAttribute("aria-label",u+" непрочитаних подій");
     nb.classList.toggle("hidden", u === 0);
   }
 
