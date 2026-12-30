@@ -2660,7 +2660,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.27</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.28</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -4185,18 +4185,21 @@ function toggleArchivePost(id) {
 }
 
 // ========== ПЕРЕГЛЯДИ ПОСТІВ ==========
-const _viewedSession = new Set();
-async function trackPostView(postId) {
-  if (_viewedSession.has(postId)) return;
-  _viewedSession.add(postId);
-  const p = state.posts.find(x => x.id === postId);
-  if (!p) return;
-  p.views = (p.views || 0) + 1;
-  if (sb) {
-    try {
-      await sb.from("vuk_posts").update({ views: p.views }).eq("id", postId);
-    } catch (e) {}
-  }
+const _viewedSession=new Set(),vukPendingViews=new Set();
+function vukViewKey(postId,owner=state.user?.handle){return JSON.stringify([owner,String(postId),new Date().toISOString().slice(0,10)]);}
+async function trackPostView(postId){
+ const owner=state.user?.handle,key=vukViewKey(postId,owner);
+ if(!owner||!sb||_viewedSession.has(key)||vukPendingViews.has(key))return;
+ if(!state.posts.some(x=>String(x.id)===String(postId)))return;
+ vukPendingViews.add(key);
+ try{
+  const r=await vukTimedDataQuery(sb.rpc("vuk_track_view_3828",{p_post:String(postId)}));
+  if(r.error||!Number.isInteger(r.data)||r.data<0)return;
+  if(state.user?.handle!==owner)return;
+  _viewedSession.add(key);
+  const p=state.posts.find(x=>String(x.id)===String(postId));
+  if(p&&Number(p.views||0)!==r.data){p.views=Math.max(Number(p.views)||0,r.data);vukScheduleRender();}
+ }catch(e){}finally{vukPendingViews.delete(key);}
 }
 
 // ========== ПАНЕЛЬ ЕМОДЗІ ==========
@@ -5257,10 +5260,12 @@ function vukSafeTusUrl(location,base){
   }catch(e){return null;}
 }
 async function vukUploadHeaders(){
-  let token=SUPABASE_KEY;
-  try{const session=await vukBounded(sb.auth?.getSession?.()||Promise.resolve(null),1200);if(session?.data?.session?.access_token)token=session.data.session.access_token;}catch(e){}
-  return {apikey:SUPABASE_KEY,Authorization:"Bearer "+token};
+ const session=await vukBounded(sb.auth.getSession(),6000,null);
+ const token=session?.data?.session?.access_token;
+ if(!token||session?.error)throw vukUploadError("Потрібно увійти до акаунта для завантаження",401);
+ return {apikey:SUPABASE_KEY,Authorization:"Bearer "+token};
 }
+
 function vukStorageRequest(method,url,headers={},body=null,progress=null,stall=45000){
   return new Promise((resolve,reject)=>{
     const xhr=new XMLHttpRequest();let timer,done=false;
@@ -5703,7 +5708,7 @@ function vukLoadFeedPosts(){
       state.posts=postsRes.data.map(r=>vukEngagementRow(r,previous.get(String(r.id))));
       const extra=previous.get(String(vukOpenPostId));
       if(extra?.vukExtraPost&&!state.posts.some(p=>p.id===extra.id))state.posts.push(extra);
-      if(state.user){vukScheduleRender();await vukRefreshPostEngagement(postsRes.data.map(r=>r.id));}
+      if(state.user){vukScheduleRender();await Promise.allSettled([vukRefreshPostEngagement(postsRes.data.map(r=>r.id)),vukRefreshPollVotes(postsRes.data.filter(r=>r.poll).map(r=>r.id))]);}
     }
 
 
@@ -5791,18 +5796,25 @@ async function syncUserToSupabase(u,oldHandle=null){
   }catch(e){toast("Помилка профілю: "+(e?.message||"Спробуй ще раз"));return {ok:false,error:e};}
 }
 
-async function syncPostToSupabase(p) {
-  if (!sb || !p) return false;
-  try {
-    const res=await sb.from("vuk_posts").upsert({
-      id: p.id, type: p.type, author: p.author, handle: p.handle,
-      city: p.city, region: p.region, color: p.color || "#0057B7",
-      grad: p.grad || "", music: p.music || "", text: p.text,
-      image: p.image || null, likes: Math.max(0,Number(p.legacyLikes??p.likes)||0), views: p.views || 0,
-      comments: p.comments || [], poll: p.poll || null
-    });
-    if(res.error)return false;setDbStatus(true);return true;
-  } catch (e) {return false;}
+async function syncPostToSupabase(p){
+ if(!sb||!p||!state.user||state.user.handle!==p.handle)return false;
+ const owner=state.user.handle,payload={id:p.id,type:p.type,author:p.author,handle:p.handle,city:p.city,region:p.region,color:p.color||"#0057B7",grad:p.grad||"",music:p.music||"",text:p.text,image:p.image||null,poll:p.poll?{options:p.poll.options.map(o=>({text:o.text}))}:null};
+ try{
+  let res=await vukTimedDataQuery(sb.from("vuk_posts").upsert(payload,{onConflict:"id",ignoreDuplicates:true}).select("id,handle,author,city,text,region,type,image,music,poll,created_at"));
+  if(res.error)throw res.error;
+  if(state.user?.handle!==owner)return false;
+  if(!res.data?.length){
+   const mine=await vukTimedDataQuery(sb.rpc("vuk_post_is_mine_3828",{p_post:p.id}));
+   if(mine.error||mine.data!==true||state.user?.handle!==owner)return false;
+   res=await vukTimedDataQuery(sb.from("vuk_posts").select("id,handle,author,city,text,region,type,image,music,poll,created_at").eq("id",p.id).limit(1));
+   if(res.error)throw res.error;
+   const existing=res.data?.[0];
+   if(!existing||["id","handle","text","region","type","image","music"].some(k=>(existing[k]??null)!==(payload[k]??null))||JSON.stringify(existing.poll?.options?.map(o=>o.text)||[])!==JSON.stringify(payload.poll?.options?.map(o=>o.text)||[]))return false;
+  }
+  const row=res.data?.[0];if(!row||row.id!==p.id||row.handle!==owner||state.user?.handle!==owner)return false;
+  Object.assign(p,{author:row.author,city:row.city,createdAt:row.created_at,time:formatAgo(row.created_at),poll:row.poll||null});
+  setDbStatus(true);return true;
+ }catch(e){return false;}
 }
 
 async function syncRoomToSupabase(r) {
@@ -6055,21 +6067,22 @@ document.getElementById("saveEditPostBtn").addEventListener("click", async () =>
   }
 });
 
-async function deletePost(id) {
-  const p = state.posts.find(x => x.id === id);
-  if (!p || !canManagePost(p)) return;
-  if (!confirm("Точно видалити цей допис?")) return;
-
-  state.posts = state.posts.filter(x => x.id !== id);
-  state.likedIds.delete(id);
-  state.savedIds.delete(id);
-  saveAll();
-  renderAll();
-
-  if (sb) {
-    try { await sb.from("vuk_posts").delete().eq("id", id); } catch (e) {}
-  }
-  toast("Допис видалено");
+const vukPendingPostDeletes=new Set();
+async function deletePost(id){
+ const p=state.posts.find(x=>x.id===id),owner=state.user?.handle,key=JSON.stringify([owner,id]);
+ if(!p||!owner||!canManagePost(p)||vukPendingPostDeletes.has(key))return;
+ if(!sb)return toast("Немає з’єднання з базою");
+ if(!confirm("Точно видалити цей допис?"))return;
+ vukPendingPostDeletes.add(key);
+ try{
+  const res=await vukTimedDataQuery(sb.from("vuk_posts").delete().eq("id",id).select("id"));
+  if(res.error||!res.data?.some(row=>row.id===id))throw res.error||Error("Deletion not confirmed");
+  if(state.user?.handle!==owner)return;
+  state.posts=state.posts.filter(x=>x.id!==id);state.likedIds.delete(id);state.savedIds.delete(id);
+  if(String(vukOpenPostId)===String(id))closeVukPost();
+  saveAll();renderAll();toast("Допис видалено");
+ }catch(e){if(state.user?.handle===owner)toast("Не вдалося видалити допис. Перевір права доступу та спробуй ще раз.");}
+ finally{vukPendingPostDeletes.delete(key);}
 }
 
 /* ========== СТРІЧКА ========== */
@@ -6578,11 +6591,11 @@ function renderPostCard(p,deferMedia=false) {
 }
 
 function renderPoll(p) {
-  const total = p.poll.options.reduce((s, o) => s + o.votes, 0) || 1;
-  const voted = p.poll.votedIndex !== null;
+  const total = p.poll.options.reduce((s,o)=>s+(Number(o.votes)||0),0);
+  const voted=Number.isInteger(p.poll.votedIndex)&&p.pollOwner===state.user?.handle;
   return `<div class="poll-box">${p.poll.options.map((o, i) => {
-    const pct = Math.round((o.votes / total) * 100);
-    return `<button class="poll-opt ${p.poll.votedIndex === i ? "voted-choice" : ""}" onclick="votePoll('${p.id}', ${i})">
+    const pct=total?Math.round((Number(o.votes)||0)/total*100):0;
+    return `<button class="poll-opt ${voted&&p.poll.votedIndex === i ? "voted-choice" : ""}" onclick="votePoll('${p.id}', ${i})">
       ${voted ? `<div class="poll-bar" style="width:${pct}%"></div>` : ""}<span>${escapeHtml(o.text)}</span>${voted ? `<span class="poll-pct">${pct}%</span>` : ""}
     </button>`;
   }).join("")}<div class="poll-foot">${total} голосів ${voted ? "• Ви проголосували" : "• Натисни, щоб обрати"}</div></div>`;
@@ -6639,7 +6652,7 @@ function vukWatchFeedViews(list){
       vukFeedObserver.unobserve(e.target);vukFeedViewObserved.delete(e.target);
     }
   },{root:document.getElementById("mainContent"),threshold:[.55]});
-  const desired=new Set(list.filter(p=>!_viewedSession.has(p.id)).map(p=>vukFeedRecords.get(String(p.id))?.node).filter(Boolean));
+  const desired=new Set(list.filter(p=>!_viewedSession.has(vukViewKey(p.id))).map(p=>vukFeedRecords.get(String(p.id))?.node).filter(Boolean));
   vukSyncFeedObserver(vukFeedObserver,vukFeedViewObserved,desired);
 }
 function vukFeedSignature(p){
@@ -6808,7 +6821,7 @@ function vukEngagementRow(r,old=null){
   return {id:r.id,type:r.type,author:r.author,handle:r.handle,city:r.city,region:r.region,color:r.color||"#0057B7",grad:r.grad||"linear-gradient(160deg,#003a80 0%,#0a192f 55%,#000000 100%)",
     music:r.music||"Оригінальний звук ВУК",time:formatAgo(r.created_at),createdAt:r.created_at,text:r.text,image:r.image||null,legacyLikes,
     likes:keep?old.likes:0,reposts:keep?old.reposts:0,liked:keep?old.liked:false,reposted:keep?old.reposted:false,engagementReady:!!keep,engagementOwner:keep?old.engagementOwner:null,
-    views:r.views||0,saved:state.savedIds.has(r.id),comments:Array.isArray(r.comments)?r.comments:[],poll:r.poll||null};
+    views:r.views||0,saved:state.savedIds.has(r.id),comments:Array.isArray(r.comments)?r.comments:[],poll:vukPollForRow(r,old),pollOwner:old&&old.pollOwner===state.user?.handle?old.pollOwner:null};
 }
 async function vukRefreshPostEngagement(ids,force=false){
   const owner=state.user?.handle;
@@ -6943,7 +6956,7 @@ document.addEventListener("click",e=>{
   if(action==="profile-reposts")openVukProfileReposts(handle);
   if(action==="open-repost"){
     const row=vukEngageList?.posts.get(id);if(!row)return;
-    if(!state.posts.some(x=>String(x.id)===id)){const p=vukEngagementRow(row);p.vukExtraPost=true;state.posts.push(p);vukRefreshPostEngagement([id]);}
+    if(!state.posts.some(x=>String(x.id)===id)){const p=vukEngagementRow(row);p.vukExtraPost=true;state.posts.push(p);vukRefreshPostEngagement([id]);if(p.poll)vukRefreshPollVotes([id]);}
     vukEngagementClose();document.getElementById("userProfilePane").classList.add("hidden");openVukPost(id);
   }
 });
@@ -6958,10 +6971,38 @@ function toggleSave(id) {
   if (p.saved) state.savedIds.add(id); else state.savedIds.delete(id);
   saveAll(); renderAll(); toast(p.saved ? "Збережено у закладки" : "Видалено із закладок");
 }
-function votePoll(id, i) {
-  const p = state.posts.find(x => x.id === id); if (!p || !p.poll || p.poll.votedIndex !== null) return;
-  p.poll.votedIndex = i; p.poll.options[i].votes += 1;
-  saveAll(); syncPostToSupabase(p); renderFeed(); renderVukPostDetail();
+const vukPollPending=new Set(),vukPollRevision=new Map();
+function vukPollKey(id,owner=state.user?.handle){return JSON.stringify([owner,String(id)]);}
+function vukPollForRow(r,old){
+ if(!r.poll||!Array.isArray(r.poll.options))return null;
+ // Public poll aggregate never contains another person's selected choice.
+ const chosen=old?.pollOwner===state.user?.handle&&Number.isInteger(old?.poll?.votedIndex)?old.poll.votedIndex:null;
+ return {...r.poll,votedIndex:chosen};
+}
+async function vukRefreshPollVotes(ids){
+ const owner=state.user?.handle,unique=[...new Set(ids.map(String))].slice(0,100);
+ if(!owner||!sb||!unique.length)return;
+ const revisions=new Map(unique.map(id=>[id,vukPollRevision.get(vukPollKey(id,owner))||0]));
+ try{
+  const r=await vukTimedDataQuery(sb.rpc("vuk_my_poll_votes_3828",{p_ids:unique}));
+  if(r.error||!Array.isArray(r.data)||state.user?.handle!==owner)return;
+  const choices=new Map(r.data.map(x=>[String(x.post_id),x.choice]));
+  for(const id of unique){const key=vukPollKey(id,owner);if(vukPollPending.has(key)||revisions.get(id)!==(vukPollRevision.get(key)||0))continue;
+   const p=state.posts.find(x=>String(x.id)===id);if(p?.poll){p.pollOwner=owner;p.poll.votedIndex=choices.has(id)?choices.get(id):null;}}
+  vukScheduleRender();
+ }catch(e){}
+}
+async function votePoll(id,i){
+ const p=state.posts.find(x=>x.id===id),owner=state.user?.handle,key=vukPollKey(id,owner);
+ if(!owner||!sb||!p?.poll||!Number.isInteger(i)||i<0||i>=p.poll.options.length||(p.pollOwner===owner&&Number.isInteger(p.poll.votedIndex))||vukPollPending.has(key))return;
+ vukPollPending.add(key);vukPollRevision.set(key,(vukPollRevision.get(key)||0)+1);
+ try{
+  const r=await vukTimedDataQuery(sb.rpc("vuk_vote_poll_3828",{p_post:id,p_choice:i}));
+  if(r.error||!Array.isArray(r.data?.options)||!Number.isInteger(r.data?.votedIndex))throw r.error||Error("Vote not confirmed");
+  if(state.user?.handle!==owner)return;
+  const current=state.posts.find(x=>x.id===id);if(current){current.poll=r.data;current.pollOwner=owner;saveAll();renderAll();}
+ }catch(e){if(state.user?.handle===owner)toast("Не вдалося зарахувати голос. Спробуй ще раз.");}
+ finally{vukPollPending.delete(key);vukPollRevision.set(key,(vukPollRevision.get(key)||0)+1);}
 }
 
 let _replyToComment = null;
@@ -6993,35 +7034,26 @@ function canDeleteComment(post, comment) {
   return meLow === cLow || meLow === pLow || isAdminUser();
 }
 
-function toggleCommentLike(commentId) {
-  const p = state.posts.find(x => x.id === state.activePostId);
-  if (!p || !state.user?.handle) return;
-  const c = (p.comments || []).find(x => x.id === commentId);
-  if (!c) return;
-  if (!Array.isArray(c.likedBy)) c.likedBy = [];
-  const meLow = state.user.handle.toLowerCase();
-  const idx = c.likedBy.findIndex(h => h.toLowerCase() === meLow);
-  if (idx >= 0) c.likedBy.splice(idx, 1);
-  else c.likedBy.push(state.user.handle);
-  c.likes = c.likedBy.length;
-  saveAll();
-  syncPostToSupabase(p);
-  renderComments();
+const vukCommentActionPending=new Set();
+async function vukChangeComment(commentId,action){
+ const p=state.posts.find(x=>x.id===state.activePostId),owner=state.user?.handle;
+ if(!p||!owner||!sb||!["like","delete"].includes(action))return;
+ const c=(p.comments||[]).find(x=>x.id===commentId);if(!c)return;
+ const key=JSON.stringify([owner,p.id,commentId]);if(vukCommentActionPending.has(key))return;
+ if(action==="delete"&&(!canDeleteComment(p,c)||!confirm("Видалити цей коментар?")))return;
+ vukCommentActionPending.add(key);
+ try{
+  const r=await vukTimedDataQuery(sb.rpc("vuk_change_comment_3828",{p_post:p.id,p_comment:commentId,p_action:action}));
+  if(r.error||!Array.isArray(r.data))throw r.error||Error("Comment change not confirmed");
+  if(state.user?.handle!==owner)return;
+  const current=state.posts.find(x=>x.id===p.id);if(current)current.comments=r.data;
+  if(state.activePostId===p.id)renderComments();saveAll();renderAll();
+  if(action==="delete")toast("Коментар видалено");
+ }catch(e){if(state.user?.handle===owner)toast("Не вдалося змінити коментар. Перевір права доступу.");}
+ finally{vukCommentActionPending.delete(key);}
 }
-
-function deleteComment(commentId) {
-  const p = state.posts.find(x => x.id === state.activePostId);
-  if (!p) return;
-  const c = (p.comments || []).find(x => x.id === commentId);
-  if (!c || !canDeleteComment(p, c)) return;
-  if (!confirm("Видалити цей коментар?")) return;
-  p.comments = p.comments.filter(x => x.id !== commentId);
-  saveAll();
-  syncPostToSupabase(p);
-  renderComments();
-  renderAll();
-  toast("Коментар видалено");
-}
+function toggleCommentLike(commentId){return vukChangeComment(commentId,"like");}
+function deleteComment(commentId){return vukChangeComment(commentId,"delete");}
 
 function renderComments() {
   const p = state.posts.find(x => x.id === state.activePostId);
@@ -7602,7 +7634,7 @@ async function vukActivityOpen(h,id){
    const r=res.data?.[0];if(!r){toast("Публікація більше недоступна");return;}
    const old=state.posts.find(x=>String(x.id)===String(r.id)),p=vukEngagementRow(r,old);p.vukExtraPost=!old||old.vukExtraPost;
    if(old){const index=state.posts.indexOf(old);state.posts[index]=p;}else state.posts.push(p);
-   openVukPost(p.id);vukRefreshPostEngagement([p.id]);
+   openVukPost(p.id);vukRefreshPostEngagement([p.id]);if(p.poll)vukRefreshPollVotes([p.id]);
    if(n.kind==="comment"||n.kind==="reply")openComments(p.id);
   }catch(e){if(vukActivityCurrent(h))toast("Не вдалося відкрити публікацію");}
   return;
