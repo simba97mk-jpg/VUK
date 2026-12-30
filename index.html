@@ -2329,7 +2329,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.8.11</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.8.12</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -2895,9 +2895,9 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       <div class="sheet-body">
         <div id="vukMediaReviewPreview" class="vuk-studio-stage" style="height:150px;max-height:180px;"></div>
         <div id="vukMediaReviewCount" style="font-size:14px;font-weight:600;"></div>
-        <div id="vukMediaReviewNames" style="font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow-y:auto;"></div>
+        <div id="vukMediaReviewNames" role="group" aria-label="Вибрані файли" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-full" id="vukMediaReviewCancel" style="flex:1;background:var(--surface);color:var(--text);">Скасувати</button>
+          <button type="button" class="btn-full" id="vukMediaReviewCancel" style="flex:1;background:var(--surface);color:var(--text);">Обрати інші</button>
           <button type="button" class="btn-full" id="vukMediaReviewConfirm" style="flex:1;">Підтвердити вибір</button>
         </div>
       </div>
@@ -6260,7 +6260,8 @@ function vukDiscardMediaReview(kind=null){
   const preview=document.getElementById("vukMediaReviewPreview");
   preview.replaceChildren();
   if(pending?.url)URL.revokeObjectURL(pending.url);
-  document.getElementById("vukMediaReviewNames").textContent="";
+  document.getElementById("vukMediaReviewNames").replaceChildren();
+  document.getElementById("vukMediaReviewCount").textContent="";
   document.getElementById("vukMediaReviewModal").classList.add("hidden");
 }
 function vukOpenMediaPicker(kind){
@@ -6285,10 +6286,39 @@ function vukStageMediaSelection(kind,input){
   if(!session||session.kind!==kind)return;
   if(!vukMediaSourceAvailable(kind,session.owner)){vukDiscardMediaReview(kind);return;}
   vukDiscardMediaReview();
-  const pending={kind,owner:session.owner,files,url:null};
+  const pending={kind,owner:session.owner,files,selected:files.map(()=>true),url:null,previewFile:null};
   vukPendingMedia=pending;
+  const choices=document.getElementById("vukMediaReviewNames");
+  files.forEach((file,index)=>{
+    const row=document.createElement("label");
+    row.style.cssText="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:13px;";
+    const check=document.createElement("input");
+    check.type="checkbox";check.checked=true;check.style.cssText="width:22px;height:22px;flex:0 0 22px;accent-color:var(--blue);cursor:pointer;";
+    const title=document.createElement("span");title.textContent=file.name||"Файл "+(index+1);title.style.cssText="min-width:0;overflow-wrap:anywhere;";
+    check.addEventListener("change",()=>{
+      if(vukPendingMedia!==pending)return;
+      pending.selected[index]=check.checked;
+      // Reopen only on this direct user gesture. A native iOS cancel/change
+      // alone does not grant reliable permission to open another picker.
+      if(!pending.selected.some(Boolean)){vukReopenMediaPicker();return;}
+      vukRenderMediaReview(pending);
+    });
+    row.append(check);row.append(title);choices.append(row);
+  });
+  vukRenderMediaReview(pending);
+  document.getElementById("vukMediaReviewModal").classList.remove("hidden");
+}
+function vukRenderMediaReview(pending){
+  if(vukPendingMedia!==pending)return;
+  const files=pending.files.filter((_,i)=>pending.selected[i]);
   const preview=document.getElementById("vukMediaReviewPreview");
+  document.getElementById("vukMediaReviewCount").textContent="Вибрано файлів: "+files.length;
   const first=files[0];
+  if(pending.previewFile===first)return;
+  preview.replaceChildren();
+  if(pending.url)URL.revokeObjectURL(pending.url);
+  pending.url=null;pending.previewFile=first;
+  if(!first)return;
   if(first.size>0&&(vukVideoMime(first)||String(first.type||"").startsWith("image/"))){
     pending.url=URL.createObjectURL(first);
     const media=document.createElement(vukVideoMime(first)?"video":"img");
@@ -6297,22 +6327,26 @@ function vukStageMediaSelection(kind,input){
     media.src=pending.url;
     preview.append(media);
   }
-  const names=files.slice(0,10).map(f=>f.name||"Файл").join("\n");
-  document.getElementById("vukMediaReviewNames").textContent=names+(files.length>10?"\n+"+(files.length-10)+" інших":"");
-  document.getElementById("vukMediaReviewCount").textContent="Вибрано файлів: "+files.length;
-  document.getElementById("vukMediaReviewModal").classList.remove("hidden");
+}
+function vukReopenMediaPicker(){
+  const pending=vukPendingMedia;
+  if(!pending)return;
+  const allowed=vukMediaSourceAvailable(pending.kind,pending.owner);
+  vukDiscardMediaReview();
+  if(allowed)vukOpenMediaPicker(pending.kind);
 }
 function vukConfirmMediaReview(){
   const pending=vukPendingMedia;
   if(!pending)return;
   const allowed=vukMediaSourceAvailable(pending.kind,pending.owner);
+  const files=pending.files.filter((_,i)=>pending.selected[i]);
   vukDiscardMediaReview();
-  if(!allowed)return;
-  if(pending.kind==="post")vukStudioAcceptFiles(pending.files);
-  else if(pending.kind==="story")vukAcceptStoryMedia(pending.files[0]);
+  if(!allowed||!files.length)return;
+  if(pending.kind==="post")vukStudioAcceptFiles(files);
+  else if(pending.kind==="story")vukAcceptStoryMedia(files[0]);
 }
 document.getElementById("vukMediaReviewConfirm").addEventListener("click",vukConfirmMediaReview);
-document.getElementById("vukMediaReviewCancel").addEventListener("click",()=>vukDiscardMediaReview());
+document.getElementById("vukMediaReviewCancel").addEventListener("click",vukReopenMediaPicker);
 for(const [kind,source] of Object.entries(vukMediaSources)){
   const input=document.getElementById(source.input);
   input.addEventListener("change",()=>vukStageMediaSelection(kind,input));
