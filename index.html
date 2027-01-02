@@ -2558,6 +2558,51 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 #vcTypingIndicator{color:var(--blue);font-weight:600;}
 .vuk-mention{display:inline;padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-weight:600;}
 #vcForm textarea{width:100%;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface);color:var(--text);font:inherit;}
+
+/* VUK messenger — compact controls, chat-only layout */
+#chatPane .sheet-head>div.vm310-chat-tools{flex:0 0 auto;display:flex;gap:2px;align-items:center;min-width:0;}
+#chatPane .sheet-head>div:first-child{min-width:0;flex:1;overflow:hidden}
+#chatPane #chatFriendName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#chatPane .sheet-head>div:first-child>div:last-child{min-width:0;overflow:hidden}
+#chatPane .chat-input-bar{gap:3px;}
+#chatPane .chat-input-bar #chatInput{flex:1;min-width:0;width:0;padding-inline:8px}
+#chatPane #vm310Attach,#chatPane #recordVoiceBtn,#chatPane #recordCircleBtn,#chatPane #toggleEmojiBtn{flex:0 0 39px;width:39px;min-width:39px;height:42px}
+#chatPane #vm310Attach svg{width:23px;height:23px;}
+.vm310-pin-bar{display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--card);padding:5px 9px;gap:7px;flex-shrink:0}
+.vm310-pin-bar>button:first-child{display:flex;align-items:stretch;gap:9px;min-width:0;flex:1;text-align:left;padding:5px;}
+.vm310-pin-mark{width:3px;border-radius:2px;background:var(--blue);flex-shrink:0}
+.vm310-pin-label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vm310-pin-label b{font-size:12px;color:var(--blue);font-weight:650}
+#vm310PinText{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.vm310-muted-symbol{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--muted)}.vm310-muted-symbol svg{width:16px;height:16px}
+.vm310-tool-body .post-menu-item svg{width:22px;height:22px;flex-shrink:0}
+.vm310-tool-body small{display:block;margin:8px 4px;line-height:1.45}
+.vm310-history-sheet{max-height:83dvh;min-height:48dvh;display:flex;flex-direction:column}
+.vm310-search-wrap{padding:8px 14px}.vm310-history-tabs{padding:6px 12px;overflow-x:auto;flex-shrink:0}.vm310-history-body{min-height:0;overflow-y:auto;flex:1}
+.vm310-result{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--border)}
+.vm310-result-icon{display:grid;place-items:center;color:var(--blue);background:var(--surface);border-radius:12px;width:40px;height:40px;flex-shrink:0;font-size:20px}
+.vm310-result-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.vm310-result-body small{color:var(--muted);font-size:12px}
+.vm310-result-jump{text-align:left;overflow-wrap:anywhere;color:var(--text);font-size:14px;line-height:1.4}
+.vm310-link{color:var(--blue);overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.vm310-thumb{width:55px;height:55px;object-fit:cover;border-radius:9px;flex-shrink:0;background:var(--surface)}
+.vm310-edit-text{width:100%;min-height:115px;resize:vertical;color:var(--text)}
+.vm310-edited{color:inherit;opacity:.78;font-size:10px}
+.vm310-voice{width:min(220px,100%);min-width:175px}.vm310-voice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}
+.vm310-speed{font-size:12px!important;font-weight:650;padding:4px 8px;border:1px solid currentColor;border-radius:20px;min-width:39px}
+.vm310-wave{display:flex;align-items:center;justify-content:space-between;height:30px;gap:2px;margin:5px 0;color:inherit}
+.vm310-wave i{display:block;min-width:2px;max-width:4px;flex:1;background:currentColor;opacity:.38;border-radius:3px}
+.vm310-wave i.played{opacity:1}.vm310-wave small{font-size:10px;opacity:.7}
+.vm310-voice audio{width:100%;height:35px;max-width:100%}
+.vm310-photo{display:block;padding:0;overflow:hidden;border-radius:9px;max-width:100%}.vm310-photo img{display:block;max-width:210px;max-height:260px;width:100%;height:auto;object-fit:contain;background:var(--surface)}
+.vm310-video{max-width:210px;width:100%;max-height:280px;border-radius:9px;background:#000}
+.vm310-filename{font-size:12px;overflow-wrap:anywhere;margin-top:4px}
+.vm310-file-tile{display:flex;align-items:center;gap:9px;min-width:150px;max-width:220px;text-align:left;padding:7px}
+.vm310-file-tile span:last-child{min-width:0;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.vm310-file-symbol{font-size:10px;font-weight:700;border:1px solid currentColor;border-radius:8px;padding:8px 4px;flex-shrink:0;min-width:39px;text-align:center}
+.vm310-file-tile small{font-size:11px;opacity:.7}.vm310-confirm-file{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;background:var(--surface);padding:15px;border-radius:12px}.vm310-confirm-file small{color:var(--muted)}
+.vm310-file-actions{display:flex;gap:8px}.vm310-file-actions>button{flex:1;min-height:44px}.vm310-photo-view{background:#080b11;display:flex;flex-direction:column;width:100%;height:100%;color:#fff;justify-content:space-between;padding-bottom:calc(var(--sab) + 12px)}
+.vm310-photo-view img{min-height:0;flex:1;width:100%;object-fit:contain}.vm310-photo-view>button{align-self:center;margin-top:12px}
 </style>
 
 <script>
@@ -2694,7 +2739,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.9.2</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.10.0</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -3026,8 +3071,12 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div id="chatFriendPresence" class="vuk-presence-status">Активність невідома</div><div id="vcTypingIndicator" class="vuk-presence-status hidden" role="status">Друкує…</div>
         </div>
       </div>
-
+      <div class="vm310-chat-tools">
+        <button type="button" id="vm310ChatSearch" class="vuk-icon-control" aria-label="Пошук у чаті" title="Пошук у чаті"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+        <button type="button" id="vm310ChatTools" class="vuk-icon-control" aria-label="Налаштування чату" title="Налаштування чату"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+      </div>
     </div>
+    <div id="vm310PinBar" class="vm310-pin-bar hidden"><button type="button" id="vm310PinOpen"><span class="vm310-pin-mark"></span><span class="vm310-pin-label"><b>Закріплене повідомлення</b><span id="vm310PinText"></span></span></button><button type="button" id="vm310Unpin" class="vuk-icon-control" aria-label="Відкріпити повідомлення">✕</button></div>
     <div id="chatMessages" class="chat-messages"></div>
     <div id="emojiPicker" class="emoji-picker hidden"></div>
     <div id="chatRecordBar" class="chat-record-bar hidden">
@@ -3058,6 +3107,8 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div id="vpChatNotice" class="hidden" role="status"></div>
     <div class="chat-input-bar">
       <button id="toggleEmojiBtn" class="emoji-toggle-btn" title="Емодзі" style="color:var(--muted);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></button>
+      <button type="button" id="vm310Attach" class="chat-media-btn" title="Додати файл" aria-label="Додати файл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.8 8.8a5 5 0 0 1-7-7L15 3a3.5 3.5 0 0 1 5 5l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4L17 6.2"/></svg></button>
+      <input type="file" id="vm310FileInput" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/quicktime,video/webm,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,.7z,.rar,.mp3,.m4a,.wav,.heic,.heif">
       <input id="chatInput" class="input" placeholder="Повідомлення..." autocomplete="off">
       <button type="button" id="recordVoiceBtn" class="chat-media-btn" title="Голосове повідомлення">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -3067,6 +3118,28 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       </button>
       <button id="sendChatBtn" class="pill-btn primary" style="padding:8px 12px !important;">↑</button>
     </div>
+  </div>
+
+  <div id="vm310ToolsModal" class="overlay hidden" style="z-index:151" role="dialog" aria-modal="true" aria-label="Налаштування чату" onclick="if(event.target===this)vm310CloseById(this.id)">
+    <div class="sheet"><div class="sheet-head"><span>Налаштування чату</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="vm310CloseById('vm310ToolsModal')">✕</button></div>
+      <div class="sheet-body vm310-tool-body"><button type="button" id="vm310MediaBtn" class="post-menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 4 4 3-3 5 5"/></svg>Медіатека</button>
+        <button type="button" id="vm310MuteBtn" class="post-menu-item">Вимкнути сповіщення</button><small class="vm-muted">Вимикає звук і спливаючі сповіщення у ВУК. Непрочитані повідомлення залишаються.</small>
+      </div></div>
+  </div>
+  <div id="vm310HistoryModal" class="overlay hidden" style="z-index:152" role="dialog" aria-modal="true" aria-labelledby="vm310HistoryTitle" onclick="if(event.target===this)vm310CloseHistory()">
+    <div class="sheet vm310-history-sheet"><div class="sheet-head"><span id="vm310HistoryTitle">Пошук у чаті</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="vm310CloseHistory()">✕</button></div>
+      <div class="vm310-search-wrap" id="vm310HistorySearchWrap"><input type="search" id="vm310HistorySearch" class="input" placeholder="Слово або фраза" maxlength="200" autocomplete="off"></div>
+      <div id="vm310HistoryTabs" class="city-strip vm310-history-tabs hidden"></div>
+      <div class="sheet-body vm310-history-body"><div id="vm310HistoryResults"></div><button type="button" class="btn-full hidden" id="vm310HistoryMore">Показати ще</button></div></div>
+  </div>
+  <div id="vm310EditModal" class="overlay hidden" style="z-index:153" role="dialog" aria-modal="true" aria-label="Редагувати повідомлення">
+    <div class="sheet"><div class="sheet-head"><span>Редагувати повідомлення</span><button type="button" class="vuk-icon-control" aria-label="Скасувати" onclick="vm310CloseEdit()">✕</button></div><div class="sheet-body"><textarea class="input vm310-edit-text" id="vm310EditText" rows="4" maxlength="4000" placeholder="Текст повідомлення"></textarea><p class="vm-muted" id="vm310EditStatus" role="status"></p><button type="button" class="btn-full" id="vm310EditSave">Зберегти зміни</button></div></div>
+  </div>
+  <div id="vm310FileModal" class="overlay hidden" style="z-index:153" role="dialog" aria-modal="true" aria-label="Надіслати вкладення">
+    <div class="sheet"><div class="sheet-head"><span>Надіслати вкладення</span><button type="button" class="vuk-icon-control" aria-label="Скасувати" onclick="vm310CloseFile()">✕</button></div><div class="sheet-body"><div class="vm310-confirm-file"><b id="vm310FileName"></b><small id="vm310FileSize"></small></div><p class="vm-muted" id="vm310FileStatus" role="status"></p><div class="vm310-file-actions"><button type="button" class="pill-btn" id="vm310FileOther">Обрати інший</button><button type="button" class="pill-btn primary" id="vm310FileSend">Надіслати</button></div></div></div>
+  </div>
+  <div id="vm310PhotoModal" class="overlay hidden" style="z-index:196" role="dialog" aria-modal="true" aria-label="Фотографія">
+    <div class="vm310-photo-view"><div class="sheet-head"><span>Фотографія</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="vm310ClosePhoto()">✕</button></div><img id="vm310FullPhoto" alt="Фотографія з чату"><button type="button" id="vm310PhotoSave" class="pill-btn">Завантажити фото</button></div>
   </div>
 
   <!-- ========== НАЛАШТУВАННЯ ТА КОНФІДЕНЦІЙНІСТЬ ========== -->
@@ -5534,13 +5607,13 @@ function vukRefreshMessageUi(peer){
 }
 
 function vukMessageFromRow(m,meLow){
-  return {id:m.id,from:(m.sender_handle||"").toLowerCase()===meLow?"me":"them",text:m.text,sharedPost:vukMessageMeta(m),createdAt:m.created_at||new Date().toISOString(),time:new Date(m.created_at||Date.now()).toTimeString().slice(0,5),read:vukMessageControl(m)||m.is_read===true,delivery:"sent"};
+  return {id:m.id,from:(m.sender_handle||"").toLowerCase()===meLow?"me":"them",text:m.text,sharedPost:vukMessageMeta(m),editedAt:m.edited_at||null,createdAt:m.created_at||new Date().toISOString(),time:new Date(m.created_at||Date.now()).toTimeString().slice(0,5),read:vukMessageControl(m)||m.is_read===true,delivery:"sent"};
 }
 function vukMergeMessage(peerKey,m,meLow,hidden=vukHiddenMessageIds()){
   if(hidden.has(String(m.id)))return false;
   const arr=state.chats[peerKey]||(state.chats[peerKey]=[]);
   const item=vukMessageFromRow(m,meLow),idx=arr.findIndex(x=>x.id===item.id);
-  if(idx>=0){if(vukMessageDeleted(arr[idx])&&!vukMessageDeleted(item))return false;if(arr[idx].read===true)item.read=true;arr[idx]={...arr[idx],...item};return false;}
+  if(idx>=0){if(vukMessageDeleted(arr[idx])&&!vukMessageDeleted(item))return false;if(arr[idx].read===true)item.read=true;if(!vukMessageDeleted(item)&&arr[idx].editedAt&&Date.parse(arr[idx].editedAt)>(item.editedAt?Date.parse(item.editedAt):0)){item.text=arr[idx].text;item.editedAt=arr[idx].editedAt;}arr[idx]={...arr[idx],...item};return false;}
   arr.push(item);return true;
 }
 function vukSortMessages(peerKey){
@@ -5630,8 +5703,7 @@ function initRealtimeChat() {
           markChatAsRead(peerKey);
         } else {
           state.unreadChats[peerLow] = (state.unreadChats[peerLow] || 0) + 1;
-          showDmToast(peerKey, m.text);
-          playMsgSound();
+          if(vm310CanNotify(peerKey)){showDmToast(peerKey,m.text);playMsgSound();}
         }
       }
 
@@ -5647,7 +5719,7 @@ function initRealtimeChat() {
       if(sender!==me&&receiver!==me)return;
       const peer=getCanonicalChatKey(sender===me?m.receiver_handle:m.sender_handle);
       if(!state.chats[peer]?.some(x=>String(x.id)===String(m.id)))return;
-      vukMergeMessage(peer,m,me);vukRefreshMessageUi(peer);
+      vm310Ensure()?.pinCache.delete(String(m.id));vukMergeMessage(peer,m,me);vukRefreshMessageUi(peer);
     })
     .on("postgres_changes",{event:"DELETE",schema:"public",table:"vuk_messages"},payload=>{
       const id=payload.old?.id;if(!id)return;
@@ -5885,7 +5957,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t){const raw=String(t||"");let out="",last=0;for(const m of raw.matchAll(/(^|[^\p{L}\p{N}_@.])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_])|#[\p{L}\p{N}_]+/gu)){out+=escapeHtml(raw.slice(last,m.index));if(m[2])out+=escapeHtml(m[1])+'<button type="button" class="vuk-mention" data-vuk-mention="'+escapeHtml(m[2])+'">@'+escapeHtml(m[2])+'</button>';else out+='<span class="hashtag">'+escapeHtml(m[0])+'</span>';last=m.index+m[0].length;}return out+escapeHtml(raw.slice(last));}
-function closeOverlay(id) { if(id==="vukPrivacyModal"){vpClose();return;} if(["vukModAdminModal","vukModReportModal","vukModStatusModal"].includes(id)){vmClose(id);return;} if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(id==="vm310PhotoModal"){vm310ClosePhoto();return;}if(id.startsWith("vm310")){vm310CloseById(id);return;}if(id==="vukPrivacyModal"){vpClose();return;} if(["vukModAdminModal","vukModReportModal","vukModStatusModal"].includes(id)){vmClose(id);return;} if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -6111,7 +6183,7 @@ let vpModerationStoryId=null;
 let vpState=null,vpModalTab="settings",vpModalBusy=false,vpModalSeq=0,vpProfileSeq=0,vpChatSeq=0,vpCommentSeq=0;
 function vpEnsure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vpState?.owner!==owner)vpState={owner,data:{...VP_DEFAULT},checked:false,loading:null,access:new Map()};return vpState;}
 function vpCurrent(s){return s&&vpState===s&&state.user?.handle===s.owner;}
-function vpReset(){vcReset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
+function vpReset(){vcReset();vm310Reset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
 function vpError(e){const m=String(e?.message||"");return m.includes("VUK_PRIV_BLOCKED")?"Цей акаунт недоступний.":m.includes("VUK_PRIV_MESSAGE")?"Користувач обмежив повідомлення.":m.includes("VUK_PRIV_STORY_REPLY")?"Користувач обмежив відповіді на сторіс.":m.includes("VUK_PRIV_REQUEST")?"Заявку вже розглянуто або скасовано.":m.includes("VUK_PRIV_TARGET")?"Підтверджений акаунт не знайдено.":m.includes("VUK_PRIV_LIMIT")?"Забагато відкритих заявок.":m.includes("VUK_ACCOUNT_RESTRICTED")?"На акаунті діють обмеження.":"Не вдалося виконати дію. Перевір з’єднання й повтори."}
 async function vpRpc(name,args={}){const res=await vukTimedDataQuery(sb.rpc(name,args));if(res.error)throw res.error;return res.data;}
 function vpApply(s,d){if(!vpCurrent(s)||!d)return;const old=JSON.stringify(s.data),changed=old!==JSON.stringify({...VP_DEFAULT,...d});s.data={...VP_DEFAULT,...d};s.checked=true;if(changed)s.access.clear();vpEl("vpSettingsSub").textContent=(s.data.private?"Закритий акаунт":"Відкритий акаунт")+(s.data.incoming.length?" · Заявки: "+s.data.incoming.length:"");if(changed){refreshVukSearchButtons();vpRefreshProfileFollowButtons();if(!vpEl("vukPrivacyModal").classList.contains("hidden")&&!vpModalBusy&& !["settings","communication","muted"].includes(vpModalTab))vpRender();}return changed;}
@@ -6325,7 +6397,7 @@ function vukApplyVerifiedProfile(p){
   state.user={handle:p.handle,name:p.name||p.handle,city:p.city||"Україна",region:p.region||"Україна",bio:p.bio||"",avatar:p.avatar||null,phone:p.phone||"",email:p.email||"",authMethod:"email",verifiedPhone:!!p.verified_phone};
   lsSet("vuk_local_owner",p.handle);lsSet("vuk_user_auth",state.user);
   vukAuthReset=false;checkAuthGate();
-  initRealtimePresence();initRealtimeChat();initCallSignaling();
+  initRealtimePresence();vm310Refresh();initRealtimeChat();initCallSignaling();
   vukRebuildUnreadFromCache();renderAll();vukBindSecureMedia(document,true);loadFromSupabase().catch(()=>{});vmRefreshStatus();vpRefresh();
 }
 async function vukAdoptAuthSession(){
@@ -8148,7 +8220,7 @@ function renderMessages() {
         <div class="avatar profile-clickable" style="background:${f.color}" title="Відкрити профіль" onclick="event.stopPropagation();openUserProfile('${escapeHtml(f.handle)}')">${avatarInnerHtml(f.name, f.handle)}${vukPresenceDot(f.handle)}</div>
         <div class="list-main">
           <div class="list-title">
-            <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}</span>
+            <span>${isPin ? "⭐ " : ""}${escapeHtml(f.name || f.handle)}${vm310Pref(f.handle)?.muted?'<span class="vm310-muted-symbol" title="Сповіщення вимкнено" aria-label="Сповіщення вимкнено"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 3 18 18M10 20h4M18 13V8a6 6 0 0 0-10.2-4.3M6 9v5l-2 3h13"/></svg></span>':""}</span>
             <span class="time-sm">${last ? escapeHtml(last.time) : ""}</span>
           </div>
           <div class="list-sub">${last ? prefix + escapeHtml(last.text) : "@" + escapeHtml(f.handle) + " • Написати..."}</div>
@@ -8179,7 +8251,7 @@ function renderMessages() {
 
 function openChat(fid) {
   const peerKey = getCanonicalChatKey(fid);
-  if(state.activeChatId!==peerKey){vcTypingClear();vukClearReply();}
+  if(state.activeChatId!==peerKey){vcTypingClear();vukClearReply();vm310CloseChatTools();}
   state.activeChatId = peerKey;
   markChatAsRead(peerKey);
   const f = getAllPeople().find(x => x.handle.toLowerCase() === peerKey.toLowerCase()) || { handle: peerKey, name: "@" + peerKey, color: "#0057B7" };
@@ -8191,7 +8263,7 @@ function openChat(fid) {
   document.getElementById("toggleEmojiBtn").classList.remove("active");
   document.getElementById("chatPane").classList.remove("hidden");
   renderChatMessages();
-  loadChatHistory(peerKey);vpCheckChat(peerKey);
+  loadChatHistory(peerKey);vpCheckChat(peerKey);vm310Refresh();vm310UpdatePin();
 }
 const VUK_CHAT_REACTIONS=["❤️","🔥","😂","👍","😮","😢"];
 let vukMessageSelection=null,vukReplyDraft=null,vukForwardDraft=null,vukForwardSeq=0,vukForwardTimer=null;
@@ -8201,6 +8273,7 @@ function vukMessageSummary(m){
   const sp=m.sharedPost;
   if(sp?.mediaType==="voice")return "Голосове повідомлення";
   if(sp?.mediaType==="circle")return "Відеокружечок";
+  if(vm310AttachmentMeta(sp))return String(sp.filename||"Вкладення").slice(0,240);
   return String(m.text||sp?.text||"Повідомлення").slice(0,240);
 }
 function vukMessageAuthor(m,peer){return m.from==="me"?(state.user?.name||state.user?.handle||"Ви"):(getAllPeople().find(p=>p.handle.toLowerCase()===String(peer).toLowerCase())?.name||"@"+peer);}
@@ -8245,7 +8318,9 @@ const vukMsgIcons={
   reply:"<path d='m9 10-5 5 5 5'/><path d='M4 15h10a6 6 0 0 0 6-6V5'/>",
   forward:"<path d='m15 4 6 6-6 6'/><path d='M21 10h-9a8 8 0 0 0-8 8v2'/>",
   copy:"<rect x='8' y='8' width='12' height='12' rx='2'/><path d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/>",
-  trash:"<path d='M3 6h18M5 6l1 14h12l1-14M9 6V3h6v3M10 10v6M14 10v6'/>"
+  trash:"<path d='M3 6h18M5 6l1 14h12l1-14M9 6V3h6v3M10 10v6M14 10v6'/>",
+  edit:"<path d='m15 4 5 5M3 21l5-1 13-13-5-5L3 15z'/>",
+  pin:"<path d='m16 3 5 5-3 1-3 4v3l-7-7h3l4-3zM9 15l-6 6'/>"
 };
 function vukActionButton(action,label,icon,danger=false){
   return '<button type="button" class="post-menu-item'+(danger?' danger':'')+'" data-vuk-msg-action="'+action+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+vukMsgIcons[icon]+'</svg><span>'+label+'</span></button>';
@@ -8262,7 +8337,8 @@ function vukOpenMessageActions(id){
   emojiBox.classList.toggle("hidden",!sent);
   emojiBox.innerHTML=sent?VUK_CHAT_REACTIONS.map(e=>'<button type="button" class="'+(mine===e?'selected':'')+'" data-vuk-msg-emoji="'+e+'" aria-pressed="'+String(mine===e)+'" aria-label="Реакція '+e+'">'+e+'</button>').join(""):"";
   let actions="";
-  if(sent)actions+=vukActionButton("reply","Відповісти","reply")+vukActionButton("forward","Переслати","forward");
+  if(sent)actions+=vukActionButton("reply","Відповісти","reply")+vukActionButton("forward","Переслати","forward")+vukActionButton(vm310Pref(peer)?.pinned_id===String(id)?"unpin":"pin",vm310Pref(peer)?.pinned_id===String(id)?"Відкріпити":"Закріпити для себе","pin");
+  if(vm310CanEdit(m))actions+=vukActionButton("edit","Редагувати","edit");
   if(m.text||m.sharedPost?.text)actions+=vukActionButton("copy","Копіювати текст","copy");
   actions+=vukActionButton("hide","Видалити у мене","trash",true);
   if(m.from==="me"&&sent)actions+=vukActionButton("delete","Видалити в обох","trash",true);
@@ -8310,7 +8386,7 @@ async function vukCopyMessage(m){
 }
 function vukForwardPayload(m,peer){
   const sp=m.sharedPost||{},meta={};
-  for(const k of ["mediaType","url","duration","mimeType","poster","author","text","postId"])if(sp[k]!=null)meta[k]=sp[k];
+  for(const k of ["mediaType","url","duration","mimeType","poster","author","text","postId","filename","size","waveform"])if(sp[k]!=null)meta[k]=sp[k];
   meta.forwardedFrom=String(sp.forwardedFrom||vukMessageAuthor(m,peer)).slice(0,100);
   if(!meta.mediaType&&!meta.author&&!meta.text)meta.mediaType="text";
   return {text:String(m.text||"Повідомлення"),sharedPost:meta};
@@ -8361,12 +8437,12 @@ async function vukSendForward(){
   vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);
   let sent=0;
   const meta=d.payload.sharedPost, path=vukSecurePath(meta?.url);
-  if(path&&["voice","circle"].includes(meta.mediaType)&&!d.mediaCopied){
+  if(path&&(["voice","circle"].includes(meta.mediaType)||vm310AttachmentMeta(meta))&&!d.mediaCopied){
     try{
       const result=await sb.storage.from(STORAGE_BUCKET).download(path);
       if(result.error||!result.data?.size||d.owner!==state.user?.handle)throw new Error("Медіа недоступне");
       const ext=path.split(".").pop().replace(/[^a-zA-Z0-9]/g,"").slice(0,10)||"mp4";
-      const url=await uploadChatMediaBlob(result.data,meta.mediaType==="voice"?"voice":"circles",ext);
+      const url=vm310AttachmentMeta(meta)?await vm310UploadFile(result.data,ext,vm310FileInfo({name:meta.filename,type:""} )?.mime||"application/octet-stream"):await uploadChatMediaBlob(result.data,meta.mediaType==="voice"?"voice":"circles",ext);
       if(!url||d.owner!==state.user?.handle)throw new Error("Не вдалося скопіювати медіа");
       meta.url=url;d.mediaCopied=true;
     }catch(e){d.busy=false;document.getElementById("vukForwardSearch").disabled=false;vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);return toast("Не вдалося відкрити вкладення для пересилання.");}
@@ -8399,8 +8475,9 @@ function vukChatMessageMarkup(m){
   const sp=m.sharedPost;
   let bodyHtml="";
   if(sp?.mediaType==="voice"&&sp.url){
-    const dur=sp.duration?formatRecTime(sp.duration):"";
-    bodyHtml=`<div style="font-size:11px;font-weight:650;margin-bottom:4px;">🎤 Голосове ${escapeHtml(dur)}</div><div class="chat-voice-player"><audio controls playsinline preload="none" ${vukSecureAttr("src",sp.url)}></audio></div>`;
+    bodyHtml=vm310VoiceMarkup(m);
+  }else if(vm310AttachmentMeta(sp)){
+    bodyHtml=vm310AttachmentMarkup(sp,m.id);
   }else if(sp?.mediaType==="circle"&&sp.url){
     const dur=sp.duration?formatRecTime(sp.duration):"●";
     bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video ${vukSecureAttr("src",sp.url)} ${sp.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(sp.poster)&&sp.poster.length<=60000?'poster="'+escapeHtml(sp.poster)+'"':""} playsinline loop preload="${sp.poster?"none":"metadata"}" onloadedmetadata="if(!this.videoWidth)vukCirclePlaybackError(this)" onerror="vukCirclePlaybackError(this)" onpause="this.closest('.video-circle-msg')?.classList.remove('playing')"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
@@ -8423,7 +8500,7 @@ function vukChatMeta(m){
     else if(m.delivery==="pending"){status="◷";label="Надсилання";}
     else if(m.delivery==="sent"){status="✓";label="Надіслано";}
   }
-  return escapeHtml(m.time)+(status?`<span class="vuk-chat-receipt ${cls}" aria-label="${label}" title="${label}">${status}</span>`:"");
+  return (m.editedAt?'<span class="vm310-edited" title="'+escapeHtml(new Date(m.editedAt).toLocaleString("uk-UA"))+'">Змінено · </span>':"")+escapeHtml(m.time)+(status?`<span class="vuk-chat-receipt ${cls}" aria-label="${label}" title="${label}">${status}</span>`:"");
 }
 function vukChatReactionMarkup(m,reactions){
   const id=escapeHtml(m.id),mine=reactions?.me,other=reactions?.them;
@@ -8457,6 +8534,7 @@ function renderChatMessages(){
     previous=rec.node;
   });
   if(nearBottom)box.scrollTop=box.scrollHeight;
+  vm310UpdatePin();vukBindSecureMedia(box);
 }
 const vukChatBox=document.getElementById("chatMessages");
 let vukHold=null,vukIgnoreMessageClickUntil=0;
@@ -8488,10 +8566,7 @@ vukChatBox.addEventListener("click",e=>{
   const menu=e.target.closest("[data-vuk-message-menu]"),jump=e.target.closest("[data-vuk-reply-jump]");
   if(menu){vukOpenMessageActions(menu.dataset.vukMessageMenu);return;}
   if(jump){
-    const row=vukChatRows.get(jump.dataset.vukReplyJump)?.node;
-    if(!row)return toast("Оригінал повідомлення недоступний");
-    row.scrollIntoView({block:"center",behavior:"smooth"});row.classList.add("vuk-message-highlight");
-    setTimeout(()=>row.classList.remove("vuk-message-highlight"),1400);
+    const peer=vm310Peer();if(peer)vm310Jump(peer,jump.dataset.vukReplyJump);
   }
 });
 document.getElementById("vukMessageActionsModal").addEventListener("click",e=>{
@@ -8506,6 +8581,8 @@ document.getElementById("vukMessageActionsModal").addEventListener("click",e=>{
   else if(action==="copy")vukCopyMessage(m);
   else if(action==="hide")vukHideMessage(sel,m);
   else if(action==="delete")vukDeleteMessage(sel,m);
+  else if(action==="edit")vm310OpenEdit(sel,m);
+  else if(action==="pin"||action==="unpin")vm310Set(sel.peer,action,sel.id);
 },true);
 document.getElementById("vukCancelReply").addEventListener("click",vukClearReply);
 document.getElementById("vukForwardSearch").addEventListener("input",e=>{
@@ -8547,6 +8624,122 @@ function toggleCirclePlay(el) {
     el.classList.remove("playing");
   }
 }
+
+/* VUK 3.10.0 — message tools. Preferences are scoped to an authenticated account. */
+const VM310_TABS=[["photos","Фото"],["videos","Відео"],["files","Файли"],["links","Посилання"],["voice","Голосові"]];
+let vm310State=null,vm310History=null,vm310Seq=0,vm310Timer=null,vm310Edit=null,vm310File=null;
+function vm310El(id){return document.getElementById(id);}
+function vm310Ensure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vm310State?.owner!==owner){if(vm310State)vm310Reset();vm310State={owner,prefs:null,job:null,busy:false,rev:0,pinCache:new Map()};}return vm310State;}
+function vm310Current(s){return !!s&&s===vm310State&&s.owner===state.user?.handle;}
+function vm310Pref(peer){return vm310Ensure()?.prefs?.find(x=>vpLow(x.handle)===vpLow(peer))||null;}
+function vm310CanNotify(peer){const s=vm310Ensure();return !!s?.prefs&&!vm310Pref(peer)?.muted;}
+function vm310Reset(){vm310State=null;vm310Seq++;vm310History=null;vm310Edit=null;vm310File=null;clearTimeout(vm310Timer);vm310ClosePhoto();for(const id of ["vm310HistoryModal","vm310ToolsModal","vm310EditModal","vm310FileModal","vm310PinBar","vm310PhotoModal"])vm310El(id)?.classList.add("hidden");}
+function vm310Apply(s,d){if(!vm310Current(s)||!Array.isArray(d))return;const changed=JSON.stringify(s.prefs)!==JSON.stringify(d);s.prefs=d;vm310UpdatePin();vm310ToolsRender();if(changed&&state.tab==="messages")renderMessages();}
+async function vm310Refresh(){const s=vm310Ensure();if(!s)return null;if(s.busy)return s.prefs;if(s.job)return s.job;const rev=s.rev;
+ const job=(async()=>{try{const d=await vpRpc("vuk_chat_preferences_my_310");if(vm310Current(s)&&rev===s.rev&&!s.busy)vm310Apply(s,d);return vm310Current(s)?s.prefs:null;}catch(e){return null;}})();s.job=job;try{return await job;}finally{if(vm310Current(s))s.job=null;}}
+async function vm310Set(peer,action,id=null){const s=vm310Ensure();if(!s||s.busy)return false;s.busy=true;s.rev++;
+ try{const d=await vpRpc("vuk_chat_preferences_set_310",{p_peer:peer,p_action:action,p_id:id});if(!vm310Current(s))return false;s.pinCache.clear();vm310Apply(s,d);toast(action==="pin"?"Повідомлення закріплено для тебе.":action==="unpin"?"Повідомлення відкріплено.":action==="mute"?"Сповіщення чату вимкнено.":"Сповіщення чату увімкнено.");return true;}
+ catch(e){if(vm310Current(s))toast("Не вдалося зберегти налаштування чату.");return false;}finally{if(vm310Current(s))s.busy=false;}}
+function vm310Peer(){return state.activeChatId&&!vm310El("chatPane").classList.contains("hidden")?getCanonicalChatKey(state.activeChatId):null;}
+function vm310RowMatches(r,peer,owner=state.user?.handle){return !!r&&((vpLow(r.sender_handle)===vpLow(owner)&&vpLow(r.receiver_handle)===vpLow(peer))||(vpLow(r.receiver_handle)===vpLow(owner)&&vpLow(r.sender_handle)===vpLow(peer)));}
+async function vm310FetchMessage(peer,id){const owner=state.user?.handle;if(!owner||vukHiddenMessageIds(owner).has(String(id)))return null;try{const r=await vukTimedDataQuery(sb.from("vuk_messages").select("*").eq("id",id).limit(1));const m=r.data?.[0];return !r.error&&state.user?.handle===owner&&vm310RowMatches(m,peer,owner)&&!vukMessageControl(m)?m:null;}catch(e){return null;}}
+function vm310UpdatePin(){
+ const bar=vm310El("vm310PinBar"),peer=vm310Peer(),s=vm310Ensure(),id=vm310Pref(peer)?.pinned_id;
+ if(!bar||!peer||!id||vukHiddenMessageIds().has(String(id))){bar?.classList.add("hidden");return;}
+ const local=vukMessageById(peer,id);
+ if(local&&vukMessageDeleted(local)){bar.classList.add("hidden");return;}
+ const cache=s.pinCache.get(String(id));
+ const m=local||cache?.m;
+ if(m){vm310El("vm310PinText").textContent=vukMessageSummary(m);bar.dataset.id=id;bar.classList.remove("hidden");}
+ else bar.classList.add("hidden");
+ if(!local&&(!cache||Date.now()-cache.at>30000)&&!cache?.pending){
+  s.pinCache.set(String(id),{m:cache?.m||null,at:Date.now(),pending:true});
+  vm310FetchMessage(peer,id).then(row=>{if(!vm310Current(s))return;s.pinCache.set(String(id),{m:row?vukMessageFromRow(row,vpLow(s.owner)):null,at:Date.now()});if(vm310Peer()===peer)vm310UpdatePin();});
+ }
+}
+async function vm310Jump(peer,id){const owner=state.user?.handle;if(!owner||vm310Peer()!==peer||vukHiddenMessageIds(owner).has(String(id)))return false;
+ let m=vukMessageById(peer,id);if(!m){const row=await vm310FetchMessage(peer,id);if(!row||state.user?.handle!==owner||vm310Peer()!==peer){toast("Повідомлення недоступне.");return false;}await vcApplyPrivateReads([row],owner);if(state.user?.handle!==owner||vm310Peer()!==peer)return false;vukMergeMessage(peer,row,vpLow(owner));vukSortMessages(peer);renderChatMessages();}
+ const node=vukChatRows.get(String(id))?.node;if(!node)return false;node.scrollIntoView({block:"center",behavior:"smooth"});node.classList.add("vuk-message-highlight");setTimeout(()=>node.classList.remove("vuk-message-highlight"),1600);return true;
+}
+function vm310ToolsRender(){const peer=vm310Peer(),b=vm310El("vm310MuteBtn");if(!b||!peer)return;const ready=!!vm310Ensure()?.prefs,on=!!vm310Pref(peer)?.muted;b.disabled=!ready;b.textContent=on?"Увімкнути сповіщення":"Вимкнути сповіщення";b.setAttribute("aria-pressed",String(on));}
+function vm310OpenTools(){if(!vm310Peer())return;vm310El("vm310ToolsModal").classList.remove("hidden");vm310ToolsRender();vm310Refresh();}
+function vm310CloseHistory(){vm310Seq++;vm310History=null;clearTimeout(vm310Timer);vm310El("vm310HistoryModal").classList.add("hidden");vm310El("vm310HistoryResults").replaceChildren();}
+function vm310CloseChatTools(){vm310ClosePhoto();vm310CloseHistory();vm310El("vm310ToolsModal").classList.add("hidden");vm310El("vm310PinBar").classList.add("hidden");if(!vm310Edit?.busy)vm310CloseEdit();if(!vm310File?.busy)vm310CloseFile();}
+function vm310OpenHistory(mode){const peer=vm310Peer(),owner=state.user?.handle;if(!peer||!owner)return;vm310El("vm310ToolsModal").classList.add("hidden");vm310CloseHistory();vm310History={peer,owner,mode,query:"",rows:[],cursor:null,more:false,busy:false,loaded:false};vm310El("vm310HistorySearch").value="";
+ vm310El("vm310HistoryModal").classList.remove("hidden");vm310HistoryRender();if(mode==="search")vm310El("vm310HistorySearch").focus();else vm310HistoryLoad();}
+function vm310LinkUrls(text){return [...new Set((String(text||"").match(/https?:\/\/[^\s<>"']+/gi)||[]).map(s=>s.replace(/[.,;!?)\]\}]+$/,"")).filter(s=>{try{return ["https:","http:"].includes(new URL(s).protocol);}catch(e){return false;}}))].slice(0,8);}
+function vm310LinkMarkup(text){return vm310LinkUrls(text).map(url=>'<a class="vm310-link" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+escapeHtml(url)+'</a>').join("");}
+function vm310AttachmentMeta(sp){return sp&&["photo","video","file"].includes(sp.mediaType)&&vukSecurePath(sp.url)?.startsWith("chatfiles/")?sp:null;}
+function vm310AttachmentMarkup(sp,id){const a=vm310AttachmentMeta(sp);if(!a)return "";const name=escapeHtml(a.filename||"Вкладення"),key=escapeHtml(id);
+ if(a.mediaType==="photo")return '<button type="button" class="vm310-photo" data-vm310-photo="'+key+'" aria-label="Відкрити фото"><img '+vukSecureAttr("src",a.url)+' loading="lazy" alt="'+name+'"></button>';
+ if(a.mediaType==="video")return '<video class="vm310-video" controls playsinline preload="none" '+vukSecureAttr("src",a.url)+'></video><div class="vm310-filename">'+name+'</div>';
+ return '<button type="button" class="vm310-file-tile" data-vm310-download="'+key+'"><span class="vm310-file-symbol">ФАЙЛ</span><span><b>'+name+'</b><small>'+escapeHtml(vukFileSizeLabel(Number(a.size)||0))+' · Завантажити</small></span></button>';
+}
+function vm310HistoryRender(){
+ const d=vm310History;if(!d||d.owner!==state.user?.handle)return;const search=d.mode==="search",box=vm310El("vm310HistoryResults");vm310El("vm310HistoryTitle").textContent=search?"Пошук у чаті":"Медіатека чату";vm310El("vm310HistorySearchWrap").classList.toggle("hidden",!search);vm310El("vm310HistoryTabs").classList.toggle("hidden",search);
+ vm310El("vm310HistoryTabs").innerHTML=VM310_TABS.map(([k,t])=>'<button type="button" class="chip '+(d.mode===k?"active":"")+'" data-vm310-mode="'+k+'" aria-pressed="'+(d.mode===k)+'">'+t+'</button>').join("");
+ const hidden=vukHiddenMessageIds(d.owner),items=d.rows.filter(r=>!hidden.has(String(r.id))&&!vukMessageControl(r));
+ box.innerHTML=items.map(r=>{const m=vukMessageFromRow(r,vpLow(d.owner)),sp=m.sharedPost,key=escapeHtml(m.id),file=vm310AttachmentMeta(sp),date=new Date(r.created_at||0).toLocaleDateString("uk-UA");let media="";
+ if(d.mode==="photos"&&file)media='<img class="vm310-thumb" '+vukSecureAttr("src",file.url)+' loading="lazy" alt="">';
+ return '<div class="vm310-result">'+(media||'<span class="vm310-result-icon">'+(m.from==="me"?"↗":"↙")+'</span>')+'<div class="vm310-result-body"><small>'+escapeHtml(m.from==="me"?"Ви":"@"+d.peer)+' · '+escapeHtml(date)+'</small><button type="button" data-vm310-jump="'+key+'" class="vm310-result-jump">'+escapeHtml(file?.filename||vukMessageSummary(m))+'</button>'+(d.mode==="links"?vm310LinkMarkup(m.text):"")+(d.mode==="files"&&file?'<button type="button" class="pill-btn" data-vm310-download="'+key+'">Завантажити</button>':"")+'</div></div>';}).join("");
+ if(!items.length)box.innerHTML='<div class="vm-empty">'+(d.busy?"Завантаження…":d.error?"Не вдалося завантажити. Повтори.":search&&!d.query?"Введи слово або фразу.":"Нічого не знайдено.")+'</div>';
+ vm310El("vm310HistoryMore").classList.toggle("hidden",!d.more&&!d.error);vm310El("vm310HistoryMore").disabled=d.busy;vm310El("vm310HistoryMore").textContent=d.error?"Повторити":"Показати ще";vukBindSecureMedia(box);
+}
+async function vm310HistoryLoad(){const d=vm310History;if(!d||d.busy||d.owner!==state.user?.handle||(d.mode==="search"&&!d.query))return;d.busy=true;d.error=false;const seq=++vm310Seq;vm310HistoryRender();
+ try{const rows=await vpRpc("vuk_chat_history_310",{p_peer:d.peer,p_mode:d.mode,p_query:d.query,p_before:d.cursor?.created_at||null,p_before_id:d.cursor?.id||null,p_limit:40});if(vm310History!==d||seq!==vm310Seq||d.owner!==state.user?.handle)return;if(!Array.isArray(rows))throw Error("history");const seen=new Set(d.rows.map(r=>r.id));d.rows.push(...rows.filter(r=>!seen.has(r.id)&&vm310RowMatches(r,d.peer,d.owner)));d.cursor=rows.at(-1)||d.cursor;d.more=rows.length===40;d.loaded=true;
+ }catch(e){if(vm310History===d&&seq===vm310Seq)d.error=true;}finally{if(vm310History===d&&seq===vm310Seq){d.busy=false;vm310HistoryRender();}}}
+function vm310CanEdit(m){const sp=m?.sharedPost;return !!m&&m.from==="me"&&m.delivery!=="failed"&&m.delivery!=="pending"&&(!sp?.mediaType||sp.mediaType==="text")&&!sp?.forwardedFrom;}
+function vm310OpenEdit(sel,m){if(!vm310CanEdit(m)||sel.owner!==state.user?.handle)return;vm310Edit={...sel,original:m.text,busy:false};vm310El("vm310EditText").value=m.text||"";vm310El("vm310EditStatus").textContent="";vm310El("vm310EditModal").classList.remove("hidden");vm310El("vm310EditText").focus();}
+function vm310CloseEdit(){if(vm310Edit?.busy)return;vm310Edit=null;vm310El("vm310EditText").value="";vm310El("vm310EditModal").classList.add("hidden");}
+async function vm310SaveEdit(){const d=vm310Edit,m=vukSelectionMessage(d),value=vm310El("vm310EditText").value.trim(),btn=vm310El("vm310EditSave");if(!d||d.busy||!vm310CanEdit(m)||d.owner!==state.user?.handle)return;if(!value||value.length>4000){vm310El("vm310EditStatus").textContent="Введи від 1 до 4000 символів.";return;}if(value===m.text){vm310CloseEdit();return;}d.busy=true;btn.disabled=true;vm310El("vm310EditStatus").textContent="Збереження…";
+ try{const r=await vukTimedDataQuery(sb.from("vuk_messages").update({text:value}).eq("id",d.id).eq("sender_handle",d.owner).eq("text",d.original).select("*"));if(r.error||r.data?.length!==1||!r.data[0].edited_at)throw r.error||Error("Message changed");if(vm310Edit!==d||state.user?.handle!==d.owner)return;vukMergeMessage(d.peer,r.data[0],vpLow(d.owner));vukRefreshMessageUi(d.peer);d.busy=false;vm310CloseEdit();toast("Повідомлення змінено.");}catch(e){if(vm310Edit===d)vm310El("vm310EditStatus").textContent="Не вдалося зберегти. Можливо, повідомлення було змінено або видалено.";}finally{d.busy=false;btn.disabled=false;}}
+function vm310WaveValues(a){return Array.isArray(a)&&a.length>=12&&a.length<=64&&a.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100)?a:null;}
+async function vm310Waveform(blob){let ctx;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!blob||blob.size>24*1024*1024)return null;ctx=new AC();const buffer=await ctx.decodeAudioData(await blob.arrayBuffer()),samples=buffer.getChannelData(0),n=32,peaks=[];if(!samples.length)return null;
+ for(let j=0;j<n;j++){const start=Math.floor(j*samples.length/n),end=Math.floor((j+1)*samples.length/n);let peak=0;for(let i=start;i<end;i+=Math.max(1,Math.floor((end-start)/500)))peak=Math.max(peak,Math.abs(samples[i]));peaks.push(peak);}
+ const max=Math.max(...peaks,0.001);return peaks.map(v=>Math.max(3,Math.round(100*Math.sqrt(v/max))));}catch(e){return null;}finally{try{await ctx?.close();}catch(e){}}}
+function vm310WaveMarkup(values){const a=vm310WaveValues(values);return a?a.map(v=>'<i style="height:'+Math.max(8,Math.round(v))+'%"></i>').join(""):'<small>Звукова хвиля після запуску</small>';}
+function vm310VoiceMarkup(m){const sp=m.sharedPost,dur=sp.duration?formatRecTime(sp.duration):"";return '<div class="vm310-voice"><div class="vm310-voice-head"><span>Голосове '+escapeHtml(dur)+'</span><button type="button" class="vm310-speed" data-vm310-speed aria-label="Швидкість відтворення">1×</button></div><div class="vm310-wave" aria-hidden="true">'+vm310WaveMarkup(sp.waveform)+'</div><audio controls playsinline preload="none" '+vukSecureAttr("src",sp.url)+'></audio></div>';}
+async function vm310LegacyWave(audio){const row=audio.closest("[data-message-id]"),box=audio.closest(".vm310-voice")?.querySelector(".vm310-wave"),peer=vm310Peer(),owner=state.user?.handle,m=peer&&vukMessageById(peer,row?.dataset.messageId);if(!box||!m||vm310WaveValues(m.sharedPost?.waveform)||box.dataset.loading)return;const path=vukSecurePath(m.sharedPost?.url);if(!path)return;box.dataset.loading="1";try{const r=await sb.storage.from(STORAGE_BUCKET).download(path);if(r.error||!r.data)return;const w=await vm310Waveform(r.data);if(w&&owner===state.user?.handle&&box.isConnected){box.innerHTML=vm310WaveMarkup(w);box.dataset.ready="1";}}catch(e){}finally{if(!box.dataset.ready){box.innerHTML="<small>Хвиля недоступна</small>";}}}
+function vm310VoiceProgress(audio){const wave=audio.closest(".vm310-voice")?.querySelectorAll(".vm310-wave i");if(!wave?.length||!Number.isFinite(audio.duration)||audio.duration<=0)return;const n=audio.currentTime/audio.duration*wave.length;wave.forEach((x,i)=>x.classList.toggle("played",i<n));}
+const VM310_FILE_LIMIT=20*1024*1024;
+function vm310FileInfo(file){const name=String(file.name||"Вкладення").replace(/[\u0000-\u001f\u007f]/g,"").slice(0,120),ext=name.split(".").pop()?.toLowerCase(),t=String(file.type||"").toLowerCase();const photos={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",avif:"image/avif"},videos={mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm"};
+ if(photos[ext]&&(!t||t==="application/octet-stream"||t.startsWith("image/")))return {mediaType:"photo",ext,mime:photos[ext],name};
+ if(videos[ext]&&(!t||t==="application/octet-stream"||t.startsWith("video/")))return {mediaType:"video",ext,mime:videos[ext],name};
+ if(["pdf","txt","doc","docx","xls","xlsx","ppt","pptx","csv","zip","7z","rar","mp3","m4a","wav","heic","heif"].includes(ext))return {mediaType:"file",ext,mime:"application/octet-stream",name};
+ return null;}
+async function vm310UploadFile(blob,ext,mime){if(!blob?.size||blob.size>VM310_FILE_LIMIT||!/^[a-z0-9]{1,8}$/i.test(ext))throw Error("file");const owner=state.user?.handle;const {data,error}=await sb.auth.getSession();const uid=data?.session?.user?.id;if(error||!uid||!owner||state.user?.handle!==owner)throw Error("session");const path="chatfiles/"+uid+"/"+(crypto.randomUUID?.()||Date.now()+"_"+Math.random().toString(36).slice(2))+"."+ext;const bucket=sb.storage.from(STORAGE_BUCKET);const r=await bucket.upload(path,blob,{contentType:mime,upsert:false,cacheControl:"0"});if(r.error)throw r.error;return bucket.getPublicUrl(path).data.publicUrl;}
+function vm310CloseFile(){if(vm310File?.busy)return;vm310File=null;vm310El("vm310FileInput").value="";vm310El("vm310FileModal").classList.add("hidden");}
+function vm310ChooseFile(){if(!vm310Peer()||vm310File?.busy)return;if(vm310File)vm310CloseFile();vm310El("vm310FileInput").value="";vm310El("vm310FileInput").click();}
+function vm310FileChosen(){const input=vm310El("vm310FileInput"),file=input.files?.[0],peer=vm310Peer(),owner=state.user?.handle;input.value="";if(!file||!peer||!owner)return;const spec=vm310FileInfo(file);if(!spec)return toast("Цей формат не підтримується.");if(file.size<=0||file.size>VM310_FILE_LIMIT)return toast("Максимальний розмір вкладення — 20 МБ.");vm310File={file,spec,peer,owner,busy:false};vm310El("vm310FileName").textContent=spec.name;vm310El("vm310FileSize").textContent=vukFileSizeLabel(file.size);vm310El("vm310FileStatus").textContent="Файл ще не надіслано.";vm310El("vm310FileModal").classList.remove("hidden");}
+async function vm310SendFile(){const d=vm310File,btn=vm310El("vm310FileSend");if(!d||d.busy||d.owner!==state.user?.handle||vm310Peer()!==d.peer)return;d.busy=true;btn.disabled=true;vm310El("vm310FileOther").disabled=true;vm310El("vm310FileStatus").textContent="Завантаження…";let url=d.url;
+ try{const access=await vpAccess(d.peer,true);if(!access?.messages||d.owner!==state.user?.handle)throw Error("permission");if(!url){url=await vm310UploadFile(d.file,d.spec.ext,d.spec.mime);d.url=url;}if(d.owner!==state.user?.handle||vm310File!==d)return;const sp={mediaType:d.spec.mediaType,url,filename:d.spec.name,size:d.file.size,mimeType:d.spec.mime},reply=vukGetReply(d.peer);if(reply)sp.reply=reply;
+ if(!await sendMessageToSupabase(d.peer,d.spec.name,sp))throw Error("send");if(vm310File===d){d.busy=false;vm310CloseFile();vukClearReply();}toast("Вкладення надіслано.");}catch(e){if(vm310File===d)vm310El("vm310FileStatus").textContent="Не вдалося надіслати. Перевір з’єднання або доступ до чату.";}finally{d.busy=false;btn.disabled=false;vm310El("vm310FileOther").disabled=false;}}
+async function vm310AttachmentFor(id){const d=vm310History,peer=vm310Peer(),owner=state.user?.handle;if(!peer||!owner)return null;const m=vukMessageById(peer,id);if(m)return m.sharedPost;const r=d?.peer===peer&&d.rows.find(x=>String(x.id)===String(id));return r?vukMessageMeta(r):null;}
+async function vm310Download(id){const owner=state.user?.handle,sp=vm310AttachmentMeta(await vm310AttachmentFor(id)),path=vukSecurePath(sp?.url);if(!path||!owner||owner!==state.user?.handle)return;try{const r=await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path,60,{download:String(sp.filename||"attachment").slice(0,120)});if(r.error||!r.data?.signedUrl||owner!==state.user?.handle)throw Error("download");const u=new URL(r.data.signedUrl,SUPABASE_URL);if(u.origin!==new URL(SUPABASE_URL).origin||!u.pathname.startsWith("/storage/v1/object/sign/"+STORAGE_BUCKET+"/")||!u.searchParams.has("token"))throw Error("url");const a=document.createElement("a");a.href=u.href;a.download=sp.filename||"attachment";a.rel="noopener";document.body.append(a);a.click();a.remove();}catch(e){toast("Файл недоступний.");}}
+function vm310ClosePhoto(){const el=vm310El("vm310FullPhoto");vm310El("vm310PhotoModal").classList.add("hidden");el.removeAttribute("src");el.removeAttribute("data-vuk-secure-src");vukSecureElements.delete(el);vm310El("vm310PhotoSave").dataset.id="";}
+async function vm310OpenPhoto(id){const owner=state.user?.handle,peer=vm310Peer(),sp=vm310AttachmentMeta(await vm310AttachmentFor(id));if(!sp||sp.mediaType!=="photo"||state.user?.handle!==owner||vm310Peer()!==peer)return;const el=vm310El("vm310FullPhoto");vm310El("vm310PhotoSave").dataset.id=id;vm310El("vm310PhotoModal").classList.remove("hidden");if(!await vukSetSecureMedia(el,"src",sp.url,true))toast("Фото недоступне.");}
+function vm310CloseById(id){if(id==="vm310HistoryModal")vm310CloseHistory();else if(id==="vm310EditModal")vm310CloseEdit();else if(id==="vm310FileModal")vm310CloseFile();else vm310El(id).classList.add("hidden");}
+vm310El("vm310PhotoSave").onclick=()=>vm310Download(vm310El("vm310PhotoSave").dataset.id);
+vm310El("vm310ChatTools").onclick=vm310OpenTools;
+vm310El("vm310ChatSearch").onclick=()=>vm310OpenHistory("search");
+vm310El("vm310MediaBtn").onclick=()=>vm310OpenHistory("photos");
+vm310El("vm310MuteBtn").onclick=()=>{const peer=vm310Peer();if(peer)vm310Set(peer,vm310Pref(peer)?.muted?"unmute":"mute");};
+vm310El("vm310PinOpen").onclick=()=>{const peer=vm310Peer();if(peer)vm310Jump(peer,vm310El("vm310PinBar").dataset.id);};
+vm310El("vm310Unpin").onclick=()=>{const peer=vm310Peer();if(peer)vm310Set(peer,"unpin");};
+vm310El("vm310HistorySearch").addEventListener("input",e=>{const d=vm310History;if(!d)return;vm310Seq++;clearTimeout(vm310Timer);d.query=e.target.value.trim();d.rows=[];d.cursor=null;d.more=false;d.error=false;d.busy=false;vm310HistoryRender();if(d.query)vm310Timer=setTimeout(vm310HistoryLoad,300);});
+vm310El("vm310HistoryMore").onclick=vm310HistoryLoad;
+vm310El("vm310HistoryTabs").addEventListener("click",e=>{const b=e.target.closest("[data-vm310-mode]");if(b&&vm310History?.mode!==b.dataset.vm310Mode)vm310OpenHistory(b.dataset.vm310Mode);});
+vm310El("vm310HistoryResults").addEventListener("click",async e=>{const b=e.target.closest("[data-vm310-jump],[data-vm310-download]");if(!b)return;if(b.dataset.vm310Download)return vm310Download(b.dataset.vm310Download);const peer=vm310Peer();if(peer&&await vm310Jump(peer,b.dataset.vm310Jump))vm310CloseHistory();});
+vm310El("vm310EditSave").onclick=vm310SaveEdit;
+vm310El("vm310Attach").onclick=vm310ChooseFile;
+vm310El("vm310FileOther").onclick=vm310ChooseFile;
+vm310El("vm310FileInput").addEventListener("change",vm310FileChosen);
+vm310El("vm310FileSend").onclick=vm310SendFile;
+vm310El("chatMessages").addEventListener("click",async e=>{const b=e.target.closest("[data-vm310-speed],[data-vm310-download],[data-vm310-photo]");if(!b)return;if(b.hasAttribute("data-vm310-speed")){const audio=b.closest(".vm310-voice")?.querySelector("audio");if(audio){const rates=[1,1.5,2],i=rates.indexOf(audio.playbackRate);audio.playbackRate=rates[(i+1)%3];b.textContent=String(audio.playbackRate).replace(".",",")+"×";}return;}if(b.dataset.vm310Download)return vm310Download(b.dataset.vm310Download);if(b.dataset.vm310Photo)vm310OpenPhoto(b.dataset.vm310Photo);},false);
+vm310El("chatMessages").addEventListener("play",e=>{if(e.target.tagName==="AUDIO")vm310LegacyWave(e.target);},true);
+vm310El("chatMessages").addEventListener("timeupdate",e=>{if(e.target.tagName==="AUDIO")vm310VoiceProgress(e.target);},true);
+setInterval(()=>{if(state.user&&!document.hidden)vm310Refresh();},25000);
+document.addEventListener("visibilitychange",()=>{if(state.user&&!document.hidden)vm310Refresh();});
 
 // ========== ЗАПИС ГОЛОСОВИХ ТА ВІДЕОКРУЖЕЧКІВ ==========
 let chatMediaRecorder=null,chatRecordStream=null,chatRecordTimerInt=null,chatRecordSeconds=0,chatRecordSession=null;
@@ -8689,10 +8882,12 @@ async function startChatRecording(mode){
       }
       if(state.user?.handle!==session.user)return;
       toast(mode==="circle"?"Надсилаю відеокружечок…":"Надсилаю голосове…");
+      const waveform=mode==="voice"?await vm310Waveform(blob):null;
+      if(state.user?.handle!==session.user)return;
       const url=await uploadChatMediaBlob(blob,mode==="circle"?"circles":"voice",ext);
       if(!url)return toast("Не вдалося завантажити запис. Перевір інтернет.");
       if(state.user?.handle!==session.user)return;
-      await sendMessageToSupabase(session.peer,mode==="circle"?"🎥 Відеокружечок":"🎤 Голосове повідомлення",{mediaType:mode,url,duration,mimeType:actualType,...(poster?{poster}:{}),...(session.reply?{reply:session.reply}:{})});
+      await sendMessageToSupabase(session.peer,mode==="circle"?"🎥 Відеокружечок":"🎤 Голосове повідомлення",{mediaType:mode,url,duration,mimeType:actualType,...(waveform?{waveform}:{}),...(poster?{poster}:{}),...(session.reply?{reply:session.reply}:{})});
       if(session.reply&&vukReplyDraft?.reply===session.reply)vukClearReply();
     };
     if(mode==="circle"){
@@ -8734,7 +8929,7 @@ document.getElementById("sendVoiceRecordBtn")?.addEventListener("click", () => f
 document.getElementById("cancelCircleBtn")?.addEventListener("click", () => finishChatRecording(true));
 document.getElementById("sendCircleBtn")?.addEventListener("click", () => finishChatRecording(false));
 document.getElementById("closeChatBtn").addEventListener("click", () => {
-  vcTypingClear();
+  vm310CloseChatTools();vcTypingClear();
   if(chatRecordSession)finishChatRecording(true);
   document.querySelectorAll("#chatMessages audio,#chatMessages video").forEach(m=>m.pause());
   vukChatRenderedPeer=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
