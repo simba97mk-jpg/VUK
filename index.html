@@ -2651,6 +2651,17 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 .vg-member-name{display:flex;justify-content:space-between;gap:8px;min-width:0}.vg-member-name button{text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.vg-member-name small,.vg-member-name span{font-size:12px;color:var(--muted)}
 #vgVoicePreview{width:100%;max-width:100%}
 
+/* VUK 3.12 — account preferences, per-device opt-in. */
+.vuk-push-sheet .sheet-body{overflow-y:auto;max-height:min(71dvh,660px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.vuk-push-device,.vuk-push-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}
+.vuk-push-device>div,.vuk-push-setting>div{min-width:0;flex:1}
+.vuk-push-device strong,.vuk-push-setting b{display:block;font-size:15px;font-weight:650;color:var(--text)}
+.vuk-push-device small,.vuk-push-setting small{display:block;font-size:12px;color:var(--text2);line-height:1.45;margin-top:4px}
+.vuk-push-setting .switch{flex-shrink:0}.vuk-push-device button{flex-shrink:0}
+.vuk-push-test{width:100%;margin-top:4px}.vuk-push-sep{height:1px;background:var(--border);margin:8px 0}
+.vuk-push-label{font-size:12px;font-weight:700;color:var(--text2);padding:6px 0 0}
+#vukPushNote{min-height:20px;white-space:normal}#vukPushHint{line-height:1.45}
+
 </style>
 
 <script>
@@ -2787,7 +2798,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.11.0</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.12.0</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -3245,6 +3256,24 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div class="sheet"><div class="sheet-head"><span id="vgFileTitle">Надіслати вкладення</span><button type="button" class="vuk-icon-control" data-vg="close" data-modal="vgFileModal" aria-label="Закрити">✕</button></div><div class="sheet-body"><div class="vm310-confirm-file"><b id="vgFileName"></b><small id="vgFileSize"></small><audio id="vgVoicePreview" class="hidden" controls playsinline preload="none"></audio></div><p id="vgFileNote" class="vm-muted" role="status"></p><div class="vm310-file-actions"><button id="vgFileOther" type="button" class="pill-btn">Обрати інший</button><button id="vgFileSend" type="button" class="pill-btn primary">Надіслати</button></div></div></div>
   </div>
 
+  <div id="vukPushModal" class="overlay hidden" style="z-index:170" role="dialog" aria-modal="true" aria-label="Сповіщення">
+    <div class="sheet vuk-push-sheet"><div class="sheet-head"><span>Сповіщення</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vukPushModal')">✕</button></div>
+      <div class="sheet-body">
+       <div class="vuk-push-device"><div><strong>Push на цьому пристрої</strong><small id="vukPushStatus" role="status">Перевіряємо…</small></div>
+        <button type="button" class="pill-btn primary" id="vukPushToggle" disabled>Увімкнути</button>
+       </div>
+       <p class="vm-muted" id="vukPushHint">На екрані блокування відображається лише тип події, без тексту повідомлення.</p>
+       <button type="button" class="pill-btn vuk-push-test" id="vukPushTest" disabled>Надіслати тестове сповіщення</button>
+       <div class="vuk-push-sep"></div>
+       <div class="vuk-push-setting"><div><b>Не турбувати</b><small>Призупинити push і звуки у ВУК на всіх пристроях</small></div><label class="switch"><input type="checkbox" data-push-pref="dnd" disabled><span class="slider"></span></label></div>
+       <div class="vuk-push-sep"></div>
+       <div class="vuk-push-label">Про що сповіщати</div>
+       <div id="vukPushCategories"></div>
+       <p class="vm-muted" id="vukPushNote" role="status"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== НАЛАШТУВАННЯ ТА КОНФІДЕНЦІЙНІСТЬ ========== -->
   <div id="settingsPane" class="fullscreen-pane hidden">
     <div class="sheet-head">
@@ -3346,6 +3375,10 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       </button>
 
       <div class="settings-group-label">Сповіщення та звук</div>
+      <button type="button" class="settings-row" id="vukPushSettingsBtn">
+        <div class="settings-row-left"><span class="settings-icon-svg"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/></svg></span><div><div class="settings-title">Push-сповіщення</div><div class="settings-sub" id="vukPushSettingsSub">Push, категорії та тихий режим</div></div></div>
+        <svg class="settings-chevron" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
       <div class="settings-row">
         <div class="settings-row-left">
           <span class="settings-icon-svg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
@@ -4482,7 +4515,7 @@ function initEmojiPicker() {
 
 // ========== ЗВУК ТА СПЛИВАЮЧЕ СПОВІЩЕННЯ ==========
 function playMsgSound() {
-  if (!getSettings().soundEnabled) return;
+  if (!getSettings().soundEnabled||vukPushQuiet()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -5806,7 +5839,7 @@ function initRealtimeChat() {
           markChatAsRead(peerKey);
         } else {
           state.unreadChats[peerLow] = (state.unreadChats[peerLow] || 0) + 1;
-          if(vm310CanNotify(peerKey)){showDmToast(peerKey,m.text);playMsgSound();}
+          if(!document.hidden&&vm310CanNotify(peerKey,m.shared_post?.reaction===true||m.shared_post?.mediaType==="story-reaction"?"stories":"dm")){showDmToast(peerKey,m.text);playMsgSound();}
         }
       }
 
@@ -5959,7 +5992,7 @@ async function loadFromSupabase(){
     if (!roomsRes.error && Array.isArray(roomsRes.data)) {
       state.rooms = roomsRes.data.map(r => ({
         id: r.id, title: r.title, city: r.city, listeners: r.listeners || 1,
-        speakers: Array.isArray(r.speakers) ? r.speakers : []
+        speakers: Array.isArray(r.speakers) ? r.speakers : [], owner_id:r.owner_id||null
       }));
     }
 
@@ -6039,14 +6072,14 @@ async function syncPostToSupabase(p){
 }
 
 async function syncRoomToSupabase(r) {
-  if (!sb || !r) return;
+  if (!sb || !r || !state.user) return false;
   try {
-    await sb.from("vuk_rooms").upsert({
-      id: r.id, title: r.title, city: r.city,
-      listeners: r.listeners || 1, speakers: r.speakers || []
-    });
-    setDbStatus(true);
-  } catch (e) {}
+    const {data,error}=await vukTimedDataQuery(sb.from("vuk_rooms").insert({
+      id:r.id,title:r.title,city:r.city,listeners:r.listeners||1,speakers:r.speakers||[]
+    }).select("id,owner_id").single());
+    if(error||!data?.owner_id)return false;
+    r.owner_id=data.owner_id;setDbStatus(true);return true;
+  }catch(e){return false;}
 }
 
 function toast(msg) {
@@ -6286,7 +6319,7 @@ let vpModerationStoryId=null;
 let vpState=null,vpModalTab="settings",vpModalBusy=false,vpModalSeq=0,vpProfileSeq=0,vpChatSeq=0,vpCommentSeq=0;
 function vpEnsure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vpState?.owner!==owner)vpState={owner,data:{...VP_DEFAULT},checked:false,loading:null,access:new Map()};return vpState;}
 function vpCurrent(s){return s&&vpState===s&&state.user?.handle===s.owner;}
-function vpReset(){vcReset();vm310Reset();vgReset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
+function vpReset(){vcReset();vm310Reset();vgReset();vukPushReset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
 function vpError(e){const m=String(e?.message||"");return m.includes("VUK_PRIV_BLOCKED")?"Цей акаунт недоступний.":m.includes("VUK_PRIV_MESSAGE")?"Користувач обмежив повідомлення.":m.includes("VUK_PRIV_STORY_REPLY")?"Користувач обмежив відповіді на сторіс.":m.includes("VUK_PRIV_REQUEST")?"Заявку вже розглянуто або скасовано.":m.includes("VUK_PRIV_TARGET")?"Підтверджений акаунт не знайдено.":m.includes("VUK_PRIV_LIMIT")?"Забагато відкритих заявок.":m.includes("VUK_ACCOUNT_RESTRICTED")?"На акаунті діють обмеження.":"Не вдалося виконати дію. Перевір з’єднання й повтори."}
 async function vpRpc(name,args={}){const res=await vukTimedDataQuery(sb.rpc(name,args));if(res.error)throw res.error;return res.data;}
 function vpApply(s,d){if(!vpCurrent(s)||!d)return;const old=JSON.stringify(s.data),changed=old!==JSON.stringify({...VP_DEFAULT,...d});s.data={...VP_DEFAULT,...d};s.checked=true;if(changed)s.access.clear();vpEl("vpSettingsSub").textContent=(s.data.private?"Закритий акаунт":"Відкритий акаунт")+(s.data.incoming.length?" · Заявки: "+s.data.incoming.length:"");if(changed){refreshVukSearchButtons();vpRefreshProfileFollowButtons();if(!vpEl("vukPrivacyModal").classList.contains("hidden")&&!vpModalBusy&& !["settings","communication","muted"].includes(vpModalTab))vpRender();}return changed;}
@@ -6500,7 +6533,7 @@ function vukApplyVerifiedProfile(p){
   state.user={handle:p.handle,name:p.name||p.handle,city:p.city||"Україна",region:p.region||"Україна",bio:p.bio||"",avatar:p.avatar||null,phone:p.phone||"",email:p.email||"",authMethod:"email",verifiedPhone:!!p.verified_phone};
   lsSet("vuk_local_owner",p.handle);lsSet("vuk_user_auth",state.user);
   vukAuthReset=false;checkAuthGate();
-  initRealtimePresence();vm310Refresh();initRealtimeChat();initCallSignaling();vgAfterLogin();
+  initRealtimePresence();vm310Refresh();initRealtimeChat();initCallSignaling();vgAfterLogin();vukPushAfterLogin();
   vukRebuildUnreadFromCache();renderAll();vukBindSecureMedia(document,true);loadFromSupabase().catch(()=>{});vmRefreshStatus();vpRefresh();
 }
 async function vukAdoptAuthSession(){
@@ -8262,7 +8295,7 @@ document.getElementById("viewNotif").addEventListener("click",e=>{
  if(filter){const k=filter.dataset.vukActivityFilter;if(k!==h.filter){h.filter=k;h.rows=[];h.total=0;h.limit=40;h.loaded=false;h.error="";vukActivityRefresh(true,true);}return;}
  if(action){const k=action.dataset.vukActivityAction;if(k==="mark-all")markAllNotifsRead();if(k==="refresh")vukActivityRefresh(true,true);if(k==="more"){h.limit+=40;vukActivityRefresh(true,true);}}
 });
-// Lightweight foreground polling. Push notifications are not enabled.
+// Lightweight synchronized foreground polling; push is opt-in.
 setInterval(()=>{if(state.user&&!document.hidden&&navigator.onLine!==false)vukActivityRefresh();},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&state.user)vukActivityRefresh();});
 
@@ -8737,7 +8770,7 @@ function vm310El(id){return document.getElementById(id);}
 function vm310Ensure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vm310State?.owner!==owner){if(vm310State)vm310Reset();vm310State={owner,prefs:null,job:null,busy:false,rev:0,pinCache:new Map()};}return vm310State;}
 function vm310Current(s){return !!s&&s===vm310State&&s.owner===state.user?.handle;}
 function vm310Pref(peer){return vm310Ensure()?.prefs?.find(x=>vpLow(x.handle)===vpLow(peer))||null;}
-function vm310CanNotify(peer){const s=vm310Ensure();return !!s?.prefs&&!vm310Pref(peer)?.muted;}
+function vm310CanNotify(peer,kind="dm"){const s=vm310Ensure();return vukPushCanNotify(kind)&&!!s?.prefs&&!vm310Pref(peer)?.muted;}
 function vm310Reset(){vm310State=null;vm310Seq++;vm310History=null;vm310Edit=null;vm310File=null;clearTimeout(vm310Timer);vm310ClosePhoto();for(const id of ["vm310HistoryModal","vm310ToolsModal","vm310EditModal","vm310FileModal","vm310PinBar","vm310PhotoModal"])vm310El(id)?.classList.add("hidden");}
 function vm310Apply(s,d){if(!vm310Current(s)||!Array.isArray(d))return;const changed=JSON.stringify(s.prefs)!==JSON.stringify(d);s.prefs=d;vm310UpdatePin();vm310ToolsRender();if(changed&&state.tab==="messages")renderMessages();}
 async function vm310Refresh(){const s=vm310Ensure();if(!s)return null;if(s.busy)return s.prefs;if(s.job)return s.job;const rev=s.rev;
@@ -8862,7 +8895,7 @@ function vgUnreadCount(){const s=vgEnsure();return s?s.groups.reduce((n,g)=>n+(N
 function vgShowToast(g){const box=vgEl("dmToast");if(!box)return;box.innerHTML='<div class="dm-toast-title">'+escapeHtml(g.name)+'</div><div class="dm-toast-text">'+escapeHtml(vgSummary(g.last))+'</div>';box.onclick=()=>{box.classList.add("hidden");vgOpenGroup(g.id);};box.classList.remove("hidden");clearTimeout(window._dmToastTimer);window._dmToastTimer=setTimeout(()=>box.classList.add("hidden"),4500);playMsgSound();}
 async function vgRefresh(allowNotify=true){const s=vgEnsure();if(!s)return null;if(s.loading)return s.loading;
  const work=(async()=>{try{const d=await vpRpc("vuk_group_list_311");if(!vgCurrent(s)||!Array.isArray(d?.groups)||!Array.isArray(d?.invites))return null;const last=new Map(s.groups.map(g=>[g.id,g]));const changed=!s.loaded||JSON.stringify(s.groups)!==JSON.stringify(d.groups)||JSON.stringify(s.invites)!==JSON.stringify(d.invites);
- if(s.loaded&&allowNotify&&!document.hidden){const g=d.groups.find(x=>!x.muted&&x.last&&x.id!==vgChat?.id&&x.unread>0&&x.last.id!==last.get(x.id)?.last?.id&&vpLow(x.last.handle)!==vpLow(s.owner));if(g)vgShowToast(g);}
+ if(s.loaded&&allowNotify&&!document.hidden&&vukPushCanNotify("groups")){const g=d.groups.find(x=>!x.muted&&x.last&&x.id!==vgChat?.id&&x.unread>0&&x.last.id!==last.get(x.id)?.last?.id&&vpLow(x.last.handle)!==vpLow(s.owner));if(g)vgShowToast(g);}
  s.groups=d.groups;s.invites=d.invites;s.loaded=true;s.error=false;
  if(vgChat&&last.has(vgChat.id)&&!s.groups.some(g=>g.id===vgChat.id)){vgCloseGroup(true);toast("Доступ до групи завершено.");}
  if(changed&&state.tab==="messages")renderMessages();updateBadges();return d;
@@ -9413,10 +9446,13 @@ function cleanupVoice() {
 }
 
 function openCreateRoom() { fillRegionSelect("newRoomCity", state.user?.region || "Харків", true); document.getElementById("createRoomModal").classList.remove("hidden"); }
-document.getElementById("submitRoomBtn").addEventListener("click", () => {
-  const title = document.getElementById("newRoomTitle").value.trim(); if (!title) return toast("Вкажи назву");
-  const r = { id: "r" + Date.now(), title, city: document.getElementById("newRoomCity").value, listeners: 1, speakers: [state.user.name] };
-  state.rooms.unshift(r); saveAll(); syncRoomToSupabase(r); closeOverlay("createRoomModal"); joinRoom(r.id);
+document.getElementById("submitRoomBtn").addEventListener("click", async () => {
+  const title=document.getElementById("newRoomTitle").value.trim(),owner=state.user?.handle,b=document.getElementById("submitRoomBtn");
+  if(!title||title.length>100)return toast("Вкажи назву до 100 символів");if(!owner||b.disabled)return;
+  const r={id:"r"+vgUuid(),title,city:document.getElementById("newRoomCity").value,listeners:1,speakers:[state.user.name]};
+  b.disabled=true;
+  try{if(!await syncRoomToSupabase(r)){toast("Не вдалося створити кімнату. Спробуй ще раз.");return;}if(state.user?.handle!==owner)return;state.rooms.unshift(r);saveAll();closeOverlay("createRoomModal");joinRoom(r.id);}
+  finally{b.disabled=false;}
 });
 function joinRoom(rid) { const r = state.rooms.find(x => x.id === rid); if (r) joinCustomRoom(r); }
 
@@ -9555,12 +9591,16 @@ async function leaveRoom(fromRemote = false) {
   // Автоматично видаляємо голосову кімнату зі списку та бази Supabase по завершенні
   if (finishedRoom && finishedRoom.id && !String(finishedRoom.id).startsWith("call_")) {
     const rid = finishedRoom.id;
-    state.rooms = state.rooms.filter(r => r.id !== rid);
-    saveAll();
-    if (sb) {
-      try { await sb.from("vuk_rooms").delete().eq("id", rid); } catch (e) {}
-    }
-    if (state.tab === "messages") renderMessages();
+    // Leaving as a listener must never delete another user's room.
+    if(sb&&finishedRoom.owner_id){try{
+      const {data:session}=await sb.auth.getSession();
+      if(session?.session?.user?.id===finishedRoom.owner_id){
+        const {data,error}=await vukTimedDataQuery(sb.from("vuk_rooms").delete().eq("id",rid).select("id"));
+        if(!error&&data?.length){state.rooms=state.rooms.filter(r=>r.id!==rid);saveAll();}
+        else toast("Не вдалося закрити кімнату. Онови список.");
+      }
+    }catch(e){}}
+    if(state.tab==="messages")renderMessages();
   }
 }
 document.getElementById("leaveRoomBtn").addEventListener("click", () => leaveRoom(false));
@@ -9749,6 +9789,7 @@ async function logoutUser(){
   if(vukAuthWorking||vukSecurityBusy)return;
   vukSecurityClear(false);
   try{
+    await vukPushLogout();
     if(sb){const {error}=await sb.auth.signOut({scope:"local"});if(error)throw error;}
     ++vukAuthRestoreSeq;stopVukPresence(false);if(sb)sb.removeAllChannels().catch(()=>{});
     vukMessageSelection=null;vukForwardDraft=null;vukClearReply();vukCloseMessageActions();vukCloseForward();
@@ -11753,6 +11794,101 @@ async function deleteCurrentStory() {
   }
 }
 
+/* VUK Web Push 3.12: account-bound preferences, browser-specific subscription. */
+const VUK_PUSH_CATEGORIES={dm:"Особисті повідомлення",groups:"Групові повідомлення",likes:"Вподобання",comments:"Коментарі та відповіді",reposts:"Репости",follows:"Підписки та заявки",stories:"Реакції на сторіс",events:"Інші події"};
+const vukPushEl=id=>document.getElementById(id);
+let vukPushState=null,vukPushBusy=false,vukPushPendingTab=null,vukPushSequence=0;
+function vukPushSupported(){return !!(window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);}
+function vukPushCurrent(p){return !!p&&p===vukPushState&&state.user?.handle===p.owner;}
+function vukPushEnsure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vukPushState?.owner!==owner){vukPushState={owner,prefs:null,publicKey:null,active:false,sub:null,reg:null,loading:null,deviceCount:0};}return vukPushState;}
+function vukPushReset(){vukPushState=null;vukPushBusy=false;vukPushSequence++;vukPushEl("vukPushModal")?.classList.add("hidden");}
+function vukPushNote(t){vukPushEl("vukPushNote").textContent=t||"";}
+function vukPushCanNotify(kind){const p=vukPushState;if(!vukPushCurrent(p)||!p.prefs)return true;return !p.prefs.dnd&&p.prefs[kind]!==false;}
+function vukPushQuiet(){return vukPushCurrent(vukPushState)&&!!vukPushState.prefs?.dnd;}
+function vukPushRender(){
+ const p=vukPushState,btn=vukPushEl("vukPushToggle"),test=vukPushEl("vukPushTest"),valid=vukPushCurrent(p);
+ const support=vukPushSupported(),ready=valid&&!!p.publicKey&&!!p.reg,active=valid&&p.active&&!!p.sub&&support&&Notification.permission==="granted";
+ vukPushEl("vukPushStatus").textContent=!valid||!p.prefs?"Завантаження налаштувань…":!support?"Push недоступний у цьому браузері":Notification.permission==="denied"?"Дозвіл заборонено в налаштуваннях пристрою":active?"Увімкнено":!p.publicKey?"Сервер ще готується":!p.reg?"Очікуємо запуск застосунку":"Вимкнено";
+ vukPushEl("vukPushHint").textContent=!support?"На iPhone / iPad відкрий ВУК із початкового екрана після додавання через Safari (iOS 16.4 або новіша).":"Сповіщення не містять тексту приватних повідомлень. Дозвіл можна змінити у налаштуваннях пристрою.";
+ btn.textContent=active?"Вимкнути":"Увімкнути";
+ btn.classList.toggle("primary",!active);
+ btn.disabled=vukPushBusy||!support||!ready||Notification.permission==="denied";
+ test.disabled=vukPushBusy||!active||!!p?.prefs?.dnd;
+ for(const x of document.querySelectorAll("[data-push-pref]")){x.checked=!!p?.prefs?.[x.dataset.pushPref];x.disabled=vukPushBusy||!valid||!p.prefs;}
+ const sub=vukPushEl("vukPushSettingsSub");if(sub)sub.textContent=valid&&p.prefs?.dnd?"Не турбувати увімкнено":active?"Увімкнено на цьому пристрої":"Push, категорії та тихий режим";
+}
+function vukPushApply(p,d){if(!vukPushCurrent(p)||!d?.prefs)return;p.prefs=d.prefs;p.publicKey=d.public_key;p.active=!!d.active;p.deviceCount=Number(d.device_count)||0;vukPushRender();}
+async function vukPushBrowser(p){if(!vukPushSupported())return;try{const reg=await navigator.serviceWorker.getRegistration();if(!vukPushCurrent(p))return;if(reg?.active){p.reg=reg;p.sub=await reg.pushManager.getSubscription();}}catch(e){}}
+async function vukPushRefresh(){
+ const p=vukPushEnsure();if(!p)return null;if(p.loading)return p.loading;if(vukPushBusy)return null;
+ p.loading=(async()=>{try{await vukPushBrowser(p);if(!vukPushCurrent(p))return null;const d=await vpRpc("vuk_push_settings_312",{p_action:"get",p_value:{endpoint:p.sub?.endpoint||""}});vukPushApply(p,d);return d;}catch(e){if(vukPushCurrent(p)){vukPushNote("Не вдалося завантажити налаштування. Спробуй ще раз.");vukPushRender();}return null;}})();
+ try{return await p.loading;}finally{if(vukPushCurrent(p))p.loading=null;}
+}
+function vukPushKey(b64){const s=b64.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
+async function vukPushToggle(){
+ const p=vukPushEnsure();if(!vukPushCurrent(p)||vukPushBusy||!p.publicKey||!p.reg||!vukPushSupported())return;
+ vukPushBusy=true;vukPushRender();vukPushNote("");
+ try{
+  if(p.active&&p.sub){
+   const old=p.sub;await vpRpc("vuk_push_settings_312",{p_action:"unsubscribe",p_value:{endpoint:old.endpoint}});if(!vukPushCurrent(p))return;
+   try{await old.unsubscribe();}catch(e){}p.sub=null;p.active=false;vukPushNote("Push на цьому пристрої вимкнено.");
+  }else{
+   // Request permission directly in the button gesture; never prompt during login.
+   const perm=await Notification.requestPermission();if(!vukPushCurrent(p))return;
+   if(perm!=="granted"){vukPushNote("Дозвіл не надано.");return;}
+   let sub=p.sub;
+   if(sub?.options?.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey),b=vukPushKey(p.publicKey);if(a.length!==b.length||a.some((v,i)=>v!==b[i])){await sub.unsubscribe();sub=null;}}
+   if(!sub)sub=await p.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vukPushKey(p.publicKey)});
+   if(!vukPushCurrent(p)){return;}
+   p.sub=sub;
+   const data=sub.toJSON();data.endpoint=sub.endpoint;
+   const d=await vpRpc("vuk_push_settings_312",{p_action:"subscribe",p_value:data});if(!vukPushCurrent(p))return;vukPushApply(p,d);
+   if(!p.active)throw Error("VUK_PUSH_DEVICE");vukPushNote("Push увімкнено. Спробуй тестове сповіщення.");
+  }
+ }catch(e){if(vukPushCurrent(p)){vukPushNote("Не вдалося змінити підписку. Перевір дозвіл і з’єднання та спробуй ще раз.");}}
+ finally{if(vukPushCurrent(p)){vukPushBusy=false;vukPushRender();}}
+}
+async function vukPushSave(input){
+ const p=vukPushEnsure(),key=input.dataset.pushPref,val=input.checked;if(!vukPushCurrent(p)||!p.prefs||vukPushBusy||!["dnd",...Object.keys(VUK_PUSH_CATEGORIES)].includes(key)){vukPushRender();return;}
+ vukPushBusy=true;vukPushNote("");vukPushRender();
+ try{const d=await vpRpc("vuk_push_settings_312",{p_action:"save",p_value:{[key]:val}});if(vukPushCurrent(p)){const active=p.active;vukPushApply(p,d);p.active=active;vukPushNote("Налаштування збережено");}}
+ catch(e){if(vukPushCurrent(p))vukPushNote("Не вдалося зберегти. Спробуй ще раз.");}
+ finally{if(vukPushCurrent(p)){vukPushBusy=false;vukPushRender();}}
+}
+async function vukPushTest(){
+ const p=vukPushEnsure();if(!vukPushCurrent(p)||vukPushBusy||!p.active||!p.sub||p.prefs?.dnd)return;
+ vukPushBusy=true;vukPushRender();vukPushNote("");
+ try{const d=await vpRpc("vuk_push_settings_312",{p_action:"test",p_value:{endpoint:p.sub.endpoint}});if(vukPushCurrent(p)){vukPushApply(p,d);vukPushNote("Тест у черзі. Згорни ВУК і зачекай до хвилини.");}}
+ catch(e){if(vukPushCurrent(p))vukPushNote("Тест не поставлено у чергу. Спробуй ще раз.");}
+ finally{if(vukPushCurrent(p)){vukPushBusy=false;vukPushRender();}}
+}
+async function vukPushLogout(){
+ const p=vukPushState;vukPushReset();
+ // Remove browser registration AND the session's server binding before signing out.
+ try{if(vukPushSupported()){const r=await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);const sub=await r?.pushManager?.getSubscription();if(sub)await Promise.race([sub.unsubscribe(),new Promise(resolve=>setTimeout(resolve,1200))]);}}catch(e){}
+ try{if(sb&&state.user)await Promise.race([vpRpc("vuk_push_settings_312",{p_action:"logout",p_value:{}}),new Promise(resolve=>setTimeout(resolve,2000))]);}catch(e){}
+}
+function vukPushRoute(kind){
+ const tab=kind==="groups"?"groups":kind==="dm"||kind==="stories"?"messages":kind==="test"?"test":"notif";
+ if(!state.user){vukPushPendingTab=kind;return;}
+ if(tab==="test"){toast("Тестове сповіщення отримано ✓");return;}
+ if(tab==="groups"){vgSelectGroups();return;}
+ if(tab==="messages"){state.msgMode="chats";switchTab("messages");return;}
+ switchTab("notif");
+}
+function vukPushRemember(){
+ try{const u=new URL(location.href),kind=u.searchParams.get("notify");if(kind&&["dm","groups","likes","comments","reposts","follows","stories","events","test"].includes(kind)){vukPushPendingTab=kind;u.searchParams.delete("notify");history.replaceState(null,"",u.href);}}catch(e){}
+}
+function vukPushAfterLogin(){vukPushRefresh();if(vukPushPendingTab){const k=vukPushPendingTab;vukPushPendingTab=null;setTimeout(()=>{if(state.user)vukPushRoute(k);},150);}}
+vukPushEl("vukPushCategories").innerHTML=Object.entries(VUK_PUSH_CATEGORIES).map(([k,label])=>'<div class="vuk-push-setting"><b>'+label+'</b><label class="switch"><input type="checkbox" data-push-pref="'+k+'" disabled><span class="slider"></span></label></div>').join("");
+vukPushEl("vukPushSettingsBtn").onclick=()=>{vukPushEl("vukPushModal").classList.remove("hidden");vukPushNote("");vukPushRender();vukPushRefresh();};
+vukPushEl("vukPushToggle").onclick=vukPushToggle;vukPushEl("vukPushTest").onclick=vukPushTest;
+vukPushEl("vukPushModal").addEventListener("change",e=>{if(e.target.matches("[data-push-pref]"))vukPushSave(e.target);});
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type==="VUK_PUSH_OPEN"&&["dm","groups","likes","comments","reposts","follows","stories","events","test"].includes(e.data.kind))vukPushRoute(e.data.kind);});navigator.serviceWorker.ready.then(()=>{if(state.user)vukPushRefresh();}).catch(()=>{});}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&state.user)vukPushRefresh();});
+setInterval(()=>{if(state.user&&!document.hidden)vukPushRefresh();},60000);
+vukPushRemember();
+
 // ========== ЗАПУСК ДОДАТКУ ==========
 document.getElementById("regRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaCitiesList"));
 document.getElementById("editRegion").addEventListener("change", (e) => updateCityDatalist(e.target.value, "uaEditCitiesList"));
@@ -11775,10 +11911,11 @@ function openLegalModal(type) {
   if (type === "privacy") {
     titleEl.textContent = "Політика конфіденційності ВУК";
     bodyEl.innerHTML = `
-      <p><b style="color:#fff;">Останнє оновлення:</b> грудень 2026 р.</p>
+      <p><b style="color:#fff;">Останнє оновлення:</b> січень 2027 р.</p>
       <p style="margin-top:8px;">Соціальна мережа <b style="color:#fff;">ВУК</b> поважає вашу приватність і працює відповідно до Закону України «Про захист персональних даних».</p>
       <p style="margin-top:8px;"><b style="color:#fff;">1. Які дані ми збираємо:</b><br>Ім'я, @нікнейм, місто/область, номер телефону (+380) або Email (для входу), фото профілю, публікації, коментарі, сторіс та особисті повідомлення.</p>
       <p style="margin-top:8px;"><b style="color:#fff;">2. Де зберігаються дані:</b><br>Усі дані безпечно зберігаються на хмарних серверах <b style="color:#fff;">Supabase</b>. Ми не передаємо і не продаємо ваші персональні дані третім особам.</p>
+      <p style="margin-top:8px;"><b>Push-сповіщення:</b> за твоєю згодою ВУК зберігає технічну адресу та ключі підписки браузера для доставки сповіщень. Текст приватних повідомлень не передається через push. Підписку можна вимкнути у налаштуваннях.</p>
       <p style="margin-top:8px;"><b style="color:#fff;">3. Ваші права та видалення даних:</b><br>Ви можете змінити дані або повністю видалити свій акаунт у розділі <i>Налаштування → Видалити акаунт назавжди</i>.</p>`;
   } else {
     titleEl.textContent = "Умови використання ВУК";
