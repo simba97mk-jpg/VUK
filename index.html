@@ -2790,6 +2790,40 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 
 button.hashtag[data-vs317-inline-tag]{display:inline;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;white-space:normal;overflow-wrap:anywhere}
 
+/* VUK 3.18 — music editor, library and details */
+#vm318Modal{z-index:67}
+#vm318Modal .vm318-sheet{width:100%;height:min(91dvh,850px);max-height:min(91dvh,850px)!important;display:flex;flex-direction:column;background:var(--bg);padding-bottom:var(--sab)}
+#vm318Controls{padding:12px 14px;display:grid;gap:9px;background:var(--card);border-bottom:1px solid var(--border)}
+#vm318Tabs,.vm318-actions,.vm318-studio{display:flex;gap:9px;align-items:center}
+#vm318Tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:650}
+#vm318Tabs button.active{background:#2169e8;color:#fff;border-color:#2169e8}
+#vm318Body{display:flex;flex:1;min-height:0;overflow:auto;flex-direction:column;gap:9px;padding:14px}
+.vm318-note{font-size:14px;color:var(--muted);line-height:1.5;padding:8px 0}
+.vm318-row,.vm318-selected,.vm318-post{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card);color:var(--text);min-width:0}
+.vm318-track{display:flex;align-items:center;gap:11px;flex:1;min-width:0;color:var(--text);background:none;border:0;text-align:left;padding:0}
+.vm318-track>span:last-child,.vm318-selected>div{min-width:0;flex:1;display:grid;gap:4px}
+.vm318-disc{display:grid;place-items:center;width:46px;height:46px;border-radius:11px;background:linear-gradient(145deg,#1369d6,#154a91);color:#fff;flex:none;font-size:24px}
+.vm318-row strong,.vm318-selected strong,.vm318-post strong{font-weight:700;overflow-wrap:anywhere}
+.vm318-row small,.vm318-selected small,.vm318-post small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.vm318-fav{color:var(--accent);font-size:25px;background:none;border:0;padding:10px}
+.vm318-post{flex-direction:column;align-items:flex-start;text-align:left;font-size:14px;overflow-wrap:anywhere;white-space:normal}
+.vm318-heading{padding:12px 0 2px;font-size:16px}
+.vm318-range{display:grid;gap:7px;font-weight:600;font-size:14px;padding:9px 0;color:var(--text)}
+.vm318-range span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vm318-range output{color:var(--accent);font-variant-numeric:tabular-nums}
+.vm318-range input[type=range]{width:100%;accent-color:#2169e8}
+.vm318-range input[type=number]{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);padding:10px;font-size:16px}
+.vm318-check{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);background:var(--card);border-radius:12px;font-size:15px}
+.vm318-check input{width:21px;height:21px;accent-color:#2169e8}
+#vm318LocalVideo{max-height:190px;max-width:100%;width:100%;object-fit:contain;border-radius:12px;background:#000}
+.vm318-studio #vm318Add{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.vm318-credit{display:flex;align-items:center;gap:7px;padding:4px 12px}
+.vm318-credit button{border:0;border-radius:10px;background:var(--surface);color:var(--accent);font-size:13px;padding:8px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vm318-credit button:first-child{min-width:0}
+.vm318-credit button:last-child{flex:none;min-width:36px}
+.vm318-reel-credit{padding:8px 0 0}
+.vm318-reel-credit button{background:#0008;color:#fff}
+
 </style>
 
 <script>
@@ -2926,7 +2960,7 @@ button.hashtag[data-vs317-inline-tag]{display:inline;padding:0;border:0;backgrou
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.17.0</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.18.0</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -3045,6 +3079,14 @@ button.hashtag[data-vs317-inline-tag]{display:inline;padding:0;border:0;backgrou
     </div>
   </div>
 
+  <div id="vm318Modal" class="overlay hidden">
+    <div class="sheet vm318-sheet" role="dialog" aria-modal="true" aria-labelledby="vm318Title">
+      <div class="sheet-head"><span id="vm318Title">Звуки ВУК</span><button type="button" class="vuk-icon-control" aria-label="Закрити" onclick="closeOverlay('vm318Modal')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div id="vm318Controls"><input type="search" class="input" id="vm318Query" placeholder="Пісня або виконавець" maxlength="120" autocomplete="off"><div id="vm318Tabs"><button type="button" data-vm318-tab="popular">Популярне</button><button type="button" data-vm318-tab="saved">Обране</button></div><button type="button" class="pill-btn hidden" id="vm318Admin">Керування правами</button></div>
+      <div id="vm318Body"></div>
+    </div>
+  </div>
+
   <div id="createModal" class="overlay hidden">
     <div class="sheet">
       <div class="sheet-head"><span>Студія публікацій</span><button onclick="closeOverlay('createModal')" class="vuk-icon-control" aria-label="Закрити"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -3070,7 +3112,7 @@ button.hashtag[data-vs317-inline-tag]{display:inline;padding:0;border:0;backgrou
           <button type="button" id="removeMediaBtn" class="pill-btn danger" style="width:100%;">Видалити всі</button>
         </div>
         <div class="vuk-studio-head"><span class="field-label">Чернетка</span><span id="vukStudioStatus" class="vuk-studio-status">На цьому пристрої</span></div>
-        <input id="createMusic" class="input hidden" placeholder="Назва треку (для відео)">
+        <input id="createMusic" type="hidden"><div class="vm318-studio"><button type="button" id="vm318Add" class="pill-btn">♫ Додати музику</button><button type="button" id="vm318Remove" class="pill-btn danger hidden">Прибрати</button></div>
         <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Опитування (необов'язково):</div>
           <input id="pollOpt1" class="input" placeholder="Варіант 1" style="margin-bottom:6px;">
@@ -3623,7 +3665,7 @@ button.hashtag[data-vs317-inline-tag]{display:inline;padding:0;border:0;backgrou
         <button type="button" data-vuk-mhub-tab="new" aria-pressed="false">Подати трек</button>
         <button type="button" data-vuk-mhub-tab="review" aria-pressed="false" class="hidden">Модерація</button>
       </div>
-      <div class="vuk-mhub-scroll">
+      <div class="vuk-mhub-scroll"><button type="button" class="pill-btn" data-vm318-open>Каталог звуків ВУК</button>
         <div id="vukMusicHubNotice" class="vuk-mhub-notice hidden" role="status" aria-live="polite"></div>
         <form id="vukMusicHubForm" class="vuk-mhub-form hidden">
           <p class="vuk-mhub-intro">Твою музику зможуть додавати у сторіс після перевірки адміністратором.</p>
@@ -5244,7 +5286,7 @@ function vs317Open(mode="all",q="",region="Вся Україна"){
 }
 function vs317Sync(s){
  const tabs=vs317El("vs317Tabs");
- if(!tabs.children.length)tabs.innerHTML=vs317Tabs.map(([key,label])=>'<button type="button" data-vs317-tab="'+key+'" class="vs317-tab">'+label+'</button>').join("");
+ if(!tabs.children.length)tabs.innerHTML=vs317Tabs.map(([key,label])=>'<button type="button" data-vs317-tab="'+key+'" class="vs317-tab">'+label+'</button>').join("")+'<button type="button" class="vs317-tab" data-vm318-open>Звуки</button>';
  tabs.querySelectorAll("button").forEach(b=>{const active=b.dataset.vs317Tab===s.mode||b.dataset.vs317Tab==="tags"&&s.mode==="tag";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
  vs317El("vs317Clear").classList.toggle("hidden",!s.q);
 }
@@ -6283,21 +6325,21 @@ async function syncUserToSupabase(u,oldHandle=null){
 async function syncPostToSupabase(p){
  vcPostError="";
  if(!sb||!p||!state.user||state.user.handle!==p.handle)return false;
- const owner=state.user.handle,payload={id:p.id,type:p.type,author:p.author,handle:p.handle,city:p.city,region:p.region,color:p.color||"#0057B7",grad:p.grad||"",music:p.music||"",text:p.text,image:p.image||null,poll:p.poll?{options:p.poll.options.map(o=>({text:o.text}))}:null};
+ const owner=state.user.handle,payload={id:p.id,type:p.type,author:p.author,handle:p.handle,city:p.city,region:p.region,color:p.color||"#0057B7",grad:p.grad||"",music:p.music||"",soundtrack:p.soundtrack||null,text:p.text,image:p.image||null,poll:p.poll?{options:p.poll.options.map(o=>({text:o.text}))}:null};
  try{
-  let res=await vukTimedDataQuery(sb.from("vuk_posts").upsert(payload,{onConflict:"id",ignoreDuplicates:true}).select("id,handle,author,city,text,region,type,image,music,poll,created_at"));
+  let res=await vukTimedDataQuery(sb.from("vuk_posts").upsert(payload,{onConflict:"id",ignoreDuplicates:true}).select("id,handle,author,city,text,region,type,image,music,poll,soundtrack,created_at"));
   if(res.error)throw res.error;
   if(state.user?.handle!==owner)return false;
   if(!res.data?.length){
    const mine=await vukTimedDataQuery(sb.rpc("vuk_post_is_mine_3828",{p_post:p.id}));
    if(mine.error||mine.data!==true||state.user?.handle!==owner)return false;
-   res=await vukTimedDataQuery(sb.from("vuk_posts").select("id,handle,author,city,text,region,type,image,music,poll,created_at").eq("id",p.id).limit(1));
+   res=await vukTimedDataQuery(sb.from("vuk_posts").select("id,handle,author,city,text,region,type,image,music,poll,soundtrack,created_at").eq("id",p.id).limit(1));
    if(res.error)throw res.error;
    const existing=res.data?.[0];
-   if(!existing||["id","handle","text","region","type","image","music"].some(k=>(existing[k]??null)!==(payload[k]??null))||JSON.stringify(existing.poll?.options?.map(o=>o.text)||[])!==JSON.stringify(payload.poll?.options?.map(o=>o.text)||[]))return false;
+   if(!existing||["id","handle","text","region","type","image","music"].some(k=>(existing[k]??null)!==(payload[k]??null))||JSON.stringify(vm318Normalize(existing.soundtrack))!==JSON.stringify(vm318Normalize(payload.soundtrack))||JSON.stringify(existing.poll?.options?.map(o=>o.text)||[])!==JSON.stringify(payload.poll?.options?.map(o=>o.text)||[]))return false;
   }
   const row=res.data?.[0];if(!row||row.id!==p.id||row.handle!==owner||state.user?.handle!==owner)return false;
-  Object.assign(p,{author:row.author,city:row.city,createdAt:row.created_at,time:formatAgo(row.created_at),poll:row.poll||null});
+  Object.assign(p,{author:row.author,city:row.city,createdAt:row.created_at,time:formatAgo(row.created_at),poll:row.poll||null,music:row.music||p.music,soundtrack:vm318Normalize(row.soundtrack)});
   setDbStatus(true);return true;
  }catch(e){vcPostError=vcMentionError(e);return false;}
 }
@@ -6324,7 +6366,7 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 function formatText(t){const raw=String(t||"");let out="",last=0;for(const m of raw.matchAll(/(^|[^\p{L}\p{N}_@.])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_])|#[\p{L}\p{N}_]+/gu)){out+=escapeHtml(raw.slice(last,m.index));if(m[2])out+=escapeHtml(m[1])+'<button type="button" class="vuk-mention" data-vuk-mention="'+escapeHtml(m[2])+'">@'+escapeHtml(m[2])+'</button>';else out+='<button type="button" class="hashtag" data-vs317-inline-tag="'+escapeHtml([...m[0]].slice(0,65).join(''))+'">'+escapeHtml(m[0])+'</button>';last=m.index+m[0].length;}return out+escapeHtml(raw.slice(last));}
-function closeOverlay(id) { if(id==="searchUsersModal"){vs317Close();return;} if(id==="cpModal"){cpClose();return;}if(id==="vukRecModal"){vrModalClose();return;}if(id.startsWith("vg")){vgClose(id);return;}if(id==="vm310PhotoModal"){vm310ClosePhoto();return;}if(id.startsWith("vm310")){vm310CloseById(id);return;}if(id==="vukPrivacyModal"){vpClose();return;} if(["vukModAdminModal","vukModReportModal","vukModStatusModal"].includes(id)){vmClose(id);return;} if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
+function closeOverlay(id) { if(id==="vm318Modal"){vm318Close();return;} if(id==="searchUsersModal"){vs317Close();return;} if(id==="cpModal"){cpClose();return;}if(id==="vukRecModal"){vrModalClose();return;}if(id.startsWith("vg")){vgClose(id);return;}if(id==="vm310PhotoModal"){vm310ClosePhoto();return;}if(id.startsWith("vm310")){vm310CloseById(id);return;}if(id==="vukPrivacyModal"){vpClose();return;} if(["vukModAdminModal","vukModReportModal","vukModStatusModal"].includes(id)){vmClose(id);return;} if(id==="vukBadgeApplyModal"){vukCloseBadgeApply();return;}if(id==="vukBadgeModal"){vukBadgeClose();return;}if(id==="vukEngagementModal"){vukEngagementClose();return;}if(id==="vukMusicHubModal"){vukCloseMusicHub();return;}if(id==="storyReplyModal"&&vukStoryReplyDraft?.busy)return;if(id==="vukMediaReviewModal"){vukDiscardMediaReview();return;}if(id==="createStoryModal"){if(document.getElementById("publishStoryBtn").disabled)return;vukDiscardMediaReview("story");vukClearStoryMedia();}if(id==="securityModal"){if(vukSecurityBusy)return;vukSecurityClear(true);}if(id==="editPostModal"&&vukEditPostBusy)return; if(id==="createModal"){if(document.getElementById("publishPostBtn").disabled)return;vukDiscardMediaReview("post");if(vukStudioOwner)vukStudioSaveDraft();}document.getElementById(id).classList.add("hidden");if(id==="storyViewersModal"||id==="storyReactionsModal")vukResumeStoryAfterViewers();if(id==="storyReplyModal")vukResumeStoryReply();if(id==="storyCollectionModal")vukCloseStoryCollection(); }
 function fillRegionSelect(id, selected, includeAll = true) {
   const sel = document.getElementById(id);
   if (!sel) return;
@@ -6550,7 +6592,7 @@ let vpModerationStoryId=null;
 let vpState=null,vpModalTab="settings",vpModalBusy=false,vpModalSeq=0,vpProfileSeq=0,vpChatSeq=0,vpCommentSeq=0;
 function vpEnsure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vpState?.owner!==owner)vpState={owner,data:{...VP_DEFAULT},checked:false,loading:null,access:new Map()};return vpState;}
 function vpCurrent(s){return s&&vpState===s&&state.user?.handle===s.owner;}
-function vpReset(){vs317Close();cpReset();vrReset();vcReset();vm310Reset();vgReset();vukPushReset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
+function vpReset(){vm318Close();vm318StopPlaying();vs317Close();cpReset();vrReset();vcReset();vm310Reset();vgReset();vukPushReset();vpState=null;vpModalBusy=false;vpModalSeq++;vpProfileSeq++;vpChatSeq++;vpCommentSeq++;vpEl("vukPrivacyModal")?.classList.add("hidden");vpEl("vpRows")?.replaceChildren();}
 function vpError(e){const m=String(e?.message||"");return m.includes("VUK_PRIV_BLOCKED")?"Цей акаунт недоступний.":m.includes("VUK_PRIV_MESSAGE")?"Користувач обмежив повідомлення.":m.includes("VUK_PRIV_STORY_REPLY")?"Користувач обмежив відповіді на сторіс.":m.includes("VUK_PRIV_REQUEST")?"Заявку вже розглянуто або скасовано.":m.includes("VUK_PRIV_TARGET")?"Підтверджений акаунт не знайдено.":m.includes("VUK_PRIV_LIMIT")?"Забагато відкритих заявок.":m.includes("VUK_ACCOUNT_RESTRICTED")?"На акаунті діють обмеження.":"Не вдалося виконати дію. Перевір з’єднання й повтори."}
 async function vpRpc(name,args={}){const res=await vukTimedDataQuery(sb.rpc(name,args));if(res.error)throw res.error;return res.data;}
 function vpApply(s,d){if(!vpCurrent(s)||!d)return;const old=JSON.stringify(s.data),changed=old!==JSON.stringify({...VP_DEFAULT,...d});s.data={...VP_DEFAULT,...d};s.checked=true;if(changed)s.access.clear();vpEl("vpSettingsSub").textContent=(s.data.private?"Закритий акаунт":"Відкритий акаунт")+(s.data.incoming.length?" · Заявки: "+s.data.incoming.length:"");if(changed){refreshVukSearchButtons();vpRefreshProfileFollowButtons();if(!vpEl("vukPrivacyModal").classList.contains("hidden")&&!vpModalBusy&& !["settings","communication","muted"].includes(vpModalTab))vpRender();}return changed;}
@@ -7095,6 +7137,7 @@ function openVukPost(id){
   trackPostView(p.id);
 }
 function closeVukPost(){
+  vm318StopPlaying();
   document.getElementById("vukPostPane").classList.add("hidden");
   const detail=document.getElementById("vukPostDetail");
   detail.querySelector("video")?.pause();
@@ -7430,7 +7473,8 @@ function renderPostCard(p,deferMedia=false) {
         </div>
       </div>
       <div class="post-body">${formatText(p.text)}</div>
-      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" ${vukSecureAttr("src",p.image)} ${vukPreviewUrl(p.image)?vukSecureAttr("poster",vukPreviewUrl(p.image)):""} controls playsinline muted preload="none"></video>` : vukGalleryMarkup(p,deferMedia)}</div>` : ""}
+      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" ${p.soundtrack&&vukSecurePath(p.image)?'crossorigin="anonymous"':""} ${vukSecureAttr("src",p.image)} ${vukPreviewUrl(p.image)?vukSecureAttr("poster",vukPreviewUrl(p.image)):""} controls playsinline muted preload="none"></video>` : vukGalleryMarkup(p,deferMedia)}</div>` : ""}
+      ${vm318Credit(p)}
       ${cpDecor(p)}
       ${p.poll ? `<div class="post-body vuk-poll-body">${renderPoll(p)}</div>` : ""}
       ${p.poll || String(p.text || "").length>55 || String(p.text || "").split("\n").length>2 ? `<button type="button" class="vuk-feed-more" data-vuk-post="${escapeHtml(p.id)}">${p.poll ? "Відкрити опитування" : "Читати далі"} ›</button>` : ""}
@@ -7515,7 +7559,7 @@ function vukWatchFeedViews(list){
   vukSyncFeedObserver(vukFeedObserver,vukFeedViewObserved,desired);
 }
 function vukFeedSignature(p){
-  return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.reposts,p.reposted,vukEngagementReady(p),vukEngagementBusy(p),cpMetaSig(p),p.type];
+  return [p.author,p.handle,p.time,p.city,p.region,p.color,p.text,p.image,p.likes,p.views,p.liked,p.saved,(p.comments||[]).length,JSON.stringify(p.poll||null),getUserAvatarUrl(p.handle),p.reposts,p.reposted,vukEngagementReady(p),vukEngagementBusy(p),cpMetaSig(p),JSON.stringify(p.soundtrack||null),p.type];
 }
 let vukFeedResizeObserver=null,vukFeedStoryObserved=null,vukFeedFirstObserved=null;
 function vukFirstPhotoLimit(pageHeight,storyHeight,cardHeight,mediaHeight){
@@ -7648,7 +7692,7 @@ function renderVukVideoCard(v){
     const isVidUrl = vukIsVideo(v);
     return `
     <section class="video-card" data-vuk-video-id="${escapeHtml(v.id)}" style="background:${v.grad || 'linear-gradient(160deg,#003a80,#000)'}">
-      ${isVidUrl ? `<video data-vuk-video-src="${escapeHtml(v.image)}" ${vukPreviewUrl(v.image)?'data-vuk-video-poster="'+escapeHtml(vukPreviewUrl(v.image))+'"':""} playsinline loop muted preload="none" controls onplaying="this.dataset.vukReady=1" onloadeddata="this.dataset.vukReady=1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.dataset.vukReady=1;this.parentElement.querySelector('.vuk-video-wait')?.remove();this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
+      ${isVidUrl ? `<video ${v.soundtrack&&vukSecurePath(v.image)?'crossorigin="anonymous"':""} data-vuk-video-src="${escapeHtml(v.image)}" ${vukPreviewUrl(v.image)?'data-vuk-video-poster="'+escapeHtml(vukPreviewUrl(v.image))+'"':""} playsinline loop muted preload="none" controls onplaying="this.dataset.vukReady=1" onloadeddata="this.dataset.vukReady=1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;" onerror="this.dataset.vukReady=1;this.parentElement.querySelector('.vuk-video-wait')?.remove();this.style.display='none';this.parentElement.querySelector('.video-overlay').insertAdjacentHTML('afterbegin','<div style=\\'color:#ef4444;font-size:12px;margin-bottom:6px;\\'>⚠️ Відеофайл недоступний або видалений</div>')"></video>` : ""}
       ${isVidUrl ? '<span class="vuk-video-wait">Завантаження…</span>' : ""}
       <div class="video-overlay">
         <div class="profile-clickable" onclick="openUserProfile('${escapeHtml(v.handle)}')" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -7657,7 +7701,7 @@ function renderVukVideoCard(v){
         </div>
         ${cpDecor(v)}
         <div style="font-size:14px;line-height:1.45;">${formatText(v.text)}</div>
-        <div class="music-pill">🎵 ${escapeHtml(v.music || "Оригінальний звук ВУК")}</div>
+        ${vm318Credit(v,true)}
       </div>
       <div class="video-rail">
         ${vukEngagementMarkup(v,"like",true)}
@@ -7683,7 +7727,7 @@ function vukEngagementRow(r,old=null){
   const legacyLikes=Math.max(0,Number(r.likes)||0);
   const keep=old&&vukEngagementReady(old);
   return {id:r.id,type:r.type,author:r.author,handle:r.handle,city:r.city,region:r.region,color:r.color||"#0057B7",grad:r.grad||"linear-gradient(160deg,#003a80 0%,#0a192f 55%,#000000 100%)",
-    music:r.music||"Оригінальний звук ВУК",time:formatAgo(r.created_at),createdAt:r.created_at,text:r.text,image:r.image||null,legacyLikes,
+    music:r.music||"Оригінальний звук ВУК",soundtrack:vm318Normalize(r.soundtrack),time:formatAgo(r.created_at),createdAt:r.created_at,text:r.text,image:r.image||null,legacyLikes,
     likes:keep?old.likes:0,reposts:keep?old.reposts:0,liked:keep?old.liked:false,reposted:keep?old.reposted:false,engagementReady:!!keep,engagementOwner:keep?old.engagementOwner:null,
     views:r.views||0,saved:state.savedIds.has(r.id),comments:Array.isArray(r.comments)?r.comments:[],poll:vukPollForRow(r,old),pollOwner:old&&old.pollOwner===state.user?.handle?old.pollOwner:null};
 }
@@ -8070,6 +8114,7 @@ function vukStudioRelease(){
   vukStudioItems=[];vukStudioIndex=0;
 }
 function vukStudioSetType(type,clearIncompatible=true){
+  const oldType=state.createType;
   type=type==="video"?"video":"post";
   if(clearIncompatible&&vukStudioItems.length&&(!!vukVideoMime(vukStudioItems[0].file)!==(type==="video"))){
     if(!confirm("Змінити тип публікації та очистити вибрані файли?"))return;
@@ -8078,13 +8123,14 @@ function vukStudioSetType(type,clearIncompatible=true){
   state.createType=type;
   document.getElementById("typePostBtn").classList.toggle("active",type==="post");
   document.getElementById("typeVideoBtn").classList.toggle("active",type==="video");
-  document.getElementById("createMusic").classList.toggle("hidden",type!=="video");
+  if(clearIncompatible&&oldType!==type)document.getElementById("createMusic").value="";vm318StudioSync();
   const input=document.getElementById("createPhotoInput");input.accept=type==="video"?"video/*,.mp4,.mov,.m4v,.webm,.3gp,.3g2":"image/*";input.multiple=type==="post";
   document.getElementById("vukPickMediaText").textContent=type==="video"?"Обрати відео (до 50 МіБ)":"Обрати фото (до 10)";
   vukStudioRender();
 }
 function vukStudioEditable(item){return item&&["image/jpeg","image/png","image/webp"].includes(item.file.type);}
 function vukStudioRender(){
+  vm318StudioSync();
   const pr=document.getElementById("createPhotoPreview"),actions=document.getElementById("mediaActionsRow"),pick=document.getElementById("pickMediaLabel");
   const has=vukStudioItems.length>0;
   pr.classList.toggle("hidden",!has);actions.classList.toggle("hidden",!has);pick.classList.toggle("hidden",has);
@@ -8343,7 +8389,8 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
   if(vukStudioBusy||!state.user||vukStudioOwner!==vukStudioGetOwner())return;
   if(vukPendingMedia?.kind==="post")return toast("Підтвердь або скасуй вибір файлів");
   const owner=vukStudioGetOwner(),author={...state.user},type=state.createType,fields=Object.fromEntries(vukStudioFields.map(id=>[id,document.getElementById(id).value.trim()]));
-  const text=fields.createText,o1=fields.pollOpt1,o2=fields.pollOpt2,items=[...vukStudioItems];
+  const text=fields.createText,o1=fields.pollOpt1,o2=fields.pollOpt2,items=[...vukStudioItems],draftSound=vm318Draft();
+  if(draftSound&&!items.length)return toast("Додай фото або відео для музики");
   let scheduleAt;try{scheduleAt=cpScheduleTime(fields.cpScheduleTime);}catch(e){return toast(cpError(e));}
   if((o1&&!o2)||(!o1&&o2))return toast("Додай обидва варіанти опитування");
   if(type==="video"&&(!items.length||!vukVideoMime(items[0].file)))return toast("Спочатку обери відео");
@@ -8356,6 +8403,7 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
   vukStudioUploadUi(0,0,"Підготовка…");
   try{
     btn.textContent="Підготовка…";
+    let soundtrack=null;try{soundtrack=await vm318CheckDraft(draftSound,type,owner);}catch(e){errorDetail="Музика недоступна для цього формату. Обери інший трек або прибери музику.";throw e;}
     if(!vukStudioPostId)vukStudioPostId="p"+Date.now()+Math.random().toString(36).slice(2,5);
     // Saving a large local draft must not indefinitely block the network upload.
     vukStudioSaveDraft().catch(()=>{});
@@ -8380,7 +8428,7 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
     }
     btn.textContent="Публікація…";vukStudioUploadUi(0,0,"Зберігаю публікацію…");
     const chosenRegion=fields.createRegion;
-    const newPost={id:vukStudioPostId,type,author:author.name,handle:author.handle,city:author.city||chosenRegion,region:chosenRegion,color:"#0057B7",grad:"linear-gradient(160deg,#0057B7 0%,#091529 60%,#000000 100%)",music:fields.createMusic||"Оригінальний звук ВУК",time:"щойно",createdAt:new Date().toISOString(),text,image:vukPackGallery(urls),likes:0,views:0,liked:false,saved:false,comments:[],poll:o1&&o2?{options:[{text:o1,votes:0},{text:o2,votes:0}],votedIndex:null}:null};
+    const newPost={id:vukStudioPostId,type,author:author.name,handle:author.handle,city:author.city||chosenRegion,region:chosenRegion,color:"#0057B7",grad:"linear-gradient(160deg,#0057B7 0%,#091529 60%,#000000 100%)",music:soundtrack?.title||"Оригінальний звук ВУК",soundtrack,time:"щойно",createdAt:new Date().toISOString(),text,image:vukPackGallery(urls),likes:0,views:0,liked:false,saved:false,comments:[],poll:o1&&o2?{options:[{text:o1,votes:0},{text:o2,votes:0}],votedIndex:null}:null};
     if(owner!==vukStudioGetOwner())throw new Error("account");
     if(scheduleAt){
       try{await cpScheduleAdd(newPost,scheduleAt);}catch(e){errorDetail=cpError(e);throw e;}
@@ -8405,6 +8453,208 @@ document.getElementById("publishPostBtn").addEventListener("click",async()=>{
     vukStudioSaveDraft().catch(()=>{});toast(message);
   }finally{if(vukStudioBusy)vukStudioLock(false);btn.innerHTML=originalLabel;if(!cpEl("cpScheduleTime").value&&btn.textContent.trim()==="Запланувати")btn.textContent="Опублікувати";}
 });
+
+/* VUK 3.18.0 — scoped catalog sounds and explicit synchronized playback. */
+let vm318Session=null,vm318Seq=0,vm318Timer=null,vm318PreviewState=null,vm318Playing=null;
+const vm318El=id=>document.getElementById(id);
+function vm318Normalize(s){
+ if(!s||s.kind!=="library"||!/^vuk-[a-z0-9-]{1,48}$/.test(s.ref)||typeof s.title!=="string"||!s.title)return null;
+ const nums=[s.start,s.seconds,s.volume,s.original_volume];if(!nums.every(x=>typeof x==="number"&&Number.isFinite(x))||s.start<0||s.seconds<1||s.seconds>60||s.volume<0||s.volume>100||s.original_volume<0||s.original_volume>100)return null;
+ return {kind:"library",ref:s.ref,title:[...s.title].slice(0,100).join(""),start:s.start,seconds:s.seconds,volume:s.volume,original_volume:s.original_volume,keep_original:s.original_volume>0};
+}
+function vm318Draft(){try{return vm318Normalize(JSON.parse(vm318El("createMusic").value));}catch(e){return null;}}
+function vm318WriteDraft(s){vm318El("createMusic").value=s?JSON.stringify(s):"";vm318StudioSync();vukStudioQueueDraft();}
+function vm318StudioSync(){const d=vm318Draft(),b=vm318El("vm318Add");if(b){b.textContent=d?"♫ "+d.title:"♫ Додати музику";vm318El("vm318Remove").classList.toggle("hidden",!d);}}
+function vm318Fits(t,d,kind){return !!t&&d?.ref===t.id&&(kind==="video"?t.reels:t.posts)&&d.seconds<=Math.min(Number(t.seconds),kind==="video"?60:15)&&d.start+d.seconds<=Number(t.duration_seconds);}
+async function vm318CheckDraft(d,kind,owner){if(!d)return null;const info=await vpRpc("vuk_music_detail_318",{p_ref:d.ref,p_offset:0});if(owner!==vukStudioGetOwner()||!vm318Fits(info?.track,d,kind))throw Error("VUK_MUSIC_UNAVAILABLE");return {...d,title:vukMusicTitle(info.track),original_volume:kind==="video"?d.original_volume:0,keep_original:kind==="video"&&d.original_volume>0};}
+function vm318Current(s,seq){return !!s&&vm318Session===s&&s.owner===state.user?.handle&&!vm318El("vm318Modal").classList.contains("hidden")&&(seq===undefined||seq===vm318Seq);}
+function vm318StopPreview(){const p=vm318PreviewState;vm318PreviewState=null;if(p){vukMusicStopSource(p);if(p.video){p.video.pause();vukMusicMixVideo(p.video,100);p.video.muted=true;}if(p.button?.isConnected)p.button.textContent="▶ Прослухати";}}
+function vm318Close(){++vm318Seq;clearTimeout(vm318Timer);vm318StopPreview();vm318Session=null;vm318El("vm318Modal")?.classList.add("hidden");vm318El("vm318Body")?.replaceChildren();}
+function vm318Notice(msg){return '<p class="vm318-note">'+escapeHtml(msg)+'</p>';}
+function vm318Open(mode="browse",kind="all",track=null){
+ if(!state.user)return toast("Спочатку увійди до ВУК");
+ vm318Close();vm318StopPlaying();vs317Close();if(!vm318El("vukMusicHubModal").classList.contains("hidden"))vukCloseMusicHub();
+ const s=vm318Session={owner:state.user.handle,mode,kind,query:"",tab:"popular",rows:[],more:false,busy:false,track:null,wasStudio:mode==="studio"};
+ vm318El("vm318Modal").classList.remove("hidden");
+ if(track&&mode==="studio"){vm318Choose(s,track);return;}
+ if(mode==="detail"){vm318Detail(s,kind);return;}
+ vm318El("vm318Title").textContent=mode==="admin"?"Права на музику":mode==="studio"?"Музика публікації":"Звуки ВУК";
+ vm318Load(s);
+ if(mode==="browse")vpRpc("vuk_music_can_moderate").then(x=>{if(vm318Current(s)&&x===true){s.canAdmin=true;vm318El("vm318Admin").classList.remove("hidden");}}).catch(()=>{});
+}
+function vm318Header(s){
+ const isList=["browse","studio","admin"].includes(s.mode);
+ vm318El("vm318Controls").classList.toggle("hidden",!isList);
+ vm318El("vm318Tabs").classList.toggle("hidden",s.mode==="admin");
+ vm318El("vm318Admin").classList.toggle("hidden",!(s.canAdmin&&s.mode==="browse"));
+ vm318El("vm318Query").value=s.query||"";
+ vm318El("vm318Tabs").querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.vm318Tab===s.tab);b.setAttribute("aria-pressed",String(b.dataset.vm318Tab===s.tab));});
+}
+function vm318Fav(id){const ids=vukMusicFavorites();if(ids.has(id))ids.delete(id);else ids.add(id);lsSet("vuk_music_favorites_"+String(state.user?.handle||"").toLowerCase(),[...ids]);}
+function vm318TrackMarkup(t,admin=false){
+ const id=escapeHtml(t.id),favorite=vukMusicFavorites().has(t.id);
+ return '<div class="vm318-row"><button type="button" class="vm318-track" data-vm318-track="'+id+'"><span class="vm318-disc">♫</span><span><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+' · '+vukMusicTime(t.duration_seconds)+'</small><small>'+(admin?(t.posts?"Пости ✓":"Пости —")+" · "+(t.reels?"Рілси ✓":"Рілси —"):Number(t.uses||0)+" відкритих публікацій")+'</small></span></button>'+(admin?'':'<button type="button" class="vm318-fav" data-vm318-fav="'+id+'" aria-label="'+(favorite?'Прибрати з обраного':'Зберегти звук')+'" aria-pressed="'+favorite+'">'+(favorite?'♥':'♡')+'</button>')+'</div>';
+}
+function vm318Render(s){
+ if(!vm318Current(s))return;
+ vm318Header(s);
+ const body=vm318El("vm318Body");
+ if(s.error){body.innerHTML=vm318Notice("Не вдалося завантажити. Перевір з’єднання.")+'<button type="button" class="pill-btn" data-vm318-retry>Повторити</button>';return;}
+ if(s.busy&&!s.rows.length){body.innerHTML=vm318Notice("Завантаження…");return;}
+ let html="";
+ if(s.mode==="admin")html+=vm318Notice("Дозволяй лише формати, на які отримано права від правовласника.");
+ if(!s.rows.length)html+=vm318Notice(s.tab==="saved"?"Немає збережених звуків.":s.query?"Нічого не знайдено.":s.mode==="admin"?"Немає схвалених треків.":"Каталог поки порожній. Треки з’являться після погодження прав.");
+ else html+=s.rows.filter(vukMusicValidTrack).map(t=>vm318TrackMarkup(t,s.mode==="admin")).join("");
+ if(s.more)html+='<button type="button" class="pill-btn" data-vm318-more '+(s.busy?'disabled':'')+'>Показати ще</button>';
+ if(s.mode!=="admin"&&!s.rows.length)html+='<button type="button" class="pill-btn" data-vm318-catalog>Запропонувати власну музику</button>';
+ body.innerHTML=html;
+}
+async function vm318Load(s,append=false){
+ if(!vm318Current(s)||append&&(s.busy||!s.more))return;
+ clearTimeout(vm318Timer);vm318StopPreview();const seq=++vm318Seq;
+ if(!append){s.rows=[];s.more=false;}s.error=false;s.busy=true;vm318Render(s);
+ try{
+   const refs=s.tab==="saved"?[...vukMusicFavorites()].slice(0,200):null;
+   const data=refs?.length===0?{items:[],more:false}:await vpRpc("vuk_music_catalog_318",{p_kind:s.mode==="admin"?"admin":s.kind,p_query:s.query,p_offset:append?s.rows.length:0,p_refs:refs});
+   if(!vm318Current(s,seq))return;if(!Array.isArray(data?.items))throw Error("catalog");
+   s.rows=append?[...s.rows,...data.items]:data.items;s.more=!!data.more;
+ }catch(e){if(vm318Current(s,seq))s.error=true;}finally{if(vm318Current(s,seq)){s.busy=false;vm318Render(s);}}
+}
+function vm318Choose(s,t){
+ if(!vm318Current(s)||!vukMusicValidTrack(t))return;
+ if(s.mode==="admin"){s.mode="policy";s.track=t;vm318Header(s);vm318El("vm318Title").textContent="Дозволи на трек";
+ vm318El("vm318Body").innerHTML='<div class="vm318-selected"><span class="vm318-disc">♫</span><div><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+'</small></div></div><label class="vm318-check"><input type="checkbox" id="vm318AllowPost" '+(t.posts?'checked':'')+'> Публікації з фото</label><label class="vm318-check"><input type="checkbox" id="vm318AllowReel" '+(t.reels?'checked':'')+'> Рілси та відео</label><label class="vm318-range">Максимум секунд <input type="number" id="vm318Max" min="1" max="60" value="'+Number(t.seconds||15)+'"></label><label class="vm318-range">Підтвердження прав на ці формати<textarea class="textarea" id="vm318Rights" maxlength="2000" placeholder="Хто надав дозвіл, умови або номер угоди"></textarea></label><button class="btn-full" type="button" data-vm318-policy>Зберегти дозволи</button><button class="pill-btn" type="button" data-vm318-back>Назад</button>';
+ return;}
+ if(s.mode==="browse"){vm318Detail(s,t.id);return;}
+ if(!(s.kind==="video"?t.reels:t.posts))return toast("Цей формат не дозволено");
+ ++vm318Seq;s.mode="edit";s.track=t;const d=vm318Draft();
+ const vid=vm318El("createPhotoPreview")?.querySelector("video");
+ const cap=Math.max(1,Math.floor(Math.min(t.duration_seconds,t.seconds,s.kind==="video"?60:15,s.kind==="video"&&Number.isFinite(vid?.duration)&&vid.duration>=1?vid.duration:60)));
+ s.cap=cap;s.edit=d?.ref===t.id&&vm318Fits(t,d,s.kind)?{...d,seconds:Math.min(cap,d.seconds)}:{kind:"library",ref:t.id,title:vukMusicTitle(t),start:0,seconds:Math.min(15,cap),volume:70,original_volume:s.kind==="video"?100:0};
+ vm318Header(s);vm318El("vm318Title").textContent="Фрагмент музики";
+ const video=s.kind==="video"&&vukStudioItems[0]?.url?'<video id="vm318LocalVideo" src="'+escapeHtml(vukStudioItems[0].url)+'" playsinline muted preload="metadata"></video>':"";
+ vm318El("vm318Body").innerHTML='<div class="vm318-selected"><span class="vm318-disc">♫</span><div><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+'</small></div></div>'+video+'<label class="vm318-range"><span>Фрагмент <output id="vm318LengthOut"></output></span><input id="vm318Length" type="range" min="1" max="'+cap+'" step="1"></label><label class="vm318-range"><span>Початок <output id="vm318StartOut"></output></span><input id="vm318Start" type="range" min="0" step="0.5"></label><label class="vm318-range"><span>Музика <output id="vm318VolumeOut"></output></span><input id="vm318Volume" type="range" min="0" max="100" step="5"></label>'+(s.kind==="video"?'<label class="vm318-range"><span>Оригінальний звук відео <output id="vm318OriginalOut"></output></span><input id="vm318Original" type="range" min="0" max="100" step="5"></label>':"")+'<button class="pill-btn" type="button" data-vm318-preview>▶ Прослухати</button><button class="btn-full" type="button" data-vm318-apply>Додати до публікації</button><button class="pill-btn" type="button" data-vm318-back>Обрати іншу пісню</button>';
+ vm318EditSync(s);
+ for(const id of ["vm318Length","vm318Start","vm318Volume","vm318Original"]){const input=vm318El(id);if(input)input.oninput=()=>{vm318StopPreview();s.edit.seconds=Number(vm318El("vm318Length").value);s.edit.start=Number(vm318El("vm318Start").value);s.edit.volume=Number(vm318El("vm318Volume").value);s.edit.original_volume=Number(vm318El("vm318Original")?.value||0);vm318EditSync(s);};}
+}
+function vm318EditSync(s){
+ const d=s.edit,t=s.track;d.seconds=Math.max(1,Math.min(s.cap,d.seconds));d.start=Math.max(0,Math.min(t.duration_seconds-d.seconds,d.start));
+ const start=vm318El("vm318Start");start.max=String(t.duration_seconds-d.seconds);start.value=String(d.start);
+ vm318El("vm318Length").value=String(d.seconds);vm318El("vm318Volume").value=String(d.volume);
+ vm318El("vm318LengthOut").textContent=d.seconds+" с";vm318El("vm318StartOut").textContent=vukMusicTime(d.start)+" – "+vukMusicTime(d.start+d.seconds);vm318El("vm318VolumeOut").textContent=d.volume+"%";
+ if(vm318El("vm318Original")){vm318El("vm318Original").value=String(d.original_volume);vm318El("vm318OriginalOut").textContent=d.original_volume+"%";}
+}
+async function vm318Preview(s,b){
+ if(!vm318Current(s)||!s.track)return;
+ if(vm318PreviewState){vm318StopPreview();return;}
+ const ctx=vukMusicUnlock(),d=s.mode==="edit"?{...s.edit}:{start:0,seconds:Math.min(12,s.track.seconds,s.track.duration_seconds),volume:70,original_volume:0};if(!ctx)return toast("Звук недоступний");
+ const p=vm318PreviewState={button:b,video:vm318El("vm318LocalVideo"),buffer:null};b.textContent="Завантаження…";
+ try{
+ p.buffer=await vukMusicLoad(s.track);if(vm318PreviewState!==p||!vm318Current(s))return;
+ if(ctx.state!=="running")await ctx.resume();
+ if(vm318PreviewState!==p||!vm318Current(s))return;
+ if(p.video){p.video.currentTime=0;vukMusicMixVideo(p.video,d.original_volume);p.video.play().catch(()=>{});}
+ if(!vukMusicPlaySource(p,d.start,d.seconds,d.volume,()=>{if(vm318PreviewState===p)vm318StopPreview();}))throw Error("audio");
+ b.textContent="■ Зупинити";
+ }catch(e){if(vm318PreviewState===p){vm318StopPreview();toast("Не вдалося прослухати трек.");}}
+}
+async function vm318Detail(s,id,append=false){
+ if(!vm318Current(s)||append&&s.busy)return;
+ vm318StopPreview();const seq=++vm318Seq;s.mode="detail";s.ref=id;s.busy=true;if(!append)s.rows=[];
+ vm318Header(s);vm318El("vm318Title").textContent="Сторінка звуку";
+ if(!append)vm318El("vm318Body").innerHTML=vm318Notice("Завантаження…");
+ try{
+ const data=await vpRpc("vuk_music_detail_318",{p_ref:id,p_offset:append?s.rows.length:0});
+ if(!vm318Current(s,seq))return;
+ if(!vukMusicValidTrack(data?.track))throw Error("unavailable");
+ s.track=data.track;s.rows=append?[...s.rows,...data.items]:data.items;s.more=!!data.more;
+ vm318DetailDraw(s);
+ }catch(e){if(vm318Current(s,seq))vm318El("vm318Body").innerHTML=vm318Notice("Звук недоступний або його дозвіл закінчився.")+'<button class="pill-btn" type="button" data-vm318-back>До каталогу</button>';}finally{if(vm318Current(s,seq))s.busy=false;}
+}
+function vm318DetailDraw(s){
+ const t=s.track,fav=vukMusicFavorites().has(t.id);
+ vm318El("vm318Body").innerHTML='<div class="vm318-selected"><span class="vm318-disc">♫</span><div><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist)+' · '+vukMusicTime(t.duration_seconds)+'</small></div></div><div class="vm318-actions"><button class="pill-btn" type="button" data-vm318-preview>▶ Прослухати</button><button class="pill-btn" type="button" data-vm318-fav="'+escapeHtml(t.id)+'">'+(fav?'♥ В обраному':'♡ В обране')+'</button></div>'+(t.reels?'<button type="button" class="btn-full" data-vm318-use="video">Використати в рілсі</button>':"")+(t.posts?'<button type="button" class="pill-btn" data-vm318-use="post">Додати до поста</button>':"")+'<strong class="vm318-heading">Публікації з цим звуком</strong>'+(s.rows.length?s.rows.map(r=>'<button type="button" class="vm318-post" data-vm318-post="'+escapeHtml(r.id)+'"><strong>'+escapeHtml(r.author||r.handle)+'</strong><small>'+(r.type==="video"?"Рілс":"Пост")+' · @'+escapeHtml(r.handle)+'</small><span>'+escapeHtml(r.excerpt||"Медіапублікація")+'</span></button>').join(""):vm318Notice("Ще немає відкритих публікацій з цим звуком."))+(s.more?'<button type="button" class="pill-btn" data-vm318-more>Показати ще</button>':"")+'<button class="pill-btn" type="button" data-vm318-back>До каталогу</button>';
+}
+async function vm318OpenRelated(s,id,b){const seq=vm318Seq;b.disabled=true;try{const row=await vpRpc("vuk_search_post_317",{p_id:id});if(!vm318Current(s,seq))return;if(!row?.id)throw Error("private");const old=state.posts.find(p=>String(p.id)===String(id));if(old)Object.assign(old,vukEngagementRow(row,old));else{const p=vukEngagementRow(row);p.vukExtraPost=true;state.posts.push(p);}vm318Close();openVukPost(id);vukRefreshPostEngagement([id]);}catch(e){if(vm318Current(s,seq))toast("Публікація недоступна.");}finally{b.disabled=false;}}
+async function vm318Use(s,kind){
+ if(!vm318Current(s)||!(kind==="video"?s.track.reels:s.track.posts))return;
+ const track=s.track,owner=s.owner;vm318Close();await vukStudioOpen();
+ if(owner!==state.user?.handle||vm318El("createModal").classList.contains("hidden")||vukStudioBusy)return;
+ vukStudioSetType(kind);if(state.createType!==kind)return;vm318Open("studio",kind,track);
+}
+function vm318Credit(p,reel=false){
+ const d=vm318Normalize(p.soundtrack);
+ if(!d)return reel?'<div class="music-pill">♫ '+escapeHtml(p.music||"Оригінальний звук ВУК")+'</div>':"";
+ return '<div class="vm318-credit '+(reel?'vm318-reel-credit':'')+'"><button type="button" data-vm318-ref="'+escapeHtml(d.ref)+'">♫ '+escapeHtml(d.title)+'</button><button type="button" data-vm318-play="'+escapeHtml(p.id)+'" aria-label="Увімкнути музику">▶</button></div>';
+}
+function vm318StopPlaying(){
+ const p=vm318Playing;vm318Playing=null;if(!p)return;
+ vukMusicStopSource(p);p.observer?.disconnect();clearInterval(p.timer);
+ if(p.video){for(const [event,fn] of p.listeners||[])p.video.removeEventListener(event,fn);vukMusicMixVideo(p.video,p.previousVolume*100);p.video.muted=p.previousMuted;}
+ if(p.button?.isConnected){p.button.textContent="▶";p.button.setAttribute("aria-label","Увімкнути музику");}
+}
+function vm318PlaybackCurrent(p){return vm318Playing===p&&state.user?.handle===p.owner&&!document.hidden&&p.card.isConnected&&(p.card.getClientRects().length>0);}
+function vm318SyncPlayback(p,force=false){
+ if(!vm318PlaybackCurrent(p)){if(vm318Playing===p)vm318StopPlaying();return;}
+ const v=p.video;if(!v||!p.buffer)return;
+ if(v.paused||v.seeking||v.readyState<2||v.playbackRate!==1||v.currentTime>=p.d.seconds){vukMusicStopSource(p);return;}
+ const time=v.currentTime,now=vukMusicContext.currentTime;
+ if(p.source&&!force&&Math.abs((p.anchorVideo+now-p.anchorTime)-time)<.35)return;
+ p.anchorVideo=time;p.anchorTime=now;
+ vukMusicPlaySource(p,p.d.start+time,p.d.seconds-time,p.d.volume,()=>{});
+}
+async function vm318PlayPost(b,id){
+ const card=b.closest(".post-card,.video-card"),post=state.posts.find(x=>String(x.id)===String(id)),d=vm318Normalize(post?.soundtrack);
+ if(!card||!d||!state.user)return;
+ if(vm318Playing?.card===card){vm318StopPlaying();return;}
+ vm318StopPlaying();vm318StopPreview();const ctx=vukMusicUnlock();if(!ctx)return toast("Звук недоступний");
+ const video=card.querySelector("video"),p=vm318Playing={owner:state.user.handle,card,button:b,d,video,previousVolume:video?.volume??1,previousMuted:video?.muted??true,listeners:[],buffer:null};
+ b.textContent="…";
+ try{
+ const data=await vpRpc("vuk_music_detail_318",{p_ref:d.ref,p_offset:0});
+ if(!vm318PlaybackCurrent(p)){if(vm318Playing===p)vm318StopPlaying();return;}if(!vm318Fits(data?.track,d,post.type))throw Error("rights");
+ p.buffer=await vukMusicLoad(data.track);if(!vm318PlaybackCurrent(p)){if(vm318Playing===p)vm318StopPlaying();return;}
+ if(ctx.state!=="running")await ctx.resume();if(!vm318PlaybackCurrent(p)){if(vm318Playing===p)vm318StopPlaying();return;}
+ if(d.start+d.seconds>p.buffer.duration+.15)throw Error("length");
+ if("IntersectionObserver" in window){p.observer=new IntersectionObserver(es=>{if(es.some(x=>!x.isIntersecting||x.intersectionRatio<.15)&&vm318Playing===p)vm318StopPlaying();},{threshold:[0,.15]});p.observer.observe(card);}
+ p.timer=setInterval(()=>{if(!vm318PlaybackCurrent(p))vm318StopPlaying();else {const control=p.card.querySelector("[data-vm318-play]");if(control&&control!==p.button){p.button=control;control.textContent="■";control.setAttribute("aria-label","Вимкнути музику");}if(p.video)vm318SyncPlayback(p);}},240);
+ if(video){
+   vukMusicMixVideo(video,d.original_volume);
+   const bind=(name,fn)=>{video.addEventListener(name,fn);p.listeners.push([name,fn]);};
+   for(const event of ["pause","waiting","seeking","ended"])bind(event,()=>vukMusicStopSource(p));
+   for(const event of ["playing","seeked","ratechange","play"])bind(event,()=>vm318SyncPlayback(p,true));
+   if(video.currentTime>=d.seconds)video.currentTime=0;
+   if(video.paused)video.play().catch(()=>{});else vm318SyncPlayback(p,true);
+ }else if(!vukMusicPlaySource(p,d.start,d.seconds,d.volume,()=>{if(vm318Playing===p)vm318StopPlaying();}))throw Error("play");
+ b.textContent="■";b.setAttribute("aria-label","Вимкнути музику");
+ }catch(e){if(vm318Playing===p){vm318StopPlaying();toast("Звук недоступний або дозвіл відкликано.");}}
+}
+vm318El("vm318Add").onclick=()=>vm318Open("studio",state.createType);
+vm318El("vm318Remove").onclick=()=>vm318WriteDraft(null);
+vm318El("vm318Query").oninput=e=>{const s=vm318Session;if(!vm318Current(s))return;s.query=e.target.value.trim();++vm318Seq;clearTimeout(vm318Timer);vm318Timer=setTimeout(()=>vm318Load(s),280);};
+vm318El("vm318Admin").onclick=()=>vm318Open("admin","admin");
+vm318El("vm318Modal").addEventListener("click",async e=>{
+ const s=vm318Session,b=e.target.closest("button");if(!b||!vm318Current(s))return;const d=b.dataset;
+ if(d.vm318Tab!==undefined){s.tab=d.vm318Tab;vm318Load(s);return;}
+ if(d.vm318Retry!==undefined){vm318Load(s);return;}
+ if(d.vm318More!==undefined){if(s.mode==="detail")vm318Detail(s,s.ref,true);else vm318Load(s,true);return;}
+ if(d.vm318Track!==undefined){const t=s.rows.find(x=>x.id===d.vm318Track);if(t)vm318Choose(s,t);return;}
+ if(d.vm318Fav!==undefined){vm318StopPreview();vm318Fav(d.vm318Fav);if(s.mode==="detail")vm318DetailDraw(s);else if(s.tab==="saved")vm318Load(s);else vm318Render(s);return;}
+ if(d.vm318Preview!==undefined){vm318Preview(s,b);return;}
+ if(d.vm318Back!==undefined){const mode=s.mode==="policy"?"admin":s.mode==="edit"?"studio":"browse";vm318Open(mode,mode==="admin"?"admin":mode==="studio"?s.kind:"all");return;}
+ if(d.vm318Catalog!==undefined){vm318Close();openVukMusicHub("new");return;}
+ if(d.vm318Apply!==undefined){const val=vm318Normalize(s.edit);if(!val)return toast("Перевір фрагмент");if(!vm318Fits(s.track,val,s.kind))return toast("Цей фрагмент недоступний");vm318WriteDraft(val);vm318Close();return;}
+ if(d.vm318Use!==undefined){vm318Use(s,d.vm318Use);return;}
+ if(d.vm318Post!==undefined){vm318OpenRelated(s,d.vm318Post,b);return;}
+ if(d.vm318Policy!==undefined){
+   const rights=vm318El("vm318Rights").value.trim(),seconds=Number(vm318El("vm318Max").value);
+   if(rights.length<5||!Number.isInteger(seconds)||seconds<1||seconds>60)return toast("Вкажи підтвердження прав і тривалість 1–60 с");
+   b.disabled=true;try{await vpRpc("vuk_music_scope_set_318",{p_ref:s.track.id,p_posts:vm318El("vm318AllowPost").checked,p_reels:vm318El("vm318AllowReel").checked,p_seconds:seconds,p_rights:rights});if(vm318Current(s)){toast("Дозволи збережено");vm318Open("admin","admin");}}catch(e){if(vm318Current(s))toast("Не вдалося зберегти дозволи");}finally{b.disabled=false;}return;
+ }
+});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vm318-open],[data-vm318-ref],[data-vm318-play]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.vm318Play!==undefined)vm318PlayPost(b,b.dataset.vm318Play);else if(b.dataset.vm318Ref!==undefined)vm318Open("detail",b.dataset.vm318Ref);else vm318Open();},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){vm318StopPlaying();vm318StopPreview();}});
+
 
 // 3.8.27 — server-backed activity, independent from private chat badges.
 const VUK_ACTIVITY_FIELDS="id,actor_handle,kind,post_id,request_id,created_at,read_at";
@@ -10308,6 +10558,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 });
 
 async function logoutUser(){
+  vm318Close();vm318StopPlaying();
   if(vukAuthWorking||vukSecurityBusy)return;
   vukSecurityClear(false);
   try{
@@ -10326,6 +10577,7 @@ async function logoutUser(){
 const vukTabHistory=[];
 let vukGoingBack=false;
 function switchTab(tab) {
+  if(state.tab!==tab)vm318StopPlaying();
   const previousTab=state.tab;
   if(!vukGoingBack&&previousTab!==tab){vukHaptic();vukTabHistory.push(previousTab);if(vukTabHistory.length>30)vukTabHistory.shift();}
   if(previousTab==="video"&&tab!=="video")stopVukVideoPlayback();
@@ -11655,6 +11907,7 @@ function vukCurrentStoryCollection(c){
   return c&&vukStoryCollection===c&&state.user?.handle===c.owner&&!document.getElementById("storyCollectionModal").classList.contains("hidden");
 }
 function openStoryCollection(handle,mode){
+  vm318StopPlaying();
   const owner=state.user?.handle;if(!owner||!sb||!handle||!["archive","highlights"].includes(mode))return;
   if(mode==="archive"&&handle!==owner)return;
   if(getBlockedUsers().has(String(handle).toLowerCase()))return toast("Профіль заблоковано");
@@ -11828,6 +12081,7 @@ function getUserStoryStatus(handle) {
 }
 
 function openStoryByHandle(handle, fallbackName) {
+  vm318StopPlaying();
   const st = getUserStoryStatus(handle);
   if (st.hasStory && st.groupIdx >= 0) {
     openStoryGroup(handle);
@@ -12875,7 +13129,7 @@ function cpScheduleTime(raw){
  if(!raw)return null;const when=new Date(raw);if(!Number.isFinite(when.getTime())||when.getTime()<Date.now()+60000||when.getTime()>Date.now()+90*86400000)throw Error("VUK_CP_SCHEDULE_TIME");return when.toISOString();
 }
 async function cpScheduleAdd(p,at){
- const payload={id:p.id,type:p.type,text:p.text,region:p.region,music:p.music,image:p.image||null,poll:p.poll?{options:p.poll.options.map(o=>({text:o.text}))}:null};
+ const payload={id:p.id,type:p.type,text:p.text,region:p.region,music:p.music,soundtrack:p.soundtrack||null,image:p.image||null,poll:p.poll?{options:p.poll.options.map(o=>({text:o.text}))}:null};
  const data=await cpRpc("schedule",{p_action:"add",p_post:p.id,p_at:at,p_payload:payload});
  if(!data?.ok)throw Error("VUK_CP_SCHEDULE_TIME");return data;
 }
