@@ -2689,7 +2689,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.9.0</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.9.1</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -4197,7 +4197,7 @@ async function uploadAvatarFile(file) {
   if (sb) {
     const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
     const path = `avatars/${Date.now()}_${state.user.handle}.${ext}`;
-    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true, contentType:file.type||undefined,cacheControl:"31536000" });
+    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false, contentType:file.type||undefined,cacheControl:"0" });
     if (!error) {
       const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
       url = data?.publicUrl || null;
@@ -4806,12 +4806,11 @@ function viewAvatar(handle, name) {
   const url=getUserAvatarUrl(handle);
   if(!url){toast("У користувача ще немає фото профілю");return;}
   const modal=document.getElementById("avatarViewerModal"),img=document.getElementById("avatarViewerImg"),status=document.getElementById("avatarViewerStatus");
-  const cached=vukMediaMemoryUrl(vukPublicPhotoUrl(url));
   img.removeAttribute("src");img.style.display="none";
   status.textContent="Завантаження фото…";status.classList.remove("hidden");
   img.onload=()=>{img.style.display="block";status.classList.add("hidden");};
-  img.onerror=()=>{if(img.getAttribute("src")!==url){img.src=url;return;}status.textContent="Не вдалося завантажити фото";img.style.display="none";};
-  img.src=cached||url;modal.classList.remove("hidden");
+  img.onerror=()=>{status.textContent="Не вдалося завантажити фото";img.style.display="none";};
+  modal.classList.remove("hidden");vukSetSecureMedia(img,"src",url,true);
 }
 
 
@@ -5038,11 +5037,109 @@ function vukPreviewImageAttrs(url,defer=false,priority=false){
 // ===== Device-local cache for public Supabase photos. Originals are never changed. =====
 const VUK_MEDIA_CACHE="vuk-public-photo-preview-v1",VUK_MEDIA_MAX_ENTRIES=80,VUK_MEDIA_MAX_BLOB=384*1024;
 const vukMediaMemory=new Map(),vukMediaInFlight=new Map(),vukMediaQueue=[];
+/* VUK 3.9.1 — only canonical references are persisted, never the signed URLs.
+   Every first display requests a short-lived Storage URL using the active user's JWT. */
+const vukSecureLinks=new Map(),vukSecureInFlight=new Map(),vukSecureElements=new WeakMap();
+function vukSecurePath(source){
+  if(typeof source!=="string")return null;
+  try{
+    const url=new URL(source),base=new URL(SUPABASE_URL);
+    const prefix="/storage/v1/object/public/"+STORAGE_BUCKET+"/";
+    if(url.origin!==base.origin||!url.pathname.startsWith(prefix)||url.hash)return null;
+    const path=decodeURIComponent(url.pathname.slice(prefix.length));
+    if(!path||path.includes("\\")||path.split("/").some(x=>!x||x==="."||x==="..")||/[\u0000-\u001f]/.test(path))return null;
+    return path;
+  }catch(e){return null;}
+}
+async function vukSecureUrl(source,force=false){
+  const path=vukSecurePath(source);
+  if(!path)return source;
+  const owner=state.user?.handle,epoch=vukMediaEpoch;
+  if(!owner||!sb)throw new Error("Потрібно увійти в акаунт.");
+  const key=owner+"\n"+path;
+  const cached=vukSecureLinks.get(key);
+  if(!force&&cached&&cached.until>Date.now())return cached.url;
+  if(force)vukSecureLinks.delete(key);
+  if(vukSecureInFlight.has(key))return vukSecureInFlight.get(key);
+  const current=()=>epoch===vukMediaEpoch&&state.user?.handle===owner;
+  let pending;
+  pending=(async()=>{
+    const {data,error}=await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path,300);
+    if(error||!data?.signedUrl)throw new Error("Медіа недоступне.");
+    if(!current())throw new Error("Сеанс змінено.");
+    const signed=new URL(data.signedUrl,SUPABASE_URL);
+    if(signed.origin!==new URL(SUPABASE_URL).origin||!signed.pathname.startsWith("/storage/v1/object/sign/"+STORAGE_BUCKET+"/")||!signed.searchParams.has("token"))throw new Error("Невірне захищене посилання.");
+    vukSecureLinks.set(key,{url:signed.href,until:Date.now()+45000});
+    if(vukSecureLinks.size>150)for(const [k,v] of vukSecureLinks){if(v.until<Date.now()||vukSecureLinks.size>150)vukSecureLinks.delete(k);}
+    return signed.href;
+  })();
+  vukSecureInFlight.set(key,pending);
+  try{return await pending;}finally{if(vukSecureInFlight.get(key)===pending)vukSecureInFlight.delete(key);}
+}
+function vukSecureAttr(attr,source){
+  return (vukSecurePath(source)?"data-vuk-secure-"+attr:attr)+'="'+escapeHtml(source)+'"';
+}
+function vukSetSecureMedia(el,attr,source,force=false){
+  if(!el||!source)return Promise.resolve(false);
+  const path=vukSecurePath(source);
+  if(!path){const old=vukSecureElements.get(el);if(old)delete old[attr];el.setAttribute(attr,source);return Promise.resolve(true);}
+  const owner=state.user?.handle,epoch=vukMediaEpoch;
+  let slots=vukSecureElements.get(el);
+  if(!slots){slots={};vukSecureElements.set(el,slots);}
+  const previous=slots[attr];
+  if(!force&&previous?.source===source&&previous.owner===owner&&previous.epoch===epoch){
+    if(previous.pending)return previous.pending;
+    if(previous.ok&&el.getAttribute(attr)&&Date.now()-previous.at<270000)return Promise.resolve(true);
+  }
+  const job={source,owner,epoch,pending:null,ok:false,at:0};
+  slots[attr]=job;
+  el.setAttribute("data-vuk-secure-bound-"+attr,"1");
+  el.removeAttribute(attr);
+  const current=()=>slots[attr]===job&&state.user?.handle===owner&&epoch===vukMediaEpoch;
+  job.pending=vukSecureUrl(source,force).then(url=>{
+    if(!current())return false;
+    el.setAttribute(attr,url);job.ok=true;job.at=Date.now();return true;
+  }).catch(()=>{
+    if(current()&&attr==="src")el.dispatchEvent(new Event("error"));
+    return false;
+  }).finally(()=>{job.pending=null;});
+  return job.pending;
+}
+function vukBindSecureMedia(root=document,retry=false){
+  const selector="[data-vuk-secure-src],[data-vuk-secure-poster]";
+  const nodes=[...(root.matches?.(selector)?[root]:[]),...(root.querySelectorAll?.(selector)||[])];
+  for(const el of nodes){
+    for(const attr of ["src","poster"]){
+      const source=el.getAttribute("data-vuk-secure-"+attr);
+      if(!source)continue;
+      const before=vukSecureElements.get(el)?.[attr];
+      if(before?.pending||(!retry&&before?.source===source))continue;
+      if(retry&&before?.ok&&el.getAttribute(attr))continue;
+      if(attr==="src"&&el.dataset.vukSecureFallback&&!el.dataset.vukSecureFallbackBound){
+        el.dataset.vukSecureFallbackBound="1";
+        el.addEventListener("error",()=>{const fallback=el.dataset.vukSecureFallback;if(fallback&&el.dataset.vukSecureSrc!==fallback){el.dataset.vukSecureSrc=fallback;vukSetSecureMedia(el,"src",fallback);}});
+      }
+      vukSetSecureMedia(el,attr,source);
+    }
+  }
+}
+function vukClearSecureMedia(){
+  vukSecureLinks.clear();vukSecureInFlight.clear();
+  document.querySelectorAll("[data-vuk-secure-bound-src],[data-vuk-secure-bound-poster]").forEach(el=>{
+    if(el.matches("video,audio"))el.pause();
+    if(el.hasAttribute("data-vuk-secure-bound-src"))el.removeAttribute("src");
+    if(el.hasAttribute("data-vuk-secure-bound-poster"))el.removeAttribute("poster");
+    vukSecureElements.delete(el);
+  });
+}
+
 let vukMediaSlots=0,vukMediaCachePromise=null,vukMediaObserver=null,vukMediaTrimTimer=0,vukMediaEpoch=0;
 function vukPublicPhotoUrl(url){
+  if(vukSecurePath(url))return null; // never cache protected media on disk
   try{const u=new URL(url);return u.origin===new URL(SUPABASE_URL).origin&&u.protocol==="https:"&&u.pathname.startsWith("/storage/v1/object/public/")&&!u.hash?u.href:null;}catch(e){return null;}
 }
 function vukManagedImageAttrs(url,original=null,priority=false,defer=false){
+  if(vukSecurePath(url))return vukSecureAttr("src",url)+(original&&original!==url?' data-vuk-secure-fallback="'+escapeHtml(original)+'"':"");
   const safe=vukPublicPhotoUrl(url);
   if(!safe)return (defer?'data-vuk-src="':'src="')+escapeHtml(url)+'"'+(original&&original!==url?' data-original="'+escapeHtml(original)+'" onerror="this.onerror=null;this.src=this.dataset.original"':'');
   return 'data-vuk-cache-src="'+escapeHtml(safe)+'"'+(original&&original!==url?' data-vuk-original-fallback="'+escapeHtml(original)+'"':'')+(priority?' data-vuk-priority="high"':'')+(defer?' data-vuk-src="'+escapeHtml(url)+'"':'');
@@ -5184,6 +5281,7 @@ function vukMediaActivate(img,high=false){
   });
 }
 function vukBindMedia(root=document){
+  vukBindSecureMedia(root);
   const list=[];
   if(root.matches?.("img[data-vuk-cache-src]"))list.push(root);
   if(root.querySelectorAll)list.push(...root.querySelectorAll("img[data-vuk-cache-src]"));
@@ -5194,6 +5292,7 @@ function vukBindMedia(root=document){
   }
 }
 function initVukMediaCache(){
+  if("caches" in window)caches.delete("vuk-public-photo-preview-v1").catch(()=>{});
   if("IntersectionObserver" in window){
     vukMediaObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&!e.target.hasAttribute("data-vuk-src"))vukMediaActivate(e.target);},{root:null,rootMargin:"240px 0px",threshold:0});
   }
@@ -5201,12 +5300,12 @@ function initVukMediaCache(){
   vukBindMedia();
 }
 async function vukClearMediaCache(){
-  vukMediaEpoch++;vukMediaCachePromise=null;vukMediaInFlight.clear();
+  vukMediaEpoch++;vukClearSecureMedia();vukMediaCachePromise=null;vukMediaInFlight.clear();
   for(const [key,entry] of vukMediaMemory)URL.revokeObjectURL(entry.url);
   vukMediaMemory.clear();
   try{if("caches" in window)await caches.delete(VUK_MEDIA_CACHE);}catch(e){}
   document.querySelectorAll("img[data-vuk-cache-src]").forEach(img=>{img.removeAttribute("src");delete img.dataset.vukMediaState;});
-  vukBindMedia();
+  if(state.user)vukBindMedia();
 }
 const vukProfileMarkupCache=new WeakMap();
 function vukReplaceProfileMarkup(root,markup){
@@ -5214,7 +5313,7 @@ function vukReplaceProfileMarkup(root,markup){
   const tmp=document.createElement("template");tmp.innerHTML=markup;
   // Keep decoded images and in-flight requests alive when metadata changes.
   const existing=new Map();
-  const key=im=>im.dataset.vukCacheSrc||im.getAttribute("src");
+  const key=im=>im.dataset.vukSecureSrc||im.dataset.vukCacheSrc||im.getAttribute("src");
   root.querySelectorAll("img").forEach(im=>{const k=key(im);if(k){if(!existing.has(k))existing.set(k,[]);existing.get(k).push(im);}});
   tmp.content.querySelectorAll("img").forEach(im=>{const k=key(im),old=k&&existing.get(k)?.shift();if(old&&old.className===im.className)im.replaceWith(old);});
   root.replaceChildren(tmp.content);vukProfileMarkupCache.set(root,markup);vukBindMedia(root);
@@ -5314,7 +5413,7 @@ function vukStorageObjectUrl(path){return new URL(SUPABASE_URL).origin+"/storage
 function vukUploadPause(ms){return new Promise(r=>setTimeout(r,ms));}
 function vukUploadRetryable(error){return !error.status||[408,409,423,429].includes(error.status)||error.status>=500;}
 async function vukStandardVideoUpload(file,path,headers,progress){
-  await vukStorageRequest("POST",vukStorageObjectUrl(path),{...headers,"Content-Type":vukVideoMime(file)||file.type||"application/octet-stream","Cache-Control":"max-age=31536000","x-upsert":"false"},file,(loaded)=>progress?.(loaded,file.size,"Завантаження відео"));
+  await vukStorageRequest("POST",vukStorageObjectUrl(path),{...headers,"Content-Type":vukVideoMime(file)||file.type||"application/octet-stream","Cache-Control":"max-age=0","x-upsert":"false"},file,(loaded)=>progress?.(loaded,file.size,"Завантаження відео"));
   progress?.(file.size,file.size,"Відео завантажено");
 }
 async function vukTusVideoUpload(file,path,headers,session,onSession,progress){
@@ -5332,7 +5431,7 @@ async function vukTusVideoUpload(file,path,headers,session,onSession,progress){
     catch(e){if([404,410].includes(e.status)){location=null;setLocation(null);}else throw e;}
   }
   if(!location){
-    const meta={bucketName:STORAGE_BUCKET,objectName:path,contentType:vukVideoMime(file)||file.type,cacheControl:"31536000"};
+    const meta={bucketName:STORAGE_BUCKET,objectName:path,contentType:vukVideoMime(file)||file.type,cacheControl:"0"};
     const metadata=Object.entries(meta).map(([k,v])=>k+" "+btoa(String(v))).join(",");
     let result;
     try{result=await vukStorageRequest("POST",endpoint,{...tus,"Upload-Length":String(file.size),"Upload-Metadata":metadata,"x-upsert":"false"});}
@@ -5378,7 +5477,7 @@ async function vukUploadVideoFile(file,makePreview,opts={}){
       if(preview&&preview.size){
         const previewPath="videos/vuk33_"+token+"_preview";
         try{
-          await vukStorageRequest("POST",vukStorageObjectUrl(previewPath),{...headers,"Content-Type":"image/jpeg","Cache-Control":"max-age=31536000","x-upsert":"false"},preview,null,10000);
+          await vukStorageRequest("POST",vukStorageObjectUrl(previewPath),{...headers,"Content-Type":"image/jpeg","Cache-Control":"max-age=0","x-upsert":"false"},preview,null,10000);
           session.path="videos/vuk33_"+token+"_full."+ext;
         }catch(e){}
       }
@@ -5404,21 +5503,14 @@ async function vukUploadVideoFile(file,makePreview,opts={}){
 
 // 3.7.6: do not create posts that reference unavailable storage objects.
 async function vukVerifyPublishedMedia(url){
-  if(!vukPublicPhotoUrl(url))throw new Error("Невірне посилання на завантажений файл.");
-  let lastError;
+  if(!vukSecurePath(url))throw new Error("Невірне посилання на завантажений файл.");
+  const verifiedUrl=await vukSecureUrl(url,true);
   for(let i=0;i<2;i++){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
     try{
-      const res=await fetch(url,{method:"HEAD",cache:"no-store",signal:controller.signal,credentials:"omit"});
-      if(res.ok&&Number(res.headers.get("content-length")||"1")>0)return true;
-      // Some storage gateways do not support HEAD; verify via GET without consuming the file.
-      if(res.status===405||res.status===501){
-        const get=await fetch(url,{headers:{Range:"bytes=0-0"},cache:"no-store",signal:controller.signal,credentials:"omit"});
-        try{if(get.ok)return true;}finally{get.body?.cancel().catch(()=>{});}
-      }
-      lastError=new Error("Файл недоступний у сховищі ("+res.status+").");
-    }catch(e){lastError=e;}
-    finally{clearTimeout(timer);}
+      const res=await fetch(verifiedUrl,{headers:{Range:"bytes=0-0"},cache:"no-store",signal:controller.signal,credentials:"omit"});
+      try{if(res.ok)return true;}finally{res.body?.cancel().catch(()=>{});}
+    }catch(e){}finally{clearTimeout(timer);}
     if(i===0)await new Promise(resolve=>setTimeout(resolve,700));
   }
   throw new Error("Не вдалося підтвердити доступність медіа. Повтори завантаження.");
@@ -5448,12 +5540,12 @@ async function uploadPhotoToStorage(file,makePreview=false,opts={}){
     if(preview){
       const path=folder+"/vuk33_"+token+"_preview";
       try{
-        const res=await bucket.upload(path,preview,{upsert:false,contentType:preview.type,cacheControl:"31536000"});
+        const res=await bucket.upload(path,preview,{upsert:false,contentType:preview.type,cacheControl:"0"});
         if(!res.error)previewPath=path;
       }catch(e){}
     }
     const path=folder+"/"+(previewPath?"vuk33_"+token+"_full":token)+"."+ext;
-    const {error}=await bucket.upload(path,file,{upsert:false,contentType:file.type||undefined,cacheControl:"31536000"});
+    const {error}=await bucket.upload(path,file,{upsert:false,contentType:file.type||undefined,cacheControl:"0"});
     if(error){
       if(previewPath){try{await bucket.remove([previewPath]);}catch(e){}}
       toast("Помилка завантаження файлу: "+(error.message||"перевір бакет vuk_media"));return null;
@@ -6083,7 +6175,7 @@ document.addEventListener("click",e=>{
 setInterval(()=>{if(state.user&&!document.hidden)vmRefreshStatus();},15000);
 document.addEventListener("visibilitychange",()=>{if(state.user&&!document.hidden)vmRefreshStatus();});
 
-/* VUK 3.9.0 — account privacy and verified follow requests */
+/* VUK 3.9.1 — account privacy and verified follow requests */
 const VP_DEFAULT={private:false,messages:"all",comments:"all",story_replies:"all",incoming:[],outgoing:[],blocked:[],hidden:[]};
 const VP_RULES=[["all","Усі"],["followers","Мої підписники"],["following","Ті, на кого я підписаний(-а)"],["nobody","Ніхто"]];
 const vpEl=id=>document.getElementById(id),vpLow=h=>String(h||"").toLowerCase();
@@ -6131,7 +6223,7 @@ function vpBtn(action,r,label,primary=false){return '<button type="button" class
 function vpRender(){
  const s=vpEnsure();if(!s?.checked)return;vpTabs();const d=s.data,box=vpEl("vpRows");
  if(vpModalTab==="settings"){
- box.innerHTML='<form id="vpSettingsForm" class="vm-rows"><label class="vp-switch"><div><b>Закритий акаунт</b><small>Допис і сторіс у ВУК бачать схвалені підписники. Наявні підписники залишаться.</small></div><input type="checkbox" name="private" '+(d.private?"checked":"")+'></label><p class="vp-warning">Важливо: фото й відео (старі та нові) поки зберігаються в публічному сховищі. Закриття приховає дописи та сторіс у ВУК і через API бази, але файли за прямими посиланнями та вже збережені копії можуть залишатися доступними.</p>'+vpSelect("messages","Хто може писати мені",d.messages)+vpSelect("comments","Хто може коментувати мої дописи",d.comments)+vpSelect("story_replies","Хто може реагувати й відповідати на сторіс",d.story_replies)+'<small class="vm-muted">Відповіді на сторіс також підпорядковуються правилам повідомлень.</small><button class="btn-full" type="submit">Зберегти налаштування</button></form>';return;
+ box.innerHTML='<form id="vpSettingsForm" class="vm-rows"><label class="vp-switch"><div><b>Закритий акаунт</b><small>Допис і сторіс у ВУК бачать схвалені підписники. Наявні підписники залишаться.</small></div><input type="checkbox" name="private" '+(d.private?"checked":"")+'></label><p class="vp-warning">ВУК 3.9.1 використовує короткочасні посилання на медіа. До завершення переходу сховища старі прямі посилання можуть бути доступні. Після зміни приватності вже видані захищені посилання можуть діяти до 5 хвилин; збережені копії та сторонні посилання не контролюються ВУК.</p>'+vpSelect("messages","Хто може писати мені",d.messages)+vpSelect("comments","Хто може коментувати мої дописи",d.comments)+vpSelect("story_replies","Хто може реагувати й відповідати на сторіс",d.story_replies)+'<small class="vm-muted">Відповіді на сторіс також підпорядковуються правилам повідомлень.</small><button class="btn-full" type="submit">Зберегти налаштування</button></form>';return;
  }
  if(vpModalTab==="requests"){
  box.innerHTML='<h4>Вхідні · '+d.incoming.length+'</h4>'+(d.incoming.map(r=>vpPerson(r,vpBtn("accept",r,"Прийняти",true)+vpBtn("reject",r,"Відхилити"))).join("")||'<div class="vm-empty">Нових заявок немає.</div>')+'<h4>Надіслані · '+d.outgoing.length+'</h4>'+(d.outgoing.map(r=>vpPerson(r,vpBtn("cancel",r,"Скасувати"))).join("")||'<div class="vm-empty">Немає активних заявок.</div>');return;
@@ -6252,7 +6344,7 @@ function vukApplyVerifiedProfile(p){
   lsSet("vuk_local_owner",p.handle);lsSet("vuk_user_auth",state.user);
   vukAuthReset=false;checkAuthGate();
   initRealtimePresence();initRealtimeChat();initCallSignaling();
-  vukRebuildUnreadFromCache();renderAll();loadFromSupabase().catch(()=>{});vmRefreshStatus();vpRefresh();
+  vukRebuildUnreadFromCache();renderAll();vukBindSecureMedia(document,true);loadFromSupabase().catch(()=>{});vmRefreshStatus();vpRefresh();
 }
 async function vukAdoptAuthSession(){
   const seq=++vukAuthRestoreSeq;
@@ -6317,7 +6409,7 @@ async function vukRestoreAuth(){
   if(!sb)return vukAuthNotice("loginError","Немає підключення до Supabase.");
   sb.auth.onAuthStateChange((event)=>{
     if(event==="PASSWORD_RECOVERY"){vukAuthReset=true;setTimeout(vukShowPasswordReset,0);}
-    if(event==="SIGNED_OUT"){setTimeout(()=>{++vukAuthRestoreSeq;vukSecurityClear(false);vukSec("securityModal").classList.add("hidden");stopVukPresence(false);state.user=null;vukBadgeReset();vukAuthReset=false;localStorage.removeItem("vuk_user_auth");checkAuthGate();setAuthTab("login");},0);}
+    if(event==="SIGNED_OUT"){setTimeout(()=>{++vukAuthRestoreSeq;vukSecurityClear(false);vukSec("securityModal").classList.add("hidden");stopVukPresence(false);state.user=null;vukMediaEpoch++;vukClearSecureMedia();vukBadgeReset();vukAuthReset=false;localStorage.removeItem("vuk_user_auth");checkAuthGate();setAuthTab("login");},0);}
   });
   try{
     if(vukInitialAuthType==="recovery"||vukInitialAuthType==="invite"){
@@ -6610,8 +6702,8 @@ function openVukImage(id,index=0){
   const img=document.getElementById("vukFullImage");
   const preview=vukPreviewUrl(url);
   const cached=vukMediaMemoryUrl(vukPublicPhotoUrl(preview||url));
-  img.src=cached||preview||url;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
-  if(preview||cached){
+  if(vukSecurePath(url)){img.dataset.vukOriginal=url;vukSetSecureMedia(img,"src",url,true);}else img.src=cached||preview||url;img.alt=p.text?"Фото допису: "+p.text:"Фото допису";
+  if(!vukSecurePath(url)&&(preview||cached)){
     const full=new Image();full.onload=()=>{if(!document.getElementById("vukImageViewer").classList.contains("hidden")&&img.dataset.vukOriginal===url){img.src=url;}};
     img.dataset.vukOriginal=url;full.src=url;
   }else img.dataset.vukOriginal=url;
@@ -6726,13 +6818,14 @@ function vukWarmNextVideo(video){
   const next=video.closest(".video-card")?.nextElementSibling?.querySelector("video");
   if(next?.dataset.vukVideoSrc&&!next.getAttribute("src")){
     next.preload="metadata";
-    next.src=next.dataset.vukVideoSrc;
+    vukSetSecureMedia(next,"src",next.dataset.vukVideoSrc);
   }
 }
-function vukStartVisibleVideo(video){
+async function vukStartVisibleVideo(video){
   if(!video)return;
-  if(!video.getAttribute("poster")&&video.dataset.vukVideoPoster)video.poster=video.dataset.vukVideoPoster;
-  if(!video.getAttribute("src")&&video.dataset.vukVideoSrc){video.preload="metadata";video.src=video.dataset.vukVideoSrc;}
+  if(!video.getAttribute("poster")&&video.dataset.vukVideoPoster)vukSetSecureMedia(video,"poster",video.dataset.vukVideoPoster);
+  if(video.dataset.vukVideoSrc){video.preload="metadata";if(!await vukSetSecureMedia(video,"src",video.dataset.vukVideoSrc))return;}
+  if(!video.isConnected||state.tab!=="video"||document.hidden||video.dataset.vukVisible==="0")return;
   if(!video.dataset.vukWarmNextBound){
     video.dataset.vukWarmNextBound="1";
     video.addEventListener("playing",()=>vukWarmNextVideo(video));
@@ -6740,7 +6833,7 @@ function vukStartVisibleVideo(video){
   if(!video.paused&&video.readyState>=3)vukWarmNextVideo(video);
   if(video.paused)video.play().catch(()=>{});
   const next=video.closest(".video-card")?.nextElementSibling?.querySelector("video");
-  if(next&&next.dataset.vukVideoPoster&&!next.poster)next.poster=next.dataset.vukVideoPoster;
+  if(next&&next.dataset.vukVideoPoster&&!next.poster)vukSetSecureMedia(next,"poster",next.dataset.vukVideoPoster);
 }
 function watchVukVideos(){
   stopVukVideoPlayback();
@@ -6754,9 +6847,9 @@ function watchVukVideos(){
     for(const entry of entries){
       const vid=entry.target.querySelector("video");
       if(entry.isIntersecting&&entry.intersectionRatio>=.65&&state.tab==="video"&&!document.hidden){
-        vukStartVisibleVideo(vid);
+        if(vid)vid.dataset.vukVisible="1";vukStartVisibleVideo(vid);
         const p=state.posts.find(x=>String(x.id)===entry.target.dataset.vukVideoId);if(p)trackPostView(p.id);
-      }else if(vid)vid.pause();
+      }else if(vid){vid.dataset.vukVisible="0";vid.pause();}
     }
   },{root:document.getElementById("viewVideo"),threshold:[0,.65]});
   cards.forEach(card=>vukVideoObserver.observe(card));
@@ -6811,7 +6904,7 @@ function vukPostImageFailed(img){
   const original=img.dataset.vukPostOriginal;
   if(original&&["preview","cache"].includes(img.dataset.vukPhotoAttempt)){
     img.dataset.vukPhotoAttempt="original";
-    vukPostMediaStatus(img,"loading");img.src=original;vukPostImageWatch(img,true);return;
+    vukPostMediaStatus(img,"loading");vukSetSecureMedia(img,"src",original);vukPostImageWatch(img,true);return;
   }
   vukPostMediaStatus(img,"error");
 }
@@ -6846,7 +6939,7 @@ function vukPostImageWatch(img,high=false){
       return;
     }else{
       img.dataset.vukPhotoAttempt=preview?"preview":"original";
-      img.src=preview||original;
+      vukSetSecureMedia(img,"src",preview||original);
     }
   }
   if(img.dataset.vukPhotoAttempt==="lookup")return;
@@ -6871,7 +6964,7 @@ function vukRetryPostImage(button){
   img.dataset.vukPhotoAttempt="original";
   let retry=original;
   try{if(vukPublicPhotoUrl(original)){const u=new URL(original);u.searchParams.set("vuk_retry",String(Date.now()));retry=u.href;}}catch(e){}
-  img.src=retry;vukPostImageWatch(img,true);
+  vukSetSecureMedia(img,"src",retry,true);vukPostImageWatch(img,true);
 }
 
 function vukGalleryMarkup(p,deferMedia){
@@ -6913,7 +7006,7 @@ function renderPostCard(p,deferMedia=false) {
         </div>
       </div>
       <div class="post-body">${formatText(p.text)}</div>
-      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" src="${escapeHtml(p.image)}" ${vukPreviewUrl(p.image)?'poster="'+escapeHtml(vukPreviewUrl(p.image))+'"':""} controls playsinline muted preload="none"></video>` : vukGalleryMarkup(p,deferMedia)}</div>` : ""}
+      ${p.image ? `<div class="post-media">${isVidUrl ? `<video class="post-img" ${vukSecureAttr("src",p.image)} ${vukPreviewUrl(p.image)?vukSecureAttr("poster",vukPreviewUrl(p.image)):""} controls playsinline muted preload="none"></video>` : vukGalleryMarkup(p,deferMedia)}</div>` : ""}
       ${p.poll ? `<div class="post-body vuk-poll-body">${renderPoll(p)}</div>` : ""}
       ${p.poll || String(p.text || "").length>55 || String(p.text || "").split("\n").length>2 ? `<button type="button" class="vuk-feed-more" data-vuk-post="${escapeHtml(p.id)}">${p.poll ? "Відкрити опитування" : "Читати далі"} ›</button>` : ""}
       <div class="post-actions">
@@ -8233,7 +8326,7 @@ async function vukCopyMessage(m){
 }
 function vukForwardPayload(m,peer){
   const sp=m.sharedPost||{},meta={};
-  for(const k of ["mediaType","url","duration","mimeType","poster","author","text"])if(sp[k]!=null)meta[k]=sp[k];
+  for(const k of ["mediaType","url","duration","mimeType","poster","author","text","postId"])if(sp[k]!=null)meta[k]=sp[k];
   meta.forwardedFrom=String(sp.forwardedFrom||vukMessageAuthor(m,peer)).slice(0,100);
   if(!meta.mediaType&&!meta.author&&!meta.text)meta.mediaType="text";
   return {text:String(m.text||"Повідомлення"),sharedPost:meta};
@@ -8283,6 +8376,17 @@ async function vukSendForward(){
   d.busy=true;document.getElementById("vukForwardSearch").disabled=true;
   vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);
   let sent=0;
+  const meta=d.payload.sharedPost, path=vukSecurePath(meta?.url);
+  if(path&&["voice","circle"].includes(meta.mediaType)&&!d.mediaCopied){
+    try{
+      const result=await sb.storage.from(STORAGE_BUCKET).download(path);
+      if(result.error||!result.data?.size||d.owner!==state.user?.handle)throw new Error("Медіа недоступне");
+      const ext=path.split(".").pop().replace(/[^a-zA-Z0-9]/g,"").slice(0,10)||"mp4";
+      const url=await uploadChatMediaBlob(result.data,meta.mediaType==="voice"?"voice":"circles",ext);
+      if(!url||d.owner!==state.user?.handle)throw new Error("Не вдалося скопіювати медіа");
+      meta.url=url;d.mediaCopied=true;
+    }catch(e){d.busy=false;document.getElementById("vukForwardSearch").disabled=false;vukRenderForwardResults(d.results,document.getElementById("vukForwardSearch").value);return toast("Не вдалося відкрити вкладення для пересилання.");}
+  }
   for(const [key,person] of [...d.selected]){
     if(d.owner!==state.user?.handle)break;
     if(await sendMessageToSupabase(person.handle,d.payload.text,{...d.payload.sharedPost})){d.selected.delete(key);sent++;}
@@ -8312,10 +8416,10 @@ function vukChatMessageMarkup(m){
   let bodyHtml="";
   if(sp?.mediaType==="voice"&&sp.url){
     const dur=sp.duration?formatRecTime(sp.duration):"";
-    bodyHtml=`<div style="font-size:11px;font-weight:650;margin-bottom:4px;">🎤 Голосове ${escapeHtml(dur)}</div><div class="chat-voice-player"><audio controls playsinline preload="none" src="${escapeHtml(sp.url)}"></audio></div>`;
+    bodyHtml=`<div style="font-size:11px;font-weight:650;margin-bottom:4px;">🎤 Голосове ${escapeHtml(dur)}</div><div class="chat-voice-player"><audio controls playsinline preload="none" ${vukSecureAttr("src",sp.url)}></audio></div>`;
   }else if(sp?.mediaType==="circle"&&sp.url){
     const dur=sp.duration?formatRecTime(sp.duration):"●";
-    bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video src="${escapeHtml(sp.url)}" ${sp.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(sp.poster)&&sp.poster.length<=60000?'poster="'+escapeHtml(sp.poster)+'"':""} playsinline loop preload="${sp.poster?"none":"metadata"}" onloadedmetadata="if(!this.videoWidth)vukCirclePlaybackError(this)" onerror="vukCirclePlaybackError(this)" onpause="this.closest('.video-circle-msg')?.classList.remove('playing')"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
+    bodyHtml=`<div class="video-circle-msg" onclick="toggleCirclePlay(this)"><video ${vukSecureAttr("src",sp.url)} ${sp.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(sp.poster)&&sp.poster.length<=60000?'poster="'+escapeHtml(sp.poster)+'"':""} playsinline loop preload="${sp.poster?"none":"metadata"}" onloadedmetadata="if(!this.videoWidth)vukCirclePlaybackError(this)" onerror="vukCirclePlaybackError(this)" onpause="this.closest('.video-circle-msg')?.classList.remove('playing')"></video><div class="video-circle-play-hint">▶</div><span class="video-circle-badge">${escapeHtml(dur)}</span></div>`;
   }else if(sp?.mediaType==="post-link"&&sp.postId){
     bodyHtml='<div class="vuk-message-text">Публікація з ВУК</div><button class="pill-btn" type="button" data-vp-shared-post="'+escapeHtml(sp.postId)+'" onclick="vpOpenSharedPost(this.dataset.vpSharedPost)">Відкрити публікацію</button>';
   }else if(sp?.mediaType==="story-reply"){
@@ -8468,7 +8572,7 @@ async function uploadChatMediaBlob(blob,folder,ext){
   try{
     const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,9)+"."+ext;
     const bucket=sb.storage.from(STORAGE_BUCKET);
-    const {error}=await bucket.upload(path,blob,{contentType:blob.type||(folder==="voice"?"audio/mp4":"video/mp4"),upsert:false,cacheControl:"31536000"});
+    const {error}=await bucket.upload(path,blob,{contentType:blob.type||(folder==="voice"?"audio/mp4":"video/mp4"),upsert:false,cacheControl:"0"});
     if(error)return null;
     return bucket.getPublicUrl(path).data?.publicUrl||null;
   }catch(e){return null;}
@@ -9248,7 +9352,7 @@ async function logoutUser(){
     vukDiscardMediaReview();vukClearStoryMedia();vukEngagementClose();
     document.querySelectorAll(".overlay").forEach(el=>el.classList.add("hidden"));
     state.activeChatId=null;
-    state.user=null;vukBadgeReset();vukAuthReset=false;localStorage.removeItem("vuk_user_auth");
+    state.user=null;vukMediaEpoch++;vukClearSecureMedia();vukBadgeReset();vukAuthReset=false;localStorage.removeItem("vuk_user_auth");
     closeSettings();setAuthTab("login");checkAuthGate();toast("Ви вийшли з акаунта");
   }catch(e){toast("Не вдалося завершити сеанс. Спробуй ще раз.");}
 }
@@ -10612,7 +10716,7 @@ function vukRenderStoryCollection(c){
     tile.setAttribute("aria-label","Переглянути сторіс: "+dateText);
     if(item.media_type==="video"){
       const marker=document.createElement("span");marker.className="vuk-story-video-mark";marker.textContent="▶";tile.append(marker);
-    }else{const img=document.createElement("img");img.loading="lazy";img.alt="Сторіс";img.src=item.media_url;tile.append(img);vukApplyStoryMediaEffects(img,item.media_effects,tile);}
+    }else{const img=document.createElement("img");img.loading="lazy";img.alt="Сторіс";tile.append(img);vukSetSecureMedia(img,"src",item.media_url);vukApplyStoryMediaEffects(img,item.media_effects,tile);}
     const label=document.createElement("span");label.textContent=dateText;tile.append(label);
     tile.addEventListener("click",()=>vukOpenStoryCollectionItem(c,index));grid.append(tile);
   });
@@ -11153,7 +11257,7 @@ function showCurrentStoryItem() {
     try{if(new URL(item.media_url,location.href).origin===new URL(SUPABASE_URL).origin)media.crossOrigin="anonymous";}catch(e){}
   }
   vukMusicLoadViewer(playback);
-  media.src=item.media_url;
+  vukSetSecureMedia(media,"src",item.media_url,true).then(ok=>{if(!ok&&isCurrent())fail();});
 
 }
 
