@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vuk-cache-v5';
+const CACHE_NAME = 'vuk-cache-v6';
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -39,5 +39,25 @@ self.addEventListener('fetch', (event) => {
       return (await caches.match(key, {cacheName: CACHE_NAME})) ||
         new Response('ВУК: немає з’єднання з інтернетом.', {status:503, headers:{'Content-Type':'text/plain; charset=utf-8'}});
     }
+  })());
+});
+
+/* VUK Web Push 3.12 — browser-mediated notifications with no message preview. */
+const PUSH_KINDS = new Set(['dm','groups','likes','comments','reposts','follows','stories','events','test']);
+const PUSH_BODIES = {dm:'Нове особисте повідомлення',groups:'Нове повідомлення у групі',likes:'Нове вподобання',comments:'Новий коментар або відповідь',reposts:'Новий репост',follows:'Нова подія підписки',stories:'Нова реакція на сторіс',events:'Нова подія у ВУК',test:'Перевірка сповіщень ВУК — усе працює!'};
+self.addEventListener('push',event=>{
+  let kind='events';
+  try{const data=event.data?.json();if(PUSH_KINDS.has(data?.kind))kind=data.kind;}catch(_){}
+  event.waitUntil(self.registration.showNotification('ВУК',{body:PUSH_BODIES[kind],icon:new URL('icon-512.png',SCOPE).href,data:{kind}}));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const kind=PUSH_KINDS.has(event.notification.data?.kind)?event.notification.data.kind:'events';
+  const target=new URL(SCOPE.href);target.searchParams.set('notify',kind);
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(c=>{try{const u=new URL(c.url);return u.origin===SCOPE.origin&&u.pathname.startsWith(SCOPE.pathname);}catch{return false;}});
+    if(existing){try{await existing.focus();existing.postMessage({type:'VUK_PUSH_OPEN',kind});return;}catch(_){}}
+    await self.clients.openWindow(target.href);
   })());
 });
