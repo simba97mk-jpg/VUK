@@ -2721,6 +2721,37 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
 .v315-timer-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .v315-timer-actions button:disabled{opacity:.45}
 .v315-expiry{display:inline-flex;align-items:center;margin-right:4px;opacity:.85}
+/* VUK 3.16.0 group tools */
+.vg316-replybar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-top:1px solid var(--border);background:var(--surface);min-height:45px;flex:none}
+.vg316-replybar>div,.vg316-action-preview{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vg316-replybar b,.vg316-action-preview b{font-size:13px}
+.vg316-replybar span,.vg316-action-preview span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vg316-quote{display:flex;flex-direction:column;text-align:left;max-width:100%;border-left:3px solid currentColor;background:rgba(127,157,192,.14);border-radius:5px;padding:6px 8px;margin:3px 0 7px;gap:2px;color:inherit;font-size:12px}
+.vg316-quote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;opacity:.85}
+.vg316-more{display:grid;place-items:center;min-width:36px;height:30px;color:inherit;border-radius:6px}
+.vg316-more svg{width:20px;height:20px}
+.vg316-reactions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.vg316-reactions button,.vg316-emojis button{border:1px solid rgba(125,158,200,.35);background:rgba(125,158,200,.12);border-radius:16px;padding:4px 8px;font-size:13px;color:inherit}
+.vg316-reactions .selected,.vg316-emojis .selected{background:rgba(63,151,255,.25);border-color:#71aeff}
+.vg316-emojis{display:flex;justify-content:space-between;gap:5px;padding:12px 0}
+.vg316-emojis button{font-size:22px;min-width:38px;height:44px;padding:3px}
+.vg316-deleted{font-style:italic;opacity:.7;font-size:13px}
+.vg316-poll{display:flex;flex-direction:column;gap:9px;width:min(275px,65vw);margin:4px 0}
+.vg316-poll-label,.vg316-poll-footer{font-size:11px;opacity:.84}
+.vg316-poll>strong{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.vg316-poll-option{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 9px;min-height:43px;border:1px solid rgba(117,167,225,.4);border-radius:9px;background:linear-gradient(90deg,rgba(82,173,255,.30) var(--vg316-percent),rgba(123,160,210,.10) var(--vg316-percent));color:inherit}
+.vg316-poll-option span{font-size:13px;overflow-wrap:anywhere;min-width:0}
+.vg316-poll-option small{white-space:nowrap;font-size:11px}
+.vg316-poll-option.selected{border:2px solid #82c4ff;padding:9px 8px}
+.vg316-poll-footer{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vg316-poll-footer button{color:inherit;text-decoration:underline;font-size:11px}
+.vg316-option-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.vg316-option-row input{flex:1;min-width:0}
+.vg316-permissions .vg316-check{display:flex;flex-direction:row;align-items:center;gap:8px;line-height:1.4}
+.vg316-check input{accent-color:var(--blue);width:19px;height:19px;flex-shrink:0}
+#vg316PollButton{flex:0 0 36px;min-width:36px;width:36px}
+#vgComposer #vgInput{flex:1 1 0;min-width:0;width:0}
+#vg316Options{min-width:0}
 </style>
 
 <script>
@@ -2857,7 +2888,7 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
           <div class="brand-sub">
             В УКРАЇНІ
             <span id="dbStatusDot" class="db-dot" title="Статус бази Supabase"></span>
-            <span class="vuk-build-id" title="Версія застосунку">3.15.0</span>
+            <span class="vuk-build-id" title="Версія застосунку">3.16.0</span>
             <span id="adminOnlineBadge" class="admin-online-pill hidden" title="Видно тільки адміністратору">● 1 онлайн</span>
           </div>
         </div>
@@ -3277,12 +3308,16 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
       </div>
     </div>
     <div id="vgPin" class="vm310-pin-bar hidden"><button type="button" data-vg="pinjump"><span class="vm310-pin-mark"></span><span class="vm310-pin-label"><b>Закріплене повідомлення</b><span id="vgPinText"></span></span></button><button id="vgUnpin" type="button" class="vuk-icon-control" aria-label="Відкріпити" data-vg="unpin">✕</button></div>
+    <button type="button" id="vg316Timer" class="v315-timer-bar hidden" data-vg="settings" aria-label="Налаштування таймера групи"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="vg316TimerText"></span><span aria-hidden="true">›</span></button>
     <div id="vgMessagesWrap" class="vg-messages-wrap"><button type="button" class="pill-btn hidden" id="vgOlder">Завантажити попередні</button><div id="vgEmpty" class="vm-empty hidden">Тут ще немає повідомлень. Напиши першим!</div><div id="vgMessages" class="vg-messages"></div></div>
     <div id="vgChatNote" class="vg-note hidden" role="status"></div>
     <div class="vg-recording hidden" id="vgRecording"><span><span class="live-dot"></span> Запис <b id="vgRecordTime">0:00</b></span><button type="button" class="pill-btn danger" data-vg="record_cancel">Скасувати</button><button type="button" class="pill-btn primary" data-vg="record_stop">Готово</button></div>
     <div class="vg-mentions hidden" id="vgMentions"></div>
+    <div id="vg316ReplyBar" class="vg316-replybar hidden"><div><b id="vg316ReplyName"></b><span id="vg316ReplyText"></span></div><button type="button" class="vuk-icon-control" data-vg316="cancel_reply" aria-label="Скасувати відповідь">✕</button></div>
+    <div id="vg316Rules" class="vg-note hidden" role="status"></div>
     <div id="vgComposer" class="chat-input-bar vg-composer hidden">
       <button type="button" class="chat-media-btn" data-vg="attach" aria-label="Додати вкладення"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.8 8.8a5 5 0 0 1-7-7L15 3a3.5 3.5 0 0 1 5 5l-9.2 9.2a1.7 1.7 0 0 1-2.4-2.4L17 6.2"/></svg></button>
+      <button type="button" class="chat-media-btn" id="vg316PollButton" aria-label="Створити опитування" title="Опитування"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 15v2m4-7v7m4-11v11"/></svg></button>
       <textarea id="vgInput" class="input" placeholder="Повідомлення..." rows="1" maxlength="4000"></textarea>
       <button type="button" class="chat-media-btn" data-vg="record" aria-label="Записати голосове"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
       <button type="button" class="pill-btn primary" id="vgSend" aria-label="Надіслати повідомлення">↑</button>
@@ -3307,6 +3342,15 @@ html.ios-pwa.vuk-keyboard-open .bottom-nav{padding-bottom:3px!important;}
     <div class="sheet"><div class="sheet-head"><span>Вступити за посиланням</span><button type="button" class="vuk-icon-control" data-vg="close" data-modal="vgJoinModal" aria-label="Закрити">✕</button></div><div class="sheet-body vg-form">
       <input id="vgJoinToken" class="input" placeholder="Посилання-запрошення ВУК" autocomplete="off" maxlength="350"><button type="button" id="vgJoinLookup" class="pill-btn">Перевірити посилання</button><div id="vgJoinPreview"></div><p id="vgJoinNote" class="vm-muted" role="status"></p><button type="button" id="vgJoinConfirm" class="btn-full hidden">Приєднатися до групи</button>
     </div></div>
+  </div>
+  <div id="vg316Actions" class="overlay hidden" style="z-index:155" role="dialog" aria-modal="true" aria-label="Дії з повідомленням" onclick="if(event.target===this)vg316CloseModal(this.id)">
+    <div class="sheet"><div class="sheet-head"><span>Повідомлення</span><button class="vuk-icon-control" type="button" data-vg316="close" data-modal="vg316Actions" aria-label="Закрити">✕</button></div><div class="sheet-body"><div class="vg316-action-preview"><b id="vg316ActionName"></b><span id="vg316ActionText"></span></div><div id="vg316Emojis" class="vg316-emojis"></div><div id="vg316ActionList"></div></div></div>
+  </div>
+  <div id="vg316Edit" class="overlay hidden" style="z-index:156" role="dialog" aria-modal="true" aria-label="Редагувати повідомлення">
+    <div class="sheet"><div class="sheet-head"><span>Редагувати повідомлення</span><button type="button" class="vuk-icon-control" data-vg316="close" data-modal="vg316Edit" aria-label="Закрити">✕</button></div><div class="sheet-body"><textarea class="input vm310-edit-text" id="vg316EditText" rows="4" maxlength="4000" placeholder="Текст"></textarea><p class="vm-muted" id="vg316EditStatus" role="status"></p><button id="vg316EditSave" type="button" class="btn-full">Зберегти</button></div></div>
+  </div>
+  <div id="vg316PollModal" class="overlay hidden" style="z-index:155" role="dialog" aria-modal="true" aria-label="Створити опитування">
+    <div class="sheet vg-tall-sheet"><div class="sheet-head"><span>Нове опитування</span><button type="button" class="vuk-icon-control" data-vg316="close" data-modal="vg316PollModal" aria-label="Закрити">✕</button></div><div class="sheet-body vg-scroll-body"><form id="vg316PollForm" class="vg-form"><label>Запитання<input class="input" id="vg316PollQuestion" maxlength="200" required placeholder="Про що запитаємо?"></label><label>Варіанти відповідей</label><div id="vg316Options"></div><button class="pill-btn" type="button" id="vg316AddOption">+ Додати варіант</button><small class="vm-muted">Один голос на учасника. Результати видно всім; імена тих, хто голосував, не показуються.</small><div id="vg316PollStatus" class="vm-muted" role="status"></div><button class="btn-full" type="submit" id="vg316PollSend">Опублікувати</button></form></div></div>
   </div>
   <div id="vgSettingsModal" class="overlay hidden" style="z-index:153" role="dialog" aria-modal="true" aria-label="Налаштування групи">
     <div class="sheet vg-tall-sheet"><div class="sheet-head"><span>Інформація про групу</span><button type="button" class="vuk-icon-control" data-vg="close" data-modal="vgSettingsModal" aria-label="Закрити">✕</button></div><div class="sheet-body vg-scroll-body vg-settings" id="vgSettingsBody"></div></div>
@@ -9063,18 +9107,18 @@ document.addEventListener("visibilitychange",()=>{if(state.user&&!document.hidde
 
 /* VUK 3.11.0 — group conversations, scoped to the verified account. */
 const VG_TABS=[["photos","Фото"],["videos","Відео"],["files","Файли"],["links","Посилання"],["voice","Голосові"]];
-const vgEl=id=>document.getElementById(id),vgRoleLabel=r=>({owner:"Власник",admin:"Адміністратор",member:"Учасник"}[r]||"Учасник");
+const vgEl=id=>document.getElementById(id),vgRoleLabel=r=>({owner:"Власник",admin:"Адміністратор",moderator:"Модератор",member:"Учасник"}[r]||"Учасник");
 let vgState=null,vgChat=null,vgHistory=null,vgHistorySeq=0,vgHistoryTimer=null,vgBrowseSeq=0,vgBrowseTimer=null,vgFile=null,vgRecord=null,vgLinkDraft=null,vgActionBusy=false;
 function vgUuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(n=>n.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 function vgEnsure(){const owner=state.user?.handle;if(!owner||!sb)return null;if(vgState?.owner!==owner){if(vgState)vgReset();vgState={owner,groups:[],invites:[],loaded:false,loading:null,error:false};}return vgState;}
 function vgCurrent(s){return !!s&&s===vgState&&s.owner===state.user?.handle;}
 function vgIsChat(c=vgChat){return !!c&&c===vgChat&&c.owner===state.user?.handle&&!vgEl("vgPane").classList.contains("hidden");}
-function vgError(e){const m=String(e?.message||"");return m.includes("VUK_GROUP_ACCESS")?"Група недоступна або ти більше не є її учасником.":m.includes("VUK_GROUP_ROLE")?"Для цієї дії потрібні права адміністратора або власника.":m.includes("VUK_GROUP_OWNER")?"Спочатку передай права власника іншому учаснику.":m.includes("VUK_GROUP_LINK")?"Посилання недійсне або його відкликано.":m.includes("VUK_GROUP_INVITE")?"Користувач уже в групі або обмежив запрошення.":m.includes("VUK_GROUP_LIMIT")?"Досягнуто ліміту групи або дій.":m.includes("VUK_GROUP_MEDIA")?"Не вдалося підтвердити файл або його формат.":m.includes("VUK_GROUP_FORMAT")?"Перевір назву, опис або текст.":vpError(e);}
+function vgError(e){const m=String(e?.message||"");return m.includes("VUK_GROUP_SEND_LOCKED")?"У групі можуть писати лише адміністратори та модератори.":m.includes("VUK_GROUP_MEDIA_LOCKED")?"Надсилання вкладень обмежено.":m.includes("VUK_GROUP_POLL_LOCKED")?"Створення опитувань обмежено.":m.includes("VUK_GROUP_POLL")?"Опитування недійсне або завершене.":m.includes("VUK_GROUP_REPLY")||m.includes("VUK_GROUP_MESSAGE")?"Повідомлення вже недоступне.":m.includes("VUK_GROUP_ACCESS")?"Група недоступна або ти більше не є її учасником.":m.includes("VUK_GROUP_ROLE")?"Для цієї дії потрібні права адміністратора або власника.":m.includes("VUK_GROUP_OWNER")?"Спочатку передай права власника іншому учаснику.":m.includes("VUK_GROUP_LINK")?"Посилання недійсне або його відкликано.":m.includes("VUK_GROUP_INVITE")?"Користувач уже в групі або обмежив запрошення.":m.includes("VUK_GROUP_LIMIT")?"Досягнуто ліміту групи або дій.":m.includes("VUK_GROUP_MEDIA")?"Не вдалося підтвердити файл або його формат.":m.includes("VUK_GROUP_FORMAT")?"Перевір назву, опис або текст.":vpError(e);}
 function vgReset(){vgCloseGroup(true);vgState=null;vgLinkDraft=null;vgBrowseSeq++;vgActionBusy=false;clearTimeout(vgBrowseTimer);vgEl("vgJoinPreview")?.replaceChildren();vgEl("vgBrowseResults")?.replaceChildren();if(vgEl("vgJoinToken"))vgEl("vgJoinToken").value="";for(const id of ["vgCreateModal","vgBrowseModal","vgJoinModal","vgSettingsModal","vgHistoryModal","vgFileModal"])vgEl(id)?.classList.add("hidden");}
 function vgClose(id){if(id==="vgPane")return vgCloseGroup();if(id==="vgFileModal")return vgCloseFile();if(id==="vgHistoryModal")return vgCloseHistory();if(id==="vgBrowseModal"){vgBrowseSeq++;clearTimeout(vgBrowseTimer);}if(id==="vgJoinModal")vgLinkDraft=null;vgEl(id)?.classList.add("hidden");}
-function vgCloseGroup(force=false){if(!force&&(vgFile?.busy||vgChat?.sending))return toast("Зачекай, повідомлення ще надсилається.");vgStopRecord(true);vgCloseFile(true);vgCloseHistory();vgChat=null;vgEl("vgPane")?.classList.add("hidden");vgEl("vgSettingsModal")?.classList.add("hidden");vgEl("vgSettingsBody")?.replaceChildren();vgEl("vgMessages")?.querySelectorAll("audio,video").forEach(m=>m.pause());vgEl("vgMessages")?.replaceChildren();vgEl("vgPin")?.classList.add("hidden");vgEl("vgComposer")?.classList.add("hidden");if(vgEl("vgInput"))vgEl("vgInput").value="";vgEl("vgMentions")?.replaceChildren();vgEl("vgGroupAvatar")?.replaceChildren();}
+function vgCloseGroup(force=false){if(!force&&(vgFile?.busy||vgChat?.sending))return toast("Зачекай, повідомлення ще надсилається.");vgStopRecord(true);vgCloseFile(true);vgCloseHistory();vg316Reset();vgChat=null;vgEl("vgPane")?.classList.add("hidden");vgEl("vgSettingsModal")?.classList.add("hidden");vgEl("vgSettingsBody")?.replaceChildren();vgEl("vgMessages")?.querySelectorAll("audio,video").forEach(m=>m.pause());vgEl("vgMessages")?.replaceChildren();vgEl("vgPin")?.classList.add("hidden");vgEl("vgComposer")?.classList.add("hidden");if(vgEl("vgInput"))vgEl("vgInput").value="";vgEl("vgMentions")?.replaceChildren();vgEl("vgGroupAvatar")?.replaceChildren();}
 function vgUnreadCount(){const s=vgEnsure();return s?s.groups.reduce((n,g)=>n+(Number(g.unread)||0),0)+s.invites.length:0;}
-function vgShowToast(g){const box=vgEl("dmToast");if(!box)return;box.innerHTML='<div class="dm-toast-title">'+escapeHtml(g.name)+'</div><div class="dm-toast-text">'+escapeHtml(vgSummary(g.last))+'</div>';box.onclick=()=>{box.classList.add("hidden");vgOpenGroup(g.id);};box.classList.remove("hidden");clearTimeout(window._dmToastTimer);window._dmToastTimer=setTimeout(()=>box.classList.add("hidden"),4500);playMsgSound();}
+function vgShowToast(g){const box=vgEl("dmToast");if(!box)return;box.innerHTML='<div class="dm-toast-title">'+escapeHtml(g.name)+'</div><div class="dm-toast-text">'+escapeHtml(g.last?.expires_at_316?"Зникаюче повідомлення":vgSummary(g.last))+'</div>';box.onclick=()=>{box.classList.add("hidden");vgOpenGroup(g.id);};box.classList.remove("hidden");clearTimeout(window._dmToastTimer);window._dmToastTimer=setTimeout(()=>box.classList.add("hidden"),4500);playMsgSound();}
 async function vgRefresh(allowNotify=true){const s=vgEnsure();if(!s)return null;if(s.loading)return s.loading;
  const work=(async()=>{try{const d=await vpRpc("vuk_group_list_311");if(!vgCurrent(s)||!Array.isArray(d?.groups)||!Array.isArray(d?.invites))return null;const last=new Map(s.groups.map(g=>[g.id,g]));const changed=!s.loaded||JSON.stringify(s.groups)!==JSON.stringify(d.groups)||JSON.stringify(s.invites)!==JSON.stringify(d.invites);
  if(s.loaded&&allowNotify&&!document.hidden&&vukPushCanNotify("groups")){const g=d.groups.find(x=>!x.muted&&x.last&&x.id!==vgChat?.id&&x.unread>0&&x.last.id!==last.get(x.id)?.last?.id&&vpLow(x.last.handle)!==vpLow(s.owner));if(g)vgShowToast(g);}
@@ -9101,15 +9145,15 @@ function vgRememberLink(){try{const u=new URL(location.href),t=u.searchParams.ge
 function vgAfterLogin(){vgRefresh(false);try{const t=sessionStorage.getItem("vuk_group_link_311");if(t){sessionStorage.removeItem("vuk_group_link_311");vgSelectGroups();vgOpenLink(t);}}catch(e){}}
 function vgIsAdmin(c=vgChat){return ["owner","admin"].includes(c?.detail?.role);}
 function vgChatNote(t){vgEl("vgChatNote").textContent=t||"";vgEl("vgChatNote").classList.toggle("hidden",!t);}
-function vgApplyDetail(c,d){if(!vgIsChat(c)||!d||d.id!==c.id)return;const changed=JSON.stringify(c.detail)!==JSON.stringify(d);c.detail=d;c.detailAt=Date.now();vgEl("vgTitle").textContent=d.name;vgEl("vgSubtitle").textContent=(d.count||0)+" учасників · "+(d.visibility==="open"?"Відкрита":"Приватна");const avatar=vgEl("vgGroupAvatar");if(avatar.dataset.avatar!==String(d.avatar||d.name)){avatar.dataset.avatar=String(d.avatar||d.name);avatar.innerHTML=vgAvatar(d,"vg-avatar vg-avatar-small");vukBindSecureMedia(avatar);}vgEl("vgPin").classList.toggle("hidden",!d.pin);vgEl("vgPinText").textContent=d.pin?vgSummary(d.pin):"";vgEl("vgUnpin").classList.toggle("hidden",!vgIsAdmin(c));vgEl("vgComposer").classList.remove("hidden");if(changed)vgRenderMessages(c);}
+function vgApplyDetail(c,d){if(!vgIsChat(c)||!d||d.id!==c.id)return;const changed=JSON.stringify(c.detail)!==JSON.stringify(d);c.detail=d;c.detailAt=Date.now();vgEl("vgTitle").textContent=d.name;vgEl("vgSubtitle").textContent=(d.count||0)+" учасників · "+(d.visibility==="open"?"Відкрита":"Приватна");const avatar=vgEl("vgGroupAvatar");if(avatar.dataset.avatar!==String(d.avatar||d.name)){avatar.dataset.avatar=String(d.avatar||d.name);avatar.innerHTML=vgAvatar(d,"vg-avatar vg-avatar-small");vukBindSecureMedia(avatar);}vgEl("vgPin").classList.toggle("hidden",!d.pin);vgEl("vgPinText").textContent=d.pin?vgSummary(d.pin):"";vgEl("vgUnpin").classList.toggle("hidden",!vg316Staff(c));vg316ApplyDetail(c);if(changed)vgRenderMessages(c);}
 async function vgDetail(c,force=false){if(!vgIsChat(c))return null;if(!force&&c.detail&&Date.now()-c.detailAt<20000)return c.detail;try{const d=await vpRpc("vuk_group_detail_311",{p_group:c.id});if(vgIsChat(c))vgApplyDetail(c,d);return d;}catch(e){if(vgIsChat(c)&&String(e?.message).includes("VUK_GROUP_ACCESS")){vgCloseGroup(true);toast(vgError(e));}else if(vgIsChat(c))vgChatNote("Не вдалося оновити дані групи.");return null;}}
 async function vgOpenGroup(id){const owner=state.user?.handle;if(!owner||!id)return;
  if(vgChat?.sending||vgFile?.busy)return toast("Зачекай, поки завершиться надсилання.");
  if(!vgEl("chatPane").classList.contains("hidden"))vgEl("closeChatBtn").click();
  vgCloseGroup(true);vgSelectGroups();vgChat={id:String(id),owner,detail:null,detailAt:0,messages:new Map(),nodes:new Map(),cursor:null,more:false,polling:false,olderBusy:false,sending:false,markAt:"",initial:true};
  const c=vgChat;vgEl("vgGroupAvatar").dataset.avatar="";vgEl("vgTitle").textContent="Група";vgEl("vgSubtitle").textContent="Завантаження…";vgEl("vgOlder").classList.add("hidden");vgEl("vgComposer").classList.add("hidden");vgEl("vgPane").classList.remove("hidden");vgChatNote("Завантаження…");await vgDetail(c,true);if(vgIsChat(c)&&c.detail)vgPoll(c,true);}
-function vgRows(c){return [...c.messages.values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)));}
-function vgMerge(c,rows){for(const m of rows||[]){if(m?.id&&String(m.group_id)===c.id)c.messages.set(String(m.id),m);}}
+function vgRows(c){return [...c.messages.values()].filter(m=>!vg316Expired(m)).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)));}
+function vgMerge(c,rows){for(const m of rows||[]){if(m?.id&&String(m.group_id)===c.id&&!vg316Expired(m)){if(m.deleted_at_316)vg316ForgetMedia(c,c.messages.get(String(m.id)));c.messages.set(String(m.id),m);}}}
 function vgMentionMarkup(text,c){const raw=String(text||""),members=new Set((c.detail?.members||[]).map(m=>vpLow(m.handle)));let out="",last=0;for(const m of raw.matchAll(/(^|[^\p{L}\p{N}_@.])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_])/gu)){out+=escapeHtml(raw.slice(last,m.index))+escapeHtml(m[1]);out+=members.has(vpLow(m[2]))?'<button type="button" class="vg-mention" data-vg="profile" data-handle="'+escapeHtml(m[2])+'">@'+escapeHtml(m[2])+'</button>':escapeHtml("@"+m[2]);last=m.index+m[0].length;}return out+escapeHtml(raw.slice(last));}
 function vgMediaMeta(m){const a=m?.media;return a&&["photo","video","file","voice"].includes(a.mediaType)&&vukSecurePath(a.url)?.startsWith("groupfiles/"+String(m.group_id)+"/")?a:null;}
 function vgMediaMarkup(m){const a=vgMediaMeta(m);if(!a)return "";const name=escapeHtml(a.filename||"Вкладення"),id=escapeHtml(m.id);
@@ -9117,28 +9161,26 @@ function vgMediaMarkup(m){const a=vgMediaMeta(m);if(!a)return "";const name=esca
  if(a.mediaType==="video")return '<video class="vg-chat-video" controls playsinline preload="none" '+vukSecureAttr("src",a.url)+'></video><button type="button" class="vg-download" data-vg="download" data-id="'+id+'">Завантажити відео</button>';
  if(a.mediaType==="voice")return '<div class="vm310-voice"><div class="vm310-voice-head"><span>Голосове '+escapeHtml(formatRecTime(Number(a.duration)||0))+'</span><button type="button" data-vg="speed" class="vm310-speed" aria-label="Швидкість">1×</button></div><div class="vm310-wave">'+(vm310WaveValues(a.waveform)?vm310WaveMarkup(a.waveform):"")+'</div><audio controls playsinline preload="none" '+vukSecureAttr("src",a.url)+'></audio></div>';
  return '<button type="button" class="vm310-file-tile" data-vg="download" data-id="'+id+'"><span class="vm310-file-symbol">ФАЙЛ</span><span><b>'+name+'</b><small>'+escapeHtml(vukFileSizeLabel(Number(a.size)||0))+' · Завантажити</small></span></button>';}
-function vgMessageMarkup(c,m){const mine=vpLow(m.handle)===vpLow(c.owner),media=vgMediaMarkup(m),pin=vgIsAdmin(c)?'<button type="button" class="vg-message-pin" data-vg="pin" data-id="'+escapeHtml(m.id)+'" aria-label="Закріпити повідомлення" title="Закріпити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m16 3 5 5-3 1-3 4v3l-7-7h3l4-3zM9 15l-6 6"/></svg></button>':"";
- return '<div class="vg-message '+(mine?"mine":"other")+'" data-vg-message="'+escapeHtml(m.id)+'"><div class="vg-bubble">'+(!mine?'<button type="button" data-vg="profile" data-handle="'+escapeHtml(m.handle)+'" class="vg-author">'+escapeHtml(m.name||m.handle)+'</button>':"")+media+(m.text&&(!media||m.text!==m.media?.filename)?'<div class="vuk-message-text">'+vgMentionMarkup(m.text,c)+'</div>':"")+'<div class="vg-message-meta">'+escapeHtml(new Date(m.created_at).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}))+pin+'</div></div></div>';}
-function vgRenderMessages(c){if(!vgIsChat(c))return;const wrap=vgEl("vgMessagesWrap"),box=vgEl("vgMessages"),near=c.initial||wrap.scrollHeight-wrap.clientHeight-wrap.scrollTop<110,rows=vgRows(c),wanted=new Set(rows.map(m=>String(m.id)));for(const [id,r] of c.nodes)if(!wanted.has(id)){r.node.remove();c.nodes.delete(id);}
- let prev=null;for(const m of rows){const id=String(m.id),sig=JSON.stringify([m,vgIsAdmin(c),(c.detail?.members||[]).map(x=>x.handle)]);let r=c.nodes.get(id);if(!r||r.sig!==sig){const tmp=document.createElement("template");tmp.innerHTML=vgMessageMarkup(c,m).trim();const node=tmp.content.firstElementChild;if(r)r.node.replaceWith(node);r={node,sig};c.nodes.set(id,r);}if(prev){if(prev.nextElementSibling!==r.node)prev.after(r.node);}else if(box.firstElementChild!==r.node)box.prepend(r.node);prev=r.node;}
+function vgRenderMessages(c){if(!vgIsChat(c))return;const wrap=vgEl("vgMessagesWrap"),box=vgEl("vgMessages"),near=c.initial||wrap.scrollHeight-wrap.clientHeight-wrap.scrollTop<110,rows=vgRows(c),wanted=new Set(rows.map(m=>String(m.id)));for(const [id,r] of c.nodes)if(!wanted.has(id)){r.node.querySelectorAll("audio,video").forEach(x=>x.pause());r.node.remove();c.nodes.delete(id);}
+ let prev=null;for(const m of rows){const id=String(m.id),sig=JSON.stringify([m,c.detail?.role,vg316Expired(m.reply),(c.detail?.members||[]).map(x=>[x.handle,x.role])]);let r=c.nodes.get(id);if(!r||r.sig!==sig){const tmp=document.createElement("template");tmp.innerHTML=vg316MessageMarkup(c,m).trim();const node=tmp.content.firstElementChild;if(r){r.node.querySelectorAll("audio,video").forEach(x=>x.pause());r.node.replaceWith(node);}r={node,sig};c.nodes.set(id,r);}if(prev){if(prev.nextElementSibling!==r.node)prev.after(r.node);}else if(box.firstElementChild!==r.node)box.prepend(r.node);prev=r.node;}
  vgEl("vgEmpty").classList.toggle("hidden",rows.length>0||c.initial);vgEl("vgOlder").classList.toggle("hidden",!c.more);vgEl("vgOlder").disabled=c.olderBusy;vukBindSecureMedia(box);if(near&&!c.olderBusy)wrap.scrollTop=wrap.scrollHeight;c.initial=false;}
 async function vgRead(c,rows){if(!vgIsChat(c)||document.hidden||!rows.length)return;const recent=rows[0]?.created_at;if(!recent||recent<=c.markAt)return;c.markAt=recent;try{await vpRpc("vuk_group_read_311",{p_group:c.id,p_through:recent});if(vgIsChat(c)){const g=vgState?.groups.find(g=>g.id===c.id);if(g){g.unread=0;g.mention=false;updateBadges();}}}catch(e){if(vgIsChat(c))c.markAt="";}}
 async function vgPoll(c=vgChat,initial=false){if(!vgIsChat(c)||document.hidden||c.polling)return;c.polling=true;
  try{if(!c.detail||Date.now()-c.detailAt>20000)await vgDetail(c,true);if(!vgIsChat(c)||!c.detail)return;
- const rows=await vpRpc("vuk_group_messages_311",{p_group:c.id,p_mode:"all",p_query:"",p_before:null,p_before_id:null,p_limit:40});if(!vgIsChat(c)||!Array.isArray(rows))return;vgMerge(c,rows);if(initial||!c.cursor){c.cursor=rows.at(-1)||null;c.more=rows.length===40;}vgChatNote("");vgRenderMessages(c);vgRead(c,rows);
+ const revision=c.revision316||0,rows=await vpRpc("vuk_group_messages_311",{p_group:c.id,p_mode:"all",p_query:"",p_before:null,p_before_id:null,p_limit:40});if(!vgIsChat(c)||(c.revision316||0)!==revision||!Array.isArray(rows))return;vgMerge(c,rows);if(initial||!c.cursor){c.cursor=rows.at(-1)||null;c.more=rows.length===40;}vgChatNote("");vgRenderMessages(c);vgRead(c,rows);await vg316Sync(c,rows,revision);
  }catch(e){if(vgIsChat(c)){if(String(e?.message).includes("VUK_GROUP_ACCESS")){vgCloseGroup(true);toast(vgError(e));}else vgChatNote("Не вдалося оновити повідомлення. Спробуємо знову.");}}finally{c.polling=false;}}
-async function vgOlder(){const c=vgChat;if(!vgIsChat(c)||!c.cursor||!c.more||c.olderBusy)return;c.olderBusy=true;vgEl("vgOlder").disabled=true;const w=vgEl("vgMessagesWrap"),old=w.scrollHeight;try{const rows=await vpRpc("vuk_group_messages_311",{p_group:c.id,p_mode:"all",p_query:"",p_before:c.cursor.created_at,p_before_id:c.cursor.id,p_limit:40});if(!vgIsChat(c))return;vgMerge(c,rows);c.cursor=rows.at(-1)||c.cursor;c.more=rows.length===40;vgRenderMessages(c);w.scrollTop+=w.scrollHeight-old;}catch(e){toast(vgError(e));}finally{c.olderBusy=false;vgEl("vgOlder").disabled=false;}}
-async function vgSend(c,text,media=null,id=null){if(!vgIsChat(c)||!c.detail)return false;try{const msg=await vpRpc("vuk_group_send_311",{p_group:c.id,p_id:id||vgUuid(),p_text:text,p_media:media});if(!vgIsChat(c)||!msg?.id)return false;vgMerge(c,[msg]);vgRenderMessages(c);vgEl("vgMessagesWrap").scrollTop=vgEl("vgMessagesWrap").scrollHeight;vgRead(c,[msg]);vgRefresh(false);return true;}catch(e){if(vgIsChat(c))vgChatNote(vgError(e));return false;}}
-async function vgSendText(){const c=vgChat,inp=vgEl("vgInput"),txt=inp.value.trim();if(!vgIsChat(c)||!c.detail||!txt||c.sending)return;if(txt.length>4000)return toast("До 4000 символів.");c.sending=true;vgEl("vgSend").disabled=true;vgChatNote("");if(c.pendingText?.text!==txt)c.pendingText={id:vgUuid(),text:txt};try{if(await vgSend(c,txt,null,c.pendingText.id)){if(inp.value.trim()===txt)inp.value="";c.pendingText=null;vgRenderMentions();}}finally{c.sending=false;vgEl("vgSend").disabled=false;}}
+async function vgOlder(){const c=vgChat;if(!vgIsChat(c)||!c.cursor||!c.more||c.olderBusy)return;c.olderBusy=true;vgEl("vgOlder").disabled=true;const w=vgEl("vgMessagesWrap"),old=w.scrollHeight,revision=c.revision316||0;try{const rows=await vpRpc("vuk_group_messages_311",{p_group:c.id,p_mode:"all",p_query:"",p_before:c.cursor.created_at,p_before_id:c.cursor.id,p_limit:40});if(!vgIsChat(c)||(c.revision316||0)!==revision||!Array.isArray(rows))return;vgMerge(c,rows);c.cursor=rows.at(-1)||c.cursor;c.more=rows.length===40;vgRenderMessages(c);w.scrollTop+=w.scrollHeight-old;}catch(e){toast(vgError(e));}finally{c.olderBusy=false;vgEl("vgOlder").disabled=false;}}
+async function vgSend(c,text,media=null,id=null,poll=null){if(!vgIsChat(c)||!vg316CanSend(c)||media&&!vg316MediaAllowed(c)||poll&&!vg316PollAllowed(c))return false;const reply=c.reply316?.id||null;c.revision316=(c.revision316||0)+1;try{const msg=await vpRpc("vuk_group_send_316",{p_group:c.id,p_id:id||vgUuid(),p_text:text,p_media:media,p_reply:reply,p_poll:poll});if(!vgIsChat(c)||!msg?.id)return false;c.revision316++;vgMerge(c,[msg]);if(c.reply316?.id===reply)vg316ClearReply(c);vgRenderMessages(c);vgEl("vgMessagesWrap").scrollTop=vgEl("vgMessagesWrap").scrollHeight;vgRead(c,[msg]);vgRefresh(false);return true;}catch(e){if(vgIsChat(c))vgChatNote(vgError(e));return false;}}
+async function vgSendText(){const c=vgChat,inp=vgEl("vgInput"),txt=inp.value.trim();if(!vgIsChat(c)||!vg316CanSend(c)||!txt||c.sending)return;if(txt.length>4000)return toast("До 4000 символів.");c.sending=true;vgEl("vgSend").disabled=true;vgChatNote("");const reply=c.reply316?.id||null;if(c.pendingText?.text!==txt||c.pendingText?.reply!==reply)c.pendingText={id:vgUuid(),text:txt,reply};try{if(await vgSend(c,txt,null,c.pendingText.id)){if(inp.value.trim()===txt)inp.value="";c.pendingText=null;vgRenderMentions();}}finally{c.sending=false;vgEl("vgSend").disabled=false;}}
 function vgRenderMentions(){const c=vgChat,inp=vgEl("vgInput"),box=vgEl("vgMentions"),m=inp.value.slice(0,inp.selectionStart??inp.value.length).match(/(?:^|\s)@([A-Za-z0-9_]{0,20})$/);if(!c?.detail||!m){box.replaceChildren();box.classList.add("hidden");return;}const q=vpLow(m[1]),rows=c.detail.members.filter(x=>!x.me&&vpLow(x.handle).startsWith(q)).slice(0,6);box.innerHTML=rows.map(x=>'<button type="button" class="chip" data-vg="mention" data-handle="'+escapeHtml(x.handle)+'">'+escapeHtml(x.name)+' · @'+escapeHtml(x.handle)+'</button>').join("");box.classList.toggle("hidden",!rows.length);}
 function vgInsertMention(h){const i=vgEl("vgInput"),end=i.selectionStart??i.value.length,start=i.value.slice(0,end).lastIndexOf("@");if(start<0)return;i.setRangeText("@"+h+" ",start,end,"end");i.focus();vgRenderMentions();}
 async function vgManage(action,target=null,value=null){const c=vgChat;if(!vgIsChat(c)||vgActionBusy)return false;vgActionBusy=true;try{await vpRpc("vuk_group_manage_311",{p_group:c.id,p_action:action,p_target:target,p_value:value});if(!vgIsChat(c))return false;if(action==="leave"){vgCloseGroup(true);await vgRefresh(false);toast("Ти вийшов(-ла) з групи.");return true;}await vgDetail(c,true);await vgRefresh(false);if(vgIsChat(c)&&!vgEl("vgSettingsModal").classList.contains("hidden"))vgRenderSettings(c);return true;}catch(e){if(vgIsChat(c))toast(vgError(e));return false;}finally{vgActionBusy=false;}}
 function vgSettingsBtn(action,label,target="",danger=false){return '<button type="button" class="pill-btn '+(danger?"danger":"")+'" data-vg="'+action+'" data-handle="'+escapeHtml(target)+'">'+escapeHtml(label)+'</button>';}
 function vgRenderSettings(c){if(!vgIsChat(c)||!c.detail)return;const d=c.detail,admin=vgIsAdmin(c),owner=d.role==="owner",box=vgEl("vgSettingsBody"),inviteURL=d.token?vukAuthRedirect+"?group="+d.token:"";
- const memberActions=m=>m.me?"":(owner&&m.role!=="owner"?vgSettingsBtn(m.role==="admin"?"demote":"promote",m.role==="admin"?"Зняти адміна":"Призначити адміном",m.handle)+vgSettingsBtn("transfer","Передати власність",m.handle):"")+(admin&&m.role==="member"||owner&&m.role==="admin"?vgSettingsBtn("kick","Виключити",m.handle,true):"");
+ const memberActions=m=>m.me?"":(owner&&m.role!=="owner"?(m.role!=="admin"?vgSettingsBtn("promote","Призначити адміном",m.handle):"")+(m.role!=="moderator"?vgSettingsBtn("moderate","Призначити модератором",m.handle):"")+(m.role!=="member"?vgSettingsBtn("demote","Зняти роль",m.handle):"")+vgSettingsBtn("transfer","Передати власність",m.handle):"")+(admin&&m.role==="member"||owner&&m.role!=="owner"?vgSettingsBtn("kick","Виключити",m.handle,true):"");
  box.innerHTML='<div class="vg-settings-head">'+vgAvatar(d)+'<div><b>'+escapeHtml(d.name)+'</b><small>'+escapeHtml(vgRoleLabel(d.role))+' · '+d.count+' учасників</small></div></div><p class="vm-muted">'+escapeHtml(d.description||"")+'</p><button type="button" class="post-menu-item" data-vg="mute">'+(d.muted?"Увімкнути сповіщення":"Вимкнути сповіщення")+'</button><button type="button" class="post-menu-item" data-vg="media">Медіатека</button>'+
  (admin?'<form id="vgEditForm" class="vg-form"><label>Назва<input class="input" name="groupname" maxlength="60" required value="'+escapeHtml(d.name)+'"></label><label>Опис<textarea class="input" name="description" maxlength="500" rows="2">'+escapeHtml(d.description)+'</textarea></label><label>Доступ<select class="select" name="visibility" '+(!owner?"disabled":"")+'><option value="private" '+(d.visibility==="private"?"selected":"")+'>Приватна</option><option value="open" '+(d.visibility==="open"?"selected":"")+'>Відкрита</option></select></label><button class="btn-full" type="submit">Зберегти зміни</button></form><div class="vg-settings-actions">'+vgSettingsBtn("avatar","Змінити аватар")+(d.avatar?vgSettingsBtn("avatar_remove","Прибрати аватар"):"")+'</div><h4>Запросити учасника</h4><form id="vgInviteForm" class="vg-invite-form"><input name="handle" class="input" placeholder="@нікнейм" required maxlength="80"><button type="submit" class="pill-btn primary">Запросити</button></form><small class="vm-muted">Людина сама приймає запрошення; її правила повідомлень враховуються.</small><h4>Посилання-запрошення</h4>'+(inviteURL?'<div class="vg-link-box"><input class="input" readonly id="vgInviteLink" value="'+escapeHtml(inviteURL)+'"><button type="button" class="pill-btn primary" data-vg="copylink">Копіювати</button></div><div class="vg-settings-actions">'+vgSettingsBtn("link_rotate","Оновити посилання")+vgSettingsBtn("link_revoke","Відкликати", "",true)+'</div>':vgSettingsBtn("link_rotate","Створити посилання")):'')+
- '<h4>Учасники · '+d.members.length+'</h4>'+d.members.map(m=>'<div class="vg-member"><div class="vg-member-name"><button data-vg="profile" data-handle="'+escapeHtml(m.handle)+'"><b>'+escapeHtml(m.name||m.handle)+'</b><small>@'+escapeHtml(m.handle)+'</small></button><span>'+escapeHtml(vgRoleLabel(m.role))+(m.me?" · Ви":"")+'</span></div>'+(memberActions(m)?'<div class="vg-settings-actions">'+memberActions(m)+'</div>':"")+'</div>').join("")+
+ vg316SettingsMarkup(c)+'<h4>Учасники · '+d.members.length+'</h4>'+d.members.map(m=>'<div class="vg-member"><div class="vg-member-name"><button data-vg="profile" data-handle="'+escapeHtml(m.handle)+'"><b>'+escapeHtml(m.name||m.handle)+'</b><small>@'+escapeHtml(m.handle)+'</small></button><span>'+escapeHtml(vgRoleLabel(m.role))+(m.me?" · Ви":"")+'</span></div>'+(memberActions(m)?'<div class="vg-settings-actions">'+memberActions(m)+'</div>':"")+'</div>').join("")+
  (admin&&d.invites.length?'<h4>Очікують відповіді</h4>'+d.invites.map(m=>'<div class="vg-member"><div>@'+escapeHtml(m.handle)+'</div>'+vgSettingsBtn("cancel_invite","Скасувати",m.handle)+'</div>').join(""):"")+
  (admin&&d.bans.length?'<h4>Виключені з групи</h4>'+d.bans.map(m=>'<div class="vg-member"><div>@'+escapeHtml(m.handle)+'</div>'+vgSettingsBtn("unban","Дозволити вступ",m.handle)+'</div>').join(""):"")+
  (owner?'<p class="vm-muted">Власник може вийти після передачі прав іншому учаснику.</p>':'<button type="button" class="btn-full danger" data-vg="leave">Вийти з групи</button>');
@@ -9147,19 +9189,19 @@ async function vgOpenSettings(){const c=vgChat;if(!vgIsChat(c))return;vgEl("vgSe
 function vgCloseHistory(){vgHistorySeq++;vgHistory=null;clearTimeout(vgHistoryTimer);vgEl("vgHistoryModal")?.classList.add("hidden");vgEl("vgHistoryRows")?.replaceChildren();}
 function vgOpenHistory(mode){const c=vgChat;if(!vgIsChat(c)||!c.detail)return;vgClose("vgSettingsModal");vgCloseHistory();vgHistory={c,mode,query:"",rows:[],cursor:null,more:false,busy:false,error:false};vgEl("vgHistoryQuery").value="";vgEl("vgHistoryModal").classList.remove("hidden");vgRenderHistory();if(mode==="search")vgEl("vgHistoryQuery").focus();else vgLoadHistory();}
 function vgRenderHistory(){const d=vgHistory;if(!d||!vgIsChat(d.c))return;const search=d.mode==="search",box=vgEl("vgHistoryRows");vgEl("vgHistoryTitle").textContent=search?"Пошук у групі":"Медіатека групи";vgEl("vgHistorySearch").classList.toggle("hidden",!search);vgEl("vgHistoryTabs").classList.toggle("hidden",search);vgEl("vgHistoryTabs").innerHTML=VG_TABS.map(([k,t])=>'<button type="button" class="chip '+(k===d.mode?"active":"")+'" data-vg="historymode" data-mode="'+k+'">'+t+'</button>').join("");
- box.innerHTML=d.rows.map(m=>'<div class="vm310-result">'+(d.mode==="photos"&&vgMediaMeta(m)?'<img class="vm310-thumb" '+vukSecureAttr("src",m.media.url)+' alt="" loading="lazy">':'<span class="vm310-result-icon">↗</span>')+'<div class="vm310-result-body"><small>'+escapeHtml(m.name||m.handle)+' · '+escapeHtml(new Date(m.created_at).toLocaleDateString("uk-UA"))+'</small><button type="button" class="vm310-result-jump" data-vg="jump" data-id="'+escapeHtml(m.id)+'">'+escapeHtml(vgSummary(m))+'</button>'+(d.mode==="links"?vm310LinkMarkup(m.text):"")+(d.mode==="files"&&vgMediaMeta(m)?'<button type="button" class="pill-btn" data-vg="download" data-id="'+escapeHtml(m.id)+'">Завантажити</button>':"")+'</div></div>').join("")||'<div class="vm-empty">'+(d.busy?"Завантаження…":d.error?"Не вдалося завантажити.":search&&!d.query?"Введи слово або фразу.":"Нічого не знайдено.")+'</div>';
+ box.innerHTML=d.rows.filter(vg316Available).map(m=>'<div class="vm310-result">'+(d.mode==="photos"&&vgMediaMeta(m)?'<img class="vm310-thumb" '+vukSecureAttr("src",m.media.url)+' alt="" loading="lazy">':'<span class="vm310-result-icon">↗</span>')+'<div class="vm310-result-body"><small>'+escapeHtml(m.name||m.handle)+' · '+escapeHtml(new Date(m.created_at).toLocaleDateString("uk-UA"))+'</small><button type="button" class="vm310-result-jump" data-vg="jump" data-id="'+escapeHtml(m.id)+'">'+escapeHtml(vgSummary(m))+'</button>'+(d.mode==="links"?vm310LinkMarkup(m.text):"")+(d.mode==="files"&&vgMediaMeta(m)?'<button type="button" class="pill-btn" data-vg="download" data-id="'+escapeHtml(m.id)+'">Завантажити</button>':"")+'</div></div>').join("")||'<div class="vm-empty">'+(d.busy?"Завантаження…":d.error?"Не вдалося завантажити.":search&&!d.query?"Введи слово або фразу.":"Нічого не знайдено.")+'</div>';
  vgEl("vgHistoryMore").classList.toggle("hidden",!d.more&&!d.error);vgEl("vgHistoryMore").disabled=d.busy;vgEl("vgHistoryMore").textContent=d.error?"Повторити":"Показати ще";vukBindSecureMedia(box);}
 async function vgLoadHistory(){const d=vgHistory;if(!d||!vgIsChat(d.c)||d.busy||d.mode==="search"&&!d.query)return;const seq=++vgHistorySeq;d.busy=true;d.error=false;vgRenderHistory();try{const r=await vpRpc("vuk_group_messages_311",{p_group:d.c.id,p_mode:d.mode,p_query:d.query,p_before:d.cursor?.created_at||null,p_before_id:d.cursor?.id||null,p_limit:40});if(vgHistory!==d||seq!==vgHistorySeq||!vgIsChat(d.c))return;const ids=new Set(d.rows.map(m=>m.id));d.rows.push(...r.filter(m=>m.group_id===d.c.id&&!ids.has(m.id)));d.cursor=r.at(-1)||d.cursor;d.more=r.length===40;}catch(e){if(vgHistory===d&&seq===vgHistorySeq)d.error=true;}finally{if(vgHistory===d&&seq===vgHistorySeq){d.busy=false;vgRenderHistory();}}}
-function vgJump(id){const c=vgChat;if(!vgIsChat(c))return;const m=c.messages.get(String(id))||vgHistory?.rows.find(x=>String(x.id)===String(id))||(String(c.detail?.pin?.id)===String(id)?c.detail.pin:null);if(!m)return toast("Повідомлення недоступне.");vgMerge(c,[m]);vgRenderMessages(c);vgCloseHistory();const row=c.nodes.get(String(id))?.node;if(row){row.scrollIntoView({block:"center",behavior:"smooth"});row.classList.add("vg-highlight");setTimeout(()=>row.classList.remove("vg-highlight"),1500);}}
+async function vgJump(id){const c=vgChat;if(!vgIsChat(c))return;try{const rows=await vpRpc("vuk_group_sync_316",{p_group:c.id,p_ids:[String(id)]}),m=rows?.[0];if(!vgIsChat(c))return;if(!vg316Available(m))return toast("Повідомлення недоступне.");vgMerge(c,[m]);vgRenderMessages(c);vgCloseHistory();const row=c.nodes.get(String(id))?.node;if(row){row.scrollIntoView({block:"center",behavior:"smooth"});row.classList.add("vg-highlight");setTimeout(()=>row.classList.remove("vg-highlight"),1500);}}catch(e){if(vgIsChat(c))toast(vgError(e));}}
 async function vgUpload(c,blob,ext,mime){if(!vgIsChat(c)||!blob?.size||blob.size>VM310_FILE_LIMIT||!/^([a-z0-9]{1,8})$/i.test(ext))throw Error("VUK_GROUP_MEDIA");const {data,error}=await sb.auth.getSession();const uid=data?.session?.user?.id;if(error||!uid||!vgIsChat(c))throw Error("VUK_GROUP_ACCESS");const path="groupfiles/"+c.id+"/"+uid+"/"+vgUuid()+"."+ext;const bucket=sb.storage.from(STORAGE_BUCKET),r=await bucket.upload(path,blob,{contentType:mime,upsert:false,cacheControl:"0"});if(r.error)throw r.error;return bucket.getPublicUrl(path).data.publicUrl;}
 function vgCloseFile(force=false){if(vgFile?.busy&&!force)return;const old=vgFile;vgFile=null;if(old?.preview)URL.revokeObjectURL(old.preview);const a=vgEl("vgVoicePreview");if(a){a.pause();a.removeAttribute("src");a.classList.add("hidden");}vgEl("vgFileModal")?.classList.add("hidden");for(const id of ["vgFileInput","vgAvatarInput"]){if(vgEl(id))vgEl(id).value="";}}
-function vgChooseFile(avatar=false){if(!vgIsChat()||vgFile?.busy||vgRecord)return;vgCloseFile(true);const i=vgEl(avatar?"vgAvatarInput":"vgFileInput");i.value="";i.click();}
-function vgPrepareFile(file,avatar=false,voice=null){const c=vgChat;if(!file||!vgIsChat(c))return;const spec=voice?{mediaType:"voice",name:"Голосове повідомлення",ext:voice.ext,mime:voice.mime}:vm310FileInfo(file);if(!spec||avatar&&spec.mediaType!=="photo")return toast("Цей формат не підтримується.");if(!file.size||file.size>(avatar?5242880:VM310_FILE_LIMIT))return toast(avatar?"Аватар до 5 МБ.":"Вкладення до 20 МБ.");vgCloseFile(true);vgFile={c,file,spec,avatar,voice,id:vgUuid(),busy:false};vgEl("vgFileTitle").textContent=avatar?"Змінити аватар":"Надіслати вкладення";vgEl("vgFileName").textContent=spec.name;vgEl("vgFileSize").textContent=vukFileSizeLabel(file.size);vgEl("vgFileNote").textContent="Ще не надіслано.";vgEl("vgFileOther").classList.toggle("hidden",!!voice);vgEl("vgFileSend").textContent=avatar?"Зберегти":"Надіслати";
+function vgChooseFile(avatar=false){if(!vgIsChat()||vgFile?.busy||vgRecord||!avatar&&!vg316MediaAllowed(vgChat))return;vgCloseFile(true);const i=vgEl(avatar?"vgAvatarInput":"vgFileInput");i.value="";i.click();}
+function vgPrepareFile(file,avatar=false,voice=null){const c=vgChat;if(!file||!vgIsChat(c)||!avatar&&!vg316MediaAllowed(c))return;const spec=voice?{mediaType:"voice",name:"Голосове повідомлення",ext:voice.ext,mime:voice.mime}:vm310FileInfo(file);if(!spec||avatar&&spec.mediaType!=="photo")return toast("Цей формат не підтримується.");if(!file.size||file.size>(avatar?5242880:VM310_FILE_LIMIT))return toast(avatar?"Аватар до 5 МБ.":"Вкладення до 20 МБ.");vgCloseFile(true);vgFile={c,file,spec,avatar,voice,id:vgUuid(),busy:false};vgEl("vgFileTitle").textContent=avatar?"Змінити аватар":"Надіслати вкладення";vgEl("vgFileName").textContent=spec.name;vgEl("vgFileSize").textContent=vukFileSizeLabel(file.size);vgEl("vgFileNote").textContent="Ще не надіслано.";vgEl("vgFileOther").classList.toggle("hidden",!!voice);vgEl("vgFileSend").textContent=avatar?"Зберегти":"Надіслати";
  if(voice){vgFile.preview=URL.createObjectURL(file);const p=vgEl("vgVoicePreview");p.src=vgFile.preview;p.classList.remove("hidden");}vgEl("vgFileModal").classList.remove("hidden");}
-async function vgSendFile(){const d=vgFile,b=vgEl("vgFileSend");if(!d||d.busy||!vgIsChat(d.c))return;d.busy=true;b.disabled=true;vgEl("vgFileOther").disabled=true;vgEl("vgFileNote").textContent="Завантаження…";try{if(!d.url)d.url=await vgUpload(d.c,d.file,d.spec.ext,d.spec.mime);if(vgFile!==d||!vgIsChat(d.c))return;const m={mediaType:d.spec.mediaType,url:d.url,filename:d.spec.name,...(d.voice?{duration:d.voice.duration,waveform:d.voice.waveform}: {})};const ok=d.avatar?await vgManage("avatar",null,m):await vgSend(d.c,d.spec.name,m,d.id);if(!ok)throw Error("Не вдалося зберегти");if(vgFile===d){d.busy=false;vgCloseFile(true);toast(d.avatar?"Аватар оновлено.":"Вкладення надіслано.");}}catch(e){if(vgFile===d)vgEl("vgFileNote").textContent="Не вдалося завантажити або надіслати. Спробуй ще раз.";}finally{d.busy=false;b.disabled=false;vgEl("vgFileOther").disabled=false;}}
-async function vgDownload(id){const c=vgChat,m=c?.messages.get(String(id))||vgHistory?.rows.find(x=>String(x.id)===String(id)),a=vgMediaMeta(m),path=vukSecurePath(a?.url);if(!vgIsChat(c)||!path)return;try{const r=await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path,60,{download:String(a.filename||"attachment").slice(0,120)});if(r.error||!r.data?.signedUrl||!vgIsChat(c))throw Error("file");const u=new URL(r.data.signedUrl,SUPABASE_URL);if(u.origin!==new URL(SUPABASE_URL).origin||!u.pathname.startsWith("/storage/v1/object/sign/"+STORAGE_BUCKET+"/")||!u.searchParams.has("token"))throw Error("url");const link=document.createElement("a");link.href=u.href;link.download=a.filename||"attachment";document.body.append(link);link.click();link.remove();}catch(e){toast("Файл недоступний.");}}
+async function vgSendFile(){const d=vgFile,b=vgEl("vgFileSend");if(!d||d.busy||!vgIsChat(d.c)||!d.avatar&&!vg316MediaAllowed(d.c))return;d.busy=true;b.disabled=true;vgEl("vgFileOther").disabled=true;vgEl("vgFileNote").textContent="Завантаження…";try{if(!d.url)d.url=await vgUpload(d.c,d.file,d.spec.ext,d.spec.mime);if(vgFile!==d||!vgIsChat(d.c))return;const m={mediaType:d.spec.mediaType,url:d.url,filename:d.spec.name,...(d.voice?{duration:d.voice.duration,waveform:d.voice.waveform}: {})};const ok=d.avatar?await vgManage("avatar",null,m):await vgSend(d.c,d.spec.name,m,d.id);if(!ok)throw Error("Не вдалося зберегти");if(vgFile===d){d.busy=false;vgCloseFile(true);toast(d.avatar?"Аватар оновлено.":"Вкладення надіслано.");}}catch(e){if(vgFile===d)vgEl("vgFileNote").textContent="Не вдалося завантажити або надіслати. Спробуй ще раз.";}finally{d.busy=false;b.disabled=false;vgEl("vgFileOther").disabled=false;}}
+async function vgDownload(id){const c=vgChat,m=c?.messages.get(String(id))||vgHistory?.rows.find(x=>String(x.id)===String(id)),a=vgMediaMeta(m),path=vukSecurePath(a?.url);if(!vgIsChat(c)||!path||!vg316Available(m))return;try{const r=await sb.storage.from(STORAGE_BUCKET).createSignedUrl(path,60,{download:String(a.filename||"attachment").slice(0,120)});if(r.error||!r.data?.signedUrl||!vgIsChat(c))throw Error("file");const u=new URL(r.data.signedUrl,SUPABASE_URL);if(u.origin!==new URL(SUPABASE_URL).origin||!u.pathname.startsWith("/storage/v1/object/sign/"+STORAGE_BUCKET+"/")||!u.searchParams.has("token"))throw Error("url");const link=document.createElement("a");link.href=u.href;link.download=a.filename||"attachment";document.body.append(link);link.click();link.remove();}catch(e){toast("Файл недоступний.");}}
 function vgStopRecord(cancel=false){const r=vgRecord;if(!r)return;r.cancel=cancel;clearInterval(r.timer);if(r.rec?.state==="recording"){try{r.rec.stop();}catch(e){}}r.stream?.getTracks().forEach(t=>t.stop());if(cancel||!r.rec){vgRecord=null;vgEl("vgRecording").classList.add("hidden");}}
-async function vgStartRecord(){const c=vgChat;if(!vgIsChat(c)||vgRecord||vgFile)return;if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast("Запис голосу не підтримується у цьому браузері.");const r={c,cancel:false,chunks:[],started:0,stream:null,rec:null};vgRecord=r;try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});if(vgRecord!==r||!vgIsChat(c)||r.cancel){r.stream.getTracks().forEach(t=>t.stop());return;}r.rec=vukCreateRecorder(r.stream,"voice");r.rec.ondataavailable=e=>{if(e.data?.size)r.chunks.push(e.data);};r.rec.onstop=async()=>{r.stream?.getTracks().forEach(t=>t.stop());clearInterval(r.timer);if(vgRecord===r){vgRecord=null;vgEl("vgRecording").classList.add("hidden");}if(r.cancel||!vgIsChat(c)||!r.chunks.length)return;const mime=r.chunks.find(x=>x.type)?.type||r.rec.mimeType,ext=mime?.includes("mp4")?"mp4":mime?.includes("webm")?"webm":null;if(!ext)return toast("Формат запису не підтримується.");const blob=new Blob(r.chunks,{type:mime}),duration=Math.max(1,Math.min(60,Math.round((Date.now()-r.started)/1000))),waveform=await vm310Waveform(blob);if(vgIsChat(c)&&!vgFile)vgPrepareFile(blob,false,{mime,ext,duration,waveform});};
+async function vgStartRecord(){const c=vgChat;if(!vgIsChat(c)||vgRecord||vgFile||!vg316MediaAllowed(c))return;if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast("Запис голосу не підтримується у цьому браузері.");const r={c,cancel:false,chunks:[],started:0,stream:null,rec:null};vgRecord=r;try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});if(vgRecord!==r||!vgIsChat(c)||r.cancel){r.stream.getTracks().forEach(t=>t.stop());return;}r.rec=vukCreateRecorder(r.stream,"voice");r.rec.ondataavailable=e=>{if(e.data?.size)r.chunks.push(e.data);};r.rec.onstop=async()=>{r.stream?.getTracks().forEach(t=>t.stop());clearInterval(r.timer);if(vgRecord===r){vgRecord=null;vgEl("vgRecording").classList.add("hidden");}if(r.cancel||!vgIsChat(c)||!r.chunks.length)return;const mime=r.chunks.find(x=>x.type)?.type||r.rec.mimeType,ext=mime?.includes("mp4")?"mp4":mime?.includes("webm")?"webm":null;if(!ext)return toast("Формат запису не підтримується.");const blob=new Blob(r.chunks,{type:mime}),duration=Math.max(1,Math.min(60,Math.round((Date.now()-r.started)/1000))),waveform=await vm310Waveform(blob);if(vgIsChat(c)&&!vgFile)vgPrepareFile(blob,false,{mime,ext,duration,waveform});};
  r.started=Date.now();r.rec.start();vgEl("vgRecordTime").textContent="0:00";vgEl("vgRecording").classList.remove("hidden");r.timer=setInterval(()=>{const sec=Math.floor((Date.now()-r.started)/1000);vgEl("vgRecordTime").textContent=formatRecTime(sec);if(sec>=60)vgStopRecord(false);},250);
  }catch(e){if(vgRecord===r){r.stream?.getTracks().forEach(t=>t.stop());vgRecord=null;vgEl("vgRecording").classList.add("hidden");toast("Не вдалося записати голос. Перевір доступ до мікрофона.");}}}
 async function vgCopyLink(){const token=vgChat?.detail?.token;if(!token)return;const value=vukAuthRedirect+"?group="+token;try{await navigator.clipboard.writeText(value);toast("Посилання скопійовано.");}catch(e){vgEl("vgInviteLink")?.select();toast("Скопіюй виділене посилання.");}}
@@ -9172,12 +9214,199 @@ vgEl("vgHistoryQuery").addEventListener("input",e=>{const d=vgHistory;if(!d)retu
 vgEl("vgFileInput").addEventListener("change",e=>{const f=e.target.files?.[0];e.target.value="";if(f)vgPrepareFile(f);});vgEl("vgAvatarInput").addEventListener("change",e=>{const f=e.target.files?.[0];e.target.value="";if(f)vgPrepareFile(f,true);});vgEl("vgFileSend").onclick=vgSendFile;vgEl("vgFileOther").onclick=()=>vgChooseFile(!!vgFile?.avatar);
 vgEl("vgMessages").addEventListener("play",e=>{if(["AUDIO","VIDEO"].includes(e.target.tagName))vgEl("vgMessages").querySelectorAll("audio,video").forEach(m=>{if(m!==e.target)m.pause();});},true);vgEl("vgMessages").addEventListener("timeupdate",e=>{if(e.target.tagName==="AUDIO")vm310VoiceProgress(e.target);},true);
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-vg]");if(!b)return;const a=b.dataset.vg,id=b.dataset.id,h=b.dataset.handle,c=vgChat;
- if(a==="groups")vgSelectGroups();else if(a==="create")vgOpenCreate();else if(a==="browse")vgBrowse();else if(a==="link")vgOpenLink();else if(a==="refresh")vgRefresh(false);else if(a==="open")vgOpenGroup(id);else if(a==="join")vgJoin(id);else if(a==="decline")vgDecline(id);else if(a==="close")vgClose(b.dataset.modal);else if(a==="settings")vgOpenSettings();else if(a==="search")vgOpenHistory("search");else if(a==="media")vgOpenHistory("photos");else if(a==="historymode")vgOpenHistory(b.dataset.mode);else if(a==="jump")vgJump(id);else if(a==="pinjump"&&c?.detail?.pin)vgJump(c.detail.pin.id);else if(a==="pin"){if(vgIsAdmin(c)&&confirm("Закріпити це повідомлення для всіх учасників?"))vgManage("pin",id);}else if(a==="unpin")vgManage("unpin");else if(a==="mute"&&c?.detail)vgManage(c.detail.muted?"unmute":"mute");else if(a==="copylink")vgCopyLink();else if(a==="link_rotate"){if(!c?.detail?.token||confirm("Створити нове посилання? Старе перестане працювати."))vgManage(a);}else if(a==="link_revoke"){if(confirm("Відкликати посилання-запрошення?"))vgManage(a);}else if(a==="kick"){if(confirm("Виключити @"+h+" і заборонити повторний вступ до розблокування?"))vgManage(a,h);}else if(a==="transfer"){if(confirm("Передати права власника @"+h+"? Ти залишишся адміністратором."))vgManage(a,h);}else if(a==="leave"){if(confirm("Вийти з цієї групи?"))vgManage(a);}else if(["promote","demote","cancel_invite","unban"].includes(a))vgManage(a,h);else if(a==="avatar")vgChooseFile(true);else if(a==="avatar_remove")vgManage(a);else if(a==="attach")vgChooseFile(false);else if(a==="record")vgStartRecord();else if(a==="record_stop")vgStopRecord(false);else if(a==="record_cancel")vgStopRecord(true);else if(a==="mention")vgInsertMention(h);else if(a==="profile"){if(vpLow(h)!==vpLow(state.user?.handle)&&h!=="deleted"){if(!vgChat?.sending&&!vgFile?.busy){vgCloseGroup();openUserProfile(h);}}}else if(a==="download")vgDownload(id);else if(a==="speed"){const audio=b.closest(".vm310-voice")?.querySelector("audio");if(audio){const rates=[1,1.5,2];audio.playbackRate=rates[(rates.indexOf(audio.playbackRate)+1)%3];b.textContent=String(audio.playbackRate).replace(".",",")+"×";}}
+ if(a==="groups")vgSelectGroups();else if(a==="create")vgOpenCreate();else if(a==="browse")vgBrowse();else if(a==="link")vgOpenLink();else if(a==="refresh")vgRefresh(false);else if(a==="open")vgOpenGroup(id);else if(a==="join")vgJoin(id);else if(a==="decline")vgDecline(id);else if(a==="close")vgClose(b.dataset.modal);else if(a==="settings")vgOpenSettings();else if(a==="search")vgOpenHistory("search");else if(a==="media")vgOpenHistory("photos");else if(a==="historymode")vgOpenHistory(b.dataset.mode);else if(a==="jump")vgJump(id);else if(a==="pinjump"&&c?.detail?.pin)vgJump(c.detail.pin.id);else if(a==="pin"){if(vgIsAdmin(c)&&confirm("Закріпити це повідомлення для всіх учасників?"))vgManage("pin",id);}else if(a==="unpin")vgManage("unpin");else if(a==="mute"&&c?.detail)vgManage(c.detail.muted?"unmute":"mute");else if(a==="copylink")vgCopyLink();else if(a==="link_rotate"){if(!c?.detail?.token||confirm("Створити нове посилання? Старе перестане працювати."))vgManage(a);}else if(a==="link_revoke"){if(confirm("Відкликати посилання-запрошення?"))vgManage(a);}else if(a==="kick"){if(confirm("Виключити @"+h+" і заборонити повторний вступ до розблокування?"))vgManage(a,h);}else if(a==="transfer"){if(confirm("Передати права власника @"+h+"? Ти залишишся адміністратором."))vgManage(a,h);}else if(a==="leave"){if(confirm("Вийти з цієї групи?"))vgManage(a);}else if(["promote","moderate","demote","cancel_invite","unban"].includes(a))vgManage(a,h);else if(a==="avatar")vgChooseFile(true);else if(a==="avatar_remove")vgManage(a);else if(a==="attach")vgChooseFile(false);else if(a==="record")vgStartRecord();else if(a==="record_stop")vgStopRecord(false);else if(a==="record_cancel")vgStopRecord(true);else if(a==="mention")vgInsertMention(h);else if(a==="profile"){if(vpLow(h)!==vpLow(state.user?.handle)&&h!=="deleted"){if(!vgChat?.sending&&!vgFile?.busy){vgCloseGroup();openUserProfile(h);}}}else if(a==="download")vgDownload(id);else if(a==="speed"){const audio=b.closest(".vm310-voice")?.querySelector("audio");if(audio){const rates=[1,1.5,2];audio.playbackRate=rates[(rates.indexOf(audio.playbackRate)+1)%3];b.textContent=String(audio.playbackRate).replace(".",",")+"×";}}
 });
 setInterval(()=>{if(state.user&&!document.hidden)vgRefresh();},15000);
 setInterval(()=>{if(vgIsChat()&&!document.hidden)vgPoll();},4000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)vgStopRecord(true);else if(state.user){vgRefresh(false);if(vgIsChat())vgPoll();}});
 vgRememberLink();
+
+/* VUK 3.16.0 — group message tools, polls, permissions and timer. */
+let vg316Selection=null,vg316Edit=null,vg316PollDraft=null,vg316Busy=false;
+function vg316Expired(m){const t=Date.parse(m?.expires_at_316||"");return Number.isFinite(t)&&t<=v315Now();}
+function vg316Available(m){return !!m&&!m.deleted_at_316&&!vg316Expired(m);}
+function vg316Staff(c){return ["owner","admin","moderator"].includes(c?.detail?.role);}
+function vg316CanSend(c){return !!c?.detail&&(c.detail.send_mode_316!=="staff"||vg316Staff(c));}
+function vg316MediaAllowed(c){return vg316CanSend(c)&&(vg316Staff(c)||c.detail.media_allowed_316!==false);}
+function vg316PollAllowed(c){return vg316CanSend(c)&&(vg316Staff(c)||c.detail.polls_allowed_316!==false);}
+function vg316CanDelete(c,m){
+ if(!vg316Available(m))return false;
+ const role=c.detail?.role,target=c.detail?.members?.find(x=>vpLow(x.handle)===vpLow(m.handle))?.role||"member";
+ return vpLow(m.handle)===vpLow(c.owner)||role==="owner"||role==="admin"&&["member","moderator"].includes(target)||role==="moderator"&&target==="member";
+}
+function vg316CanEdit(c,m){return vg316Available(m)&&vpLow(m.handle)===vpLow(c.owner)&&!m.media&&!m.poll;}
+function vg316CanClosePoll(c,m){return vg316Available(m)&&m.poll&&!m.poll.closed&&(vpLow(m.handle)===vpLow(c.owner)||vgIsAdmin(c));}
+function vg316Summary(m){return vg316Available(m)?m.poll?"Опитування: "+String(m.text||"").slice(0,130):m.expires_at_316?"Зникаюче повідомлення":vgSummary(m):"Повідомлення недоступне";}
+function vg316ApplyDetail(c){
+ const d=c.detail;if(!d)return;
+ const can=vg316CanSend(c),timer=Number(d.timer_seconds_316)||0;
+ vgEl("vgComposer").classList.toggle("hidden",!can);
+ for(const b of vgEl("vgComposer").querySelectorAll('[data-vg="attach"],[data-vg="record"]'))b.classList.toggle("hidden",!vg316MediaAllowed(c));
+ vgEl("vg316PollButton").classList.toggle("hidden",!vg316PollAllowed(c));
+ vgEl("vg316Rules").classList.toggle("hidden",can);
+ vgEl("vg316Rules").textContent=can?"":"Надсилати повідомлення може лише команда групи. Реакції й голосування доступні.";
+ vgEl("vg316Timer").classList.toggle("hidden",!timer);
+ vgEl("vg316TimerText").textContent=timer?"Зникаючі повідомлення · "+v315Label(timer):"";
+ if(!can)vg316ClearReply(c);
+}
+function vg316CloseModal(id){vgEl(id)?.classList.add("hidden");if(id==="vg316Actions")vg316Selection=null;if(id==="vg316Edit"){vg316Edit=null;vgEl("vg316EditText").value="";}if(id==="vg316PollModal")vg316PollDraft=null;}
+function vg316Reset(){vg316Selection=null;vg316Edit=null;vg316PollDraft=null;vg316Busy=false;for(const id of ["vg316Actions","vg316Edit","vg316PollModal","vg316ReplyBar","vg316Rules","vg316Timer"])vgEl(id)?.classList.add("hidden");if(vgEl("vg316EditText"))vgEl("vg316EditText").value="";}
+function vg316ClearReply(c=vgChat){if(c)c.reply316=null;vgEl("vg316ReplyBar")?.classList.add("hidden");}
+function vg316StartReply(c,m){
+ if(!vgIsChat(c)||!vg316CanSend(c)||!vg316Available(m))return;
+ c.reply316={id:String(m.id),expires_at_316:m.expires_at_316};
+ vgEl("vg316ReplyName").textContent="Відповідь: "+String(m.name||m.handle);
+ vgEl("vg316ReplyText").textContent=vg316Summary(m);
+ vgEl("vg316ReplyBar").classList.remove("hidden");vgEl("vgInput").focus({preventScroll:true});
+}
+function vg316ReplyMarkup(m){
+ const r=m.reply;if(!r?.id)return "";
+ const bad=r.unavailable||vg316Expired(r);
+ return '<button type="button" class="vg316-quote" data-vg316="jump" data-id="'+escapeHtml(r.id)+'"><b>'+escapeHtml(bad?"Відповідь":r.name||"Відповідь")+'</b><span>'+escapeHtml(bad?"Повідомлення недоступне":r.text||"Повідомлення")+'</span></button>';
+}
+function vg316PollMarkup(m){
+ const p=m.poll;if(!p||!Array.isArray(p.options)||p.options.length<2)return "";
+ const total=Math.max(0,Number(p.total)||0),id=escapeHtml(m.id);
+ return '<div class="vg316-poll"><div class="vg316-poll-label">Опитування · '+(p.closed?"Завершено":"Один варіант відповіді")+'</div><strong>'+escapeHtml(m.text)+'</strong>'+
+ p.options.map((opt,i)=>{const count=Math.max(0,Number(p.counts?.[i])||0),pct=total?Math.min(100,Math.round(count/total*100)):0,mine=p.my_vote===i;
+ return '<button class="vg316-poll-option '+(mine?"selected":"")+'" type="button" '+(p.closed?"disabled":"")+' data-vg316="vote" data-id="'+id+'" data-choice="'+i+'" aria-pressed="'+mine+'" style="--vg316-percent:'+pct+'%"><span>'+escapeHtml(opt)+(mine?' <b aria-label="Твій голос">✓</b>':"")+'</span><small>'+pct+'% · '+count+'</small></button>';}).join("")+
+ '<div class="vg316-poll-footer"><span>'+total+' голосів</span>'+(!p.closed&&p.my_vote!=null?'<button type="button" data-vg316="unvote" data-id="'+id+'">Скасувати голос</button>':"")+'</div></div>';
+}
+function vg316ReactionMarkup(m){const rows=Array.isArray(m.reactions)?m.reactions.filter(r=>VUK_CHAT_REACTIONS.includes(r.emoji)&&Number(r.count)>0):[];if(!rows.length)return "";
+ return '<div class="vg316-reactions">'+rows.map(r=>'<button type="button" class="'+(r.mine?"selected":"")+'" data-vg316="react" data-id="'+escapeHtml(m.id)+'" data-emoji="'+escapeHtml(r.emoji)+'" aria-pressed="'+!!r.mine+'">'+escapeHtml(r.emoji)+' '+Number(r.count)+'</button>').join("")+'</div>';
+}
+function vg316MessageMarkup(c,m){
+ const mine=vpLow(m.handle)===vpLow(c.owner),id=escapeHtml(m.id),author=!mine?'<button type="button" data-vg="profile" data-handle="'+escapeHtml(m.handle)+'" class="vg-author">'+escapeHtml(m.name||m.handle)+'</button>':"";
+ const del=!!m.deleted_at_316,media=del?"":vgMediaMarkup(m);
+ const body=del?'<div class="vg316-deleted">Повідомлення видалено</div>':vg316ReplyMarkup(m)+(m.poll?vg316PollMarkup(m):media+(m.text&&(!media||m.text!==m.media?.filename)?'<div class="vuk-message-text">'+vgMentionMarkup(m.text,c)+'</div>':""))+vg316ReactionMarkup(m);
+ const meta=(m.edited_at_316&&!del?"Змінено · ":"")+escapeHtml(new Date(m.created_at).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}));
+ return '<div class="vg-message '+(mine?"mine":"other")+'" data-vg-message="'+id+'"><div class="vg-bubble">'+author+body+'<div class="vg-message-meta">'+(m.expires_at_316?v315ExpiryMarkup({expiresAt:m.expires_at_316}):"")+meta+(del?"":'<button type="button" class="vg316-more" data-vg316="actions" data-id="'+id+'" aria-label="Дії з повідомленням">'+VUK_ICONS.more+'</button>')+'</div></div></div>';
+}
+function vg316OpenActions(id){
+ const c=vgChat,m=c?.messages.get(String(id));if(!vgIsChat(c)||!vg316Available(m))return;
+ vg316Selection={c,id:String(id)};vgEl("vg316ActionName").textContent=m.name||m.handle;vgEl("vg316ActionText").textContent=vg316Summary(m);
+ const mine=m.reactions?.find(x=>x.mine)?.emoji;
+ vgEl("vg316Emojis").innerHTML=VUK_CHAT_REACTIONS.map(e=>'<button type="button" class="'+(mine===e?"selected":"")+'" data-vg316="react" data-id="'+escapeHtml(m.id)+'" data-emoji="'+e+'" aria-pressed="'+(mine===e)+'" aria-label="Реакція '+e+'">'+e+'</button>').join("");
+ const b=(a,label,icon,danger=false)=>'<button type="button" class="post-menu-item '+(danger?"danger":"")+'" data-vg316="'+a+'" data-id="'+escapeHtml(m.id)+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+vukMsgIcons[icon]+'</svg>'+label+'</button>';
+ let html=vg316CanSend(c)?b("reply","Відповісти","reply"):"";
+ if(vg316CanEdit(c,m))html+=b("edit","Редагувати","edit");
+ if(vg316Staff(c)&&!m.expires_at_316)html+=b(c.detail?.pin?.id===m.id?"unpin":"pin",c.detail?.pin?.id===m.id?"Відкріпити":"Закріпити для всіх","pin");
+ if(vg316CanClosePoll(c,m))html+=b("close_poll","Завершити опитування","pin");
+ if(vg316CanDelete(c,m))html+=b("delete","Видалити для всіх","trash",true);
+ vgEl("vg316ActionList").innerHTML=html;vgEl("vg316Actions").classList.remove("hidden");
+}
+async function vg316Action(c,id,action,value=null){
+ if(!vgIsChat(c)||vg316Busy)return false;
+ vg316Busy=true;c.revision316=(c.revision316||0)+1;
+ try{
+  const m=await vpRpc("vuk_group_action_316",{p_group:c.id,p_id:id,p_action:action,p_value:value});
+  if(!vgIsChat(c)||!m?.id)return false;
+  c.revision316++;
+  vgMerge(c,[m]);vg316ApplyHistory(c,[m],new Set([String(id)]));
+  if(action==="delete"&&c.reply316?.id===id)vg316ClearReply(c);
+  if(action==="delete"&&c.detail?.pin?.id===id){c.detail.pin=null;vg316ApplyDetail(c);vgEl("vgPin").classList.add("hidden");}
+  vgRenderMessages(c);if(action==="delete"||action==="edit")vgRefresh(false);
+  return true;
+ }catch(e){if(vgIsChat(c)){toast(vgError(e));vgPoll(c);}return false;}finally{if(vgIsChat(c))vg316Busy=false;}
+}
+function vg316OpenEdit(c,m){
+ if(!vg316CanEdit(c,m))return;vg316Edit={c,id:String(m.id)};vgEl("vg316EditText").value=m.text||"";vgEl("vg316EditStatus").textContent="";vgEl("vg316Edit").classList.remove("hidden");vgEl("vg316EditText").focus();
+}
+async function vg316SaveEdit(){
+ const d=vg316Edit,val=vgEl("vg316EditText").value.trim(),btn=vgEl("vg316EditSave");
+ if(!d||!vgIsChat(d.c)||btn.disabled||!val)return;btn.disabled=true;vgEl("vg316EditStatus").textContent="Збереження…";
+ try{if(await vg316Action(d.c,d.id,"edit",val)){if(vg316Edit===d)vg316CloseModal("vg316Edit");toast("Повідомлення змінено.");}else if(vg316Edit===d)vgEl("vg316EditStatus").textContent="Не вдалося зберегти.";}finally{btn.disabled=false;}
+}
+function vg316AddOption(value=""){
+ const box=vgEl("vg316Options");if(box.children.length>=6)return;
+ const row=document.createElement("div");row.className="vg316-option-row";const input=document.createElement("input");input.className="input";input.maxLength=80;input.required=true;input.placeholder="Варіант "+(box.children.length+1);input.value=value;input.setAttribute("aria-label",input.placeholder);
+ const b=document.createElement("button");b.type="button";b.className="vuk-icon-control";b.textContent="✕";b.setAttribute("aria-label","Прибрати варіант");b.onclick=()=>{if(box.children.length>2){row.remove();vg316OptionButtons();}};row.append(input,b);box.append(row);vg316OptionButtons();
+}
+function vg316OptionButtons(){const box=vgEl("vg316Options"),n=box.children.length;[...box.children].forEach((row,i)=>{row.querySelector("input").placeholder="Варіант "+(i+1);row.querySelector("input").setAttribute("aria-label","Варіант "+(i+1));row.querySelector("button").disabled=n<=2;});vgEl("vg316AddOption").disabled=n>=6;}
+function vg316OpenPoll(){
+ const c=vgChat;if(!vgIsChat(c)||!vg316PollAllowed(c))return;
+ vg316PollDraft={c,id:vgUuid(),signature:null,busy:false};vgEl("vg316PollQuestion").value="";vgEl("vg316Options").replaceChildren();vg316AddOption();vg316AddOption();vgEl("vg316PollStatus").textContent="";vgEl("vg316PollModal").classList.remove("hidden");vgEl("vg316PollQuestion").focus();
+}
+async function vg316SendPoll(e){
+ e.preventDefault();const d=vg316PollDraft,c=d?.c,btn=vgEl("vg316PollSend");
+ if(!d||d.busy||c.sending||!vgIsChat(c)||!vg316PollAllowed(c))return;
+ const q=vgEl("vg316PollQuestion").value.trim(),opts=[...vgEl("vg316Options").querySelectorAll("input")].map(i=>i.value.trim());
+ if(!q||q.length>200||opts.length<2||opts.length>6||opts.some(x=>!x||x.length>80)||new Set(opts.map(x=>x.toLowerCase())).size!==opts.length){vgEl("vg316PollStatus").textContent="Введи запитання та 2–6 різних відповідей.";return;}
+ const sig=JSON.stringify([q,opts,c.reply316?.id]);if(d.signature!==sig){d.id=vgUuid();d.signature=sig;}
+ d.busy=c.sending=true;btn.disabled=true;vgEl("vg316PollStatus").textContent="Надсилання…";
+ try{if(await vgSend(c,q,null,d.id,opts)){if(vg316PollDraft===d)vg316CloseModal("vg316PollModal");}else if(vg316PollDraft===d)vgEl("vg316PollStatus").textContent="Не вдалося надіслати опитування.";}finally{d.busy=c.sending=false;btn.disabled=false;}
+}
+function vg316SettingsMarkup(c){
+ const d=c.detail,t=Number(d.timer_seconds_316)||0,admin=vgIsAdmin(c),staff=vg316Staff(c);
+ if(!admin)return '<h4>Дозволи</h4><p class="vm-muted">'+escapeHtml(d.send_mode_316==="staff"?"Писати може лише команда групи.":"Писати можуть усі учасники.")+' · '+escapeHtml(t?"Таймер: "+v315Label(t):"Таймер вимкнено")+(staff?" · Можна закріплювати та модерувати повідомлення.":"")+'</p>';
+ const sel=(val,cur,label)=>'<option value="'+val+'" '+(String(val)===String(cur)?"selected":"")+'>'+label+'</option>';
+ return '<h4>Дозволи учасників</h4><form class="vg-form vg316-permissions" id="vg316Permissions"><label>Хто може писати<select class="select" name="send_mode">'+sel("all",d.send_mode_316||"all","Усі учасники")+sel("staff",d.send_mode_316,"Лише власник, адміни та модератори")+'</select></label><label class="vg316-check"><input type="checkbox" name="media" '+(d.media_allowed_316!==false?"checked":"")+'> Учасники можуть надсилати фото, відео, файли та голосові</label><label class="vg316-check"><input type="checkbox" name="polls" '+(d.polls_allowed_316!==false?"checked":"")+'> Учасники можуть створювати опитування</label><label>Зникаючі повідомлення<select name="timer" class="select">'+V315_TIMERS.map(([v,l])=>sel(v,t,l)).join("")+'</select></label><small class="vm-muted">Таймер діє на нові повідомлення для всієї групи. Старі та завантажені копії не видаляються. Модератори можуть видаляти повідомлення учасників і закріплювати їх, але не змінювати дозволи.</small><button type="submit" class="btn-full">Зберегти дозволи</button></form>';
+}
+function vg316ApplyHistory(c,rows,requested){
+ const d=vgHistory;if(!d||d.c!==c)return;
+ const map=new Map(rows.map(m=>[String(m.id),m]));
+ const next=d.rows.flatMap(m=>{const id=String(m.id),n=requested.has(id)?map.get(id):m;
+  if(!vg316Available(n))return [];
+  if(d.mode==="search"&&!String(n.text+" "+(n.media?.filename||"")).toLowerCase().includes(d.query.toLowerCase()))return [];
+  return [n];});
+ if(JSON.stringify(next)!==JSON.stringify(d.rows)){d.rows=next;vgRenderHistory();}
+}
+async function vg316Sync(c,latest,version){
+ if(!vgIsChat(c))return;
+ const recent=new Set(latest.map(m=>String(m.id)));
+ vg316ApplyHistory(c,latest,recent);
+ let ids=[...new Set([...(vgHistory?.c===c?vgHistory.rows.map(m=>String(m.id)):[]),...c.messages.keys()])].filter(id=>!recent.has(id));
+ if(!ids.length)return;
+ const start=(c.syncOffset316||0)%ids.length,chunk=[...ids.slice(start,start+100),...ids.slice(0,Math.max(0,start+100-ids.length))].slice(0,100);
+ c.syncOffset316=start+100;
+ const rows=await vpRpc("vuk_group_sync_316",{p_group:c.id,p_ids:[...new Set(chunk)]});
+ if(!vgIsChat(c)||(c.revision316||0)!==version||!Array.isArray(rows))return;
+ const returned=new Set(rows.map(m=>String(m.id))),requested=new Set(chunk);
+ for(const id of requested)if(!returned.has(id)){vg316ForgetMedia(c,c.messages.get(id));c.messages.delete(id);}
+ vgMerge(c,rows.filter(m=>c.messages.has(String(m.id))));
+ vg316ApplyHistory(c,rows,requested);vgRenderMessages(c);
+}
+function vg316ForgetMedia(c,m){const path=vukSecurePath(m?.media?.url);if(path)vukSecureLinks.delete(c.owner+"\n"+path);}
+function vg316Cleanup(){
+ const c=vgChat;if(!vgIsChat(c))return;
+ let changed=false;
+ for(const [id,m] of c.messages)if(vg316Expired(m)){vg316ForgetMedia(c,m);c.messages.delete(id);changed=true;}
+ if(c.reply316&&(vg316Expired(c.reply316)||c.messages.get(c.reply316.id)?.deleted_at_316))vg316ClearReply(c);
+ for(const [d,modal] of [[vg316Selection,"vg316Actions"],[vg316Edit,"vg316Edit"]])if(d?.c===c&&!vg316Available(c.messages.get(d.id)))vg316CloseModal(modal);
+ if(vgHistory?.c===c){const next=vgHistory.rows.filter(vg316Available);if(next.length!==vgHistory.rows.length){vgHistory.rows=next;vgRenderHistory();}}
+ if(changed)vgRenderMessages(c);
+}
+vgEl("vg316EditSave").onclick=vg316SaveEdit;
+vgEl("vg316PollButton").onclick=vg316OpenPoll;
+vgEl("vg316AddOption").onclick=()=>vg316AddOption();
+vgEl("vg316PollForm").addEventListener("submit",vg316SendPoll);
+vgEl("vgSettingsBody").addEventListener("submit",async e=>{
+ const f=e.target,c=vgChat;if(f.id!=="vg316Permissions")return;e.preventDefault();if(!vgIsChat(c)||!vgIsAdmin(c))return;
+ const value={send_mode:f.elements.send_mode.value,media:f.elements.media.checked,polls:f.elements.polls.checked,timer:Number(f.elements.timer.value)};
+ if(value.timer!==Number(c.detail.timer_seconds_316||0)&&!confirm(value.timer?"Увімкнути таймер для нових повідомлень усієї групи?":"Вимкнути таймер для нових повідомлень? Раніше надіслані з таймером все одно зникнуть."))return;
+ if(await vgManage("permissions",null,value))toast("Дозволи групи збережено.");
+});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-vg316]");if(!b)return;const a=b.dataset.vg316,c=vgChat,id=b.dataset.id,m=c?.messages.get(String(id));
+ if(a==="close"){if(b.dataset.modal==="vg316PollModal"&&vg316PollDraft?.busy)return;vg316CloseModal(b.dataset.modal);return;}
+ if(a==="cancel_reply"){vg316ClearReply(c);return;}
+ if(!vgIsChat(c))return;
+ if(a==="actions")return vg316OpenActions(id);
+ if(a==="jump")return vgJump(id);
+ if(!vg316Available(m))return toast("Повідомлення недоступне.");
+ if(a==="react"){const emoji=b.dataset.emoji;if(!VUK_CHAT_REACTIONS.includes(emoji))return;const mine=m.reactions?.find(x=>x.mine)?.emoji;vg316CloseModal("vg316Actions");return vg316Action(c,id,"react",mine===emoji?"":emoji);}
+ if(a==="vote")return vg316Action(c,id,"vote",Number(b.dataset.choice));
+ if(a==="unvote")return vg316Action(c,id,"unvote");
+ vg316CloseModal("vg316Actions");
+ if(a==="reply")vg316StartReply(c,m);
+ else if(a==="edit")vg316OpenEdit(c,m);
+ else if(a==="delete"&&vg316CanDelete(c,m)&&confirm("Видалити це повідомлення для всіх учасників?")){if(await vg316Action(c,id,"delete"))toast("Повідомлення видалено.");}
+ else if(a==="close_poll"&&vg316CanClosePoll(c,m)&&confirm("Завершити голосування?"))vg316Action(c,id,"close_poll");
+ else if(a==="pin"&&vg316Staff(c)&&!m.expires_at_316&&confirm("Закріпити для всіх учасників?"))vgManage("pin",id);
+ else if(a==="unpin"&&vg316Staff(c))vgManage("unpin");
+});
+setInterval(()=>{if(state.user&&!document.hidden)vg316Cleanup();},1000);
+
 
 // ========== ЗАПИС ГОЛОСОВИХ ТА ВІДЕОКРУЖЕЧКІВ ==========
 let chatMediaRecorder=null,chatRecordStream=null,chatRecordTimerInt=null,chatRecordSeconds=0,chatRecordSession=null;
